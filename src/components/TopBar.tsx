@@ -2,6 +2,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Bell, Brain, LogOut, Search, User } from "lucide-react";
 import { STOCKS } from "@/lib/market-data";
+import { NSE_DIRECTORY_UNIQUE } from "@/lib/nse-directory";
 import { supabase } from "@/integrations/supabase/client";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
