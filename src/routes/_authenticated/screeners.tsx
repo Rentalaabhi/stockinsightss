@@ -27,7 +27,8 @@ function ScreenersPage() {
   const [momentumMin, setMomentumMin] = useState(0);
   const [chgMin, setChgMin] = useState(-100);
 
-  const applyPreset = (p: typeof PRESETS[number]["apply"]) => {
+  type Preset = { peMax?: number; roeMin?: number; qualityMin?: number; riskMax?: number; growthMin?: number; momentumMin?: number; chgMin?: number };
+  const applyPreset = (p: Preset) => {
     setPeMax(p.peMax ?? 100); setRoeMin(p.roeMin ?? 0);
     setQualityMin(p.qualityMin ?? 0); setRiskMax(p.riskMax ?? 100);
     setGrowthMin(p.growthMin ?? 0); setMomentumMin(p.momentumMin ?? 0);

@@ -51,7 +51,7 @@ function NewsPage() {
             <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
               <Badge variant="outline">{n.category}</Badge>
               <span className="text-muted-foreground">{n.source} · {n.time}</span>
-              <Badge className={n.impact === "bullish" ? "bg-emerald-500/20 text-emerald-300" : n.impact === "bearish" ? "bg-rose-500/20 text-rose-300" : "bg-slate-500/20 text-slate-300"}>{n.impact}</Badge>
+              <Badge className={n.impact === "bullish" ? "bg-emerald-500/20 text-emerald-300" : n.impact === "neutral" ? "bg-slate-500/20 text-slate-300" : "bg-rose-500/20 text-rose-300"}>{n.impact}</Badge>
             </div>
             <h3 className="font-display text-base font-semibold leading-snug">{n.title}</h3>
             <div className="mt-3 flex items-start gap-2 rounded-lg border border-primary/20 bg-primary/5 p-3">
