@@ -179,8 +179,8 @@ function Dashboard() {
                 <li key={n.id} className="border-b border-border/30 pb-3 last:border-0">
                   <div className="flex items-center gap-2 text-[10px] mb-1">
                     <span className={`px-1.5 py-0.5 rounded font-medium ${
-                      n.impact === "bullish" ? "bg-bull/15 text-bull" :
-                      n.impact === "bearish" ? "bg-bear/15 text-bear" : "bg-muted text-muted-foreground"
+                      (n.impact as string) === "bullish" ? "bg-bull/15 text-bull" :
+                      (n.impact as string) === "bearish" ? "bg-bear/15 text-bear" : "bg-muted text-muted-foreground"
                     }`}>{n.category}</span>
                     <span className="text-muted-foreground">{n.time}</span>
                   </div>
