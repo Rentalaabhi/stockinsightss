@@ -207,7 +207,52 @@ export function generateForecast(symbol: string, currentPrice: number) {
 }
 
 export function findStock(symbol: string): Stock | undefined {
-  return STOCKS.find((s) => s.symbol.toUpperCase() === symbol.toUpperCase());
+  const sym = symbol.toUpperCase();
+  const existing = STOCKS.find((s) => s.symbol.toUpperCase() === sym);
+  if (existing) return existing;
+  // Synthesize a stable record from the directory so unknown symbols still render.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { NSE_DIRECTORY_UNIQUE } = require("./nse-directory") as typeof import("./nse-directory");
+  const dir = NSE_DIRECTORY_UNIQUE.find((d) => d.symbol.toUpperCase() === sym);
+  if (!dir) return undefined;
+  const rnd = mulberry32(hashSeed(sym));
+  const price = Number((50 + rnd() * 3950).toFixed(2));
+  const changePct = Number(((rnd() - 0.5) * 4).toFixed(2));
+  const change = Number(((price * changePct) / 100).toFixed(2));
+  const buyProb = Math.round(30 + rnd() * 50);
+  const sellProb = Math.round((100 - buyProb) * (0.2 + rnd() * 0.4));
+  const holdProb = 100 - buyProb - sellProb;
+  const rating: Stock["aiRating"] =
+    buyProb > 70 ? "Strong Buy" : buyProb > 55 ? "Buy" : buyProb < 35 ? "Sell" : "Hold";
+  return {
+    symbol: dir.symbol,
+    name: dir.name,
+    sector: dir.sector,
+    industry: dir.sector,
+    price, change, changePct,
+    marketCap: Math.round(5000 + rnd() * 400000),
+    volume: Math.round(100_000 + rnd() * 9_000_000),
+    pe: Number((8 + rnd() * 70).toFixed(1)),
+    pb: Number((0.5 + rnd() * 12).toFixed(1)),
+    roe: Number((5 + rnd() * 35).toFixed(1)),
+    roce: Number((5 + rnd() * 40).toFixed(1)),
+    divYield: Number((rnd() * 4).toFixed(2)),
+    debtEquity: Number((rnd() * 1.6).toFixed(2)),
+    bookValue: Number((price * (0.2 + rnd() * 0.8)).toFixed(0)),
+    eps: Number((price / (8 + rnd() * 40)).toFixed(2)),
+    high52: Number((price * (1.05 + rnd() * 0.4)).toFixed(2)),
+    low52: Number((price * (0.55 + rnd() * 0.3)).toFixed(2)),
+    aiRating: rating,
+    buyProb, sellProb, holdProb,
+    scores: {
+      financialHealth: Math.round(50 + rnd() * 45),
+      valuation: Math.round(35 + rnd() * 55),
+      growth: Math.round(40 + rnd() * 55),
+      momentum: Math.round(30 + rnd() * 65),
+      quality: Math.round(55 + rnd() * 40),
+      risk: Math.round(20 + rnd() * 60),
+    },
+  };
 }
 
 export function topGainers(n = 5) {
