@@ -1,0 +1,61 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Settings as SettingsIcon, LogOut } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+
+export const Route = createFileRoute("/_authenticated/settings")({
+  component: SettingsPage,
+});
+
+function SettingsPage() {
+  const nav = useNavigate();
+  const [email, setEmail] = useState("");
+  const [dark, setDark] = useState(true);
+  const [alerts, setAlerts] = useState(true);
+  const [news, setNews] = useState(true);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? ""));
+  }, []);
+
+  const signOut = async () => {
+    await supabase.auth.signOut();
+    toast.success("Signed out");
+    nav({ to: "/auth" });
+  };
+
+  return (
+    <div className="space-y-6 p-6">
+      <header>
+        <h1 className="font-display text-3xl font-bold flex items-center gap-2"><SettingsIcon className="size-7 text-primary" /> Settings</h1>
+        <p className="text-sm text-muted-foreground">Manage your profile, preferences and session.</p>
+      </header>
+
+      <Card className="glass-panel space-y-4 p-5">
+        <h2 className="font-display text-lg font-semibold">Account</h2>
+        <div className="space-y-2"><Label>Email</Label><Input value={email} disabled /></div>
+        <Button variant="destructive" onClick={signOut} className="gap-2"><LogOut className="size-4" /> Sign Out</Button>
+      </Card>
+
+      <Card className="glass-panel space-y-4 p-5">
+        <h2 className="font-display text-lg font-semibold">Preferences</h2>
+        {[
+          { label: "Dark Mode", val: dark, set: setDark, hint: "Premium dark theme optimised for long sessions." },
+          { label: "Price Alerts", val: alerts, set: setAlerts, hint: "Notify when triggers fire." },
+          { label: "Breaking News", val: news, set: setNews, hint: "Push critical market headlines." },
+        ].map((p) => (
+          <div key={p.label} className="flex items-center justify-between rounded-lg border border-border/40 p-3">
+            <div><div className="font-medium">{p.label}</div><div className="text-xs text-muted-foreground">{p.hint}</div></div>
+            <Switch checked={p.val} onCheckedChange={p.set} />
+          </div>
+        ))}
+      </Card>
+    </div>
+  );
+}
