@@ -53,14 +53,24 @@ function AuthPage() {
 
   const handleGoogle = async () => {
     setLoading(true);
-    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
-    if (result.error) {
-      toast.error(result.error.message || "Google sign-in failed");
+    try {
+      const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+      console.log("[google-oauth] result", result);
+      if (result.error) {
+        const err = result.error as { message?: string; code?: string; status?: number; name?: string };
+        const detail = [err.name, err.code, err.status].filter(Boolean).join(" · ");
+        toast.error(err.message || "Google sign-in failed", { description: detail || undefined, duration: 10000 });
+        setLoading(false);
+        return;
+      }
+      if (result.redirected) return;
+      navigate({ to: "/dashboard" });
+    } catch (e) {
+      console.error("[google-oauth] threw", e);
+      const msg = e instanceof Error ? `${e.name}: ${e.message}` : String(e);
+      toast.error("Google sign-in threw", { description: msg, duration: 10000 });
       setLoading(false);
-      return;
     }
-    if (result.redirected) return;
-    navigate({ to: "/dashboard" });
   };
 
   return (
