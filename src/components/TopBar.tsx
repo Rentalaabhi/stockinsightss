@@ -1,0 +1,114 @@
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { Bell, Brain, LogOut, Search, User } from "lucide-react";
+import { STOCKS } from "@/lib/market-data";
+import { supabase } from "@/integrations/supabase/client";
+import { SidebarTrigger } from "@/components/ui/sidebar";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem,
+  DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+export function TopBar() {
+  const navigate = useNavigate();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState(false);
+  const [email, setEmail] = useState<string | null>(null);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? null));
+  }, []);
+
+  const results = useMemo(() => {
+    const t = q.trim().toLowerCase();
+    if (!t) return [];
+    return STOCKS.filter(
+      (s) => s.symbol.toLowerCase().includes(t) || s.name.toLowerCase().includes(t),
+    ).slice(0, 8);
+  }, [q]);
+
+  const crumb = pathname.replace("/", "").split("/")[0] || "Dashboard";
+
+  return (
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border/60 bg-background/70 px-4 backdrop-blur-xl">
+      <SidebarTrigger className="text-muted-foreground" />
+      <div className="hidden md:flex items-center gap-2 text-sm text-muted-foreground">
+        <span className="text-foreground/60">Terminal</span>
+        <span>/</span>
+        <span className="capitalize text-foreground">{crumb.replace("-", " ")}</span>
+      </div>
+
+      <div className="relative ml-auto w-full max-w-xl">
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          value={q}
+          onChange={(e) => { setQ(e.target.value); setOpen(true); }}
+          onFocus={() => setOpen(true)}
+          onBlur={() => setTimeout(() => setOpen(false), 150)}
+          placeholder="Search NSE/BSE stocks, indices, sectors…"
+          className="pl-9 pr-20 h-10 bg-card/60 border-border/60 focus-visible:ring-primary/50"
+        />
+        <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 select-none items-center gap-1 rounded border border-border/60 bg-muted/50 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground md:inline-flex">
+          ⌘ K
+        </kbd>
+        {open && results.length > 0 && (
+          <div className="absolute top-12 left-0 right-0 glass-strong rounded-xl border border-border/60 overflow-hidden shadow-2xl">
+            {results.map((s) => (
+              <button
+                key={s.symbol}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => { navigate({ to: "/stock/$symbol", params: { symbol: s.symbol } }); setQ(""); setOpen(false); }}
+                className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-primary/10 text-left"
+              >
+                <div>
+                  <div className="font-mono text-sm font-semibold">{s.symbol}</div>
+                  <div className="text-xs text-muted-foreground">{s.name}</div>
+                </div>
+                <div className="text-right">
+                  <div className="font-mono text-sm">₹{s.price.toFixed(2)}</div>
+                  <div className={`text-xs font-mono ${s.changePct >= 0 ? "text-bull" : "text-bear"}`}>
+                    {s.changePct >= 0 ? "+" : ""}{s.changePct.toFixed(2)}%
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground">
+        <Brain className="size-5" />
+      </Button>
+      <Button variant="ghost" size="icon" className="relative text-muted-foreground hover:text-foreground">
+        <Bell className="size-5" />
+        <span className="absolute top-2 right-2 size-1.5 rounded-full bg-accent animate-pulse-dot" />
+      </Button>
+
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="icon" className="rounded-full">
+            <div className="grid size-8 place-items-center rounded-full bg-gradient-to-br from-primary to-accent text-primary-foreground font-bold text-sm">
+              {(email?.[0] || "U").toUpperCase()}
+            </div>
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-56 glass-strong">
+          <DropdownMenuLabel className="font-normal">
+            <div className="text-xs text-muted-foreground">Signed in as</div>
+            <div className="truncate font-medium">{email ?? "Guest"}</div>
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem asChild>
+            <Link to="/settings"><User className="mr-2 size-4" />Profile</Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={async () => { await supabase.auth.signOut(); navigate({ to: "/auth" }); }}>
+            <LogOut className="mr-2 size-4" />Sign out
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </header>
+  );
+}
