@@ -2,6 +2,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Bell, Brain, LogOut, Search, User } from "lucide-react";
 import { STOCKS } from "@/lib/market-data";
+import { NSE_DIRECTORY_UNIQUE } from "@/lib/nse-directory";
 import { supabase } from "@/integrations/supabase/client";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
@@ -25,9 +26,32 @@ export function TopBar() {
   const results = useMemo(() => {
     const t = q.trim().toLowerCase();
     if (!t) return [];
-    return STOCKS.filter(
+    const priceBySym = new Map(STOCKS.map((s) => [s.symbol, s] as const));
+    const matched = NSE_DIRECTORY_UNIQUE.filter(
       (s) => s.symbol.toLowerCase().includes(t) || s.name.toLowerCase().includes(t),
-    ).slice(0, 8);
+    );
+    // Rank: exact symbol > symbol startsWith > name startsWith > contains
+    matched.sort((a, b) => {
+      const score = (e: typeof a) => {
+        const sym = e.symbol.toLowerCase();
+        const name = e.name.toLowerCase();
+        if (sym === t) return 0;
+        if (sym.startsWith(t)) return 1;
+        if (name.startsWith(t)) return 2;
+        if (sym.includes(t)) return 3;
+        return 4;
+      };
+      return score(a) - score(b);
+    });
+    return matched.slice(0, 10).map((d) => {
+      const p = priceBySym.get(d.symbol);
+      return {
+        symbol: d.symbol,
+        name: d.name,
+        price: p?.price,
+        changePct: p?.changePct,
+      };
+    });
   }, [q]);
 
   const crumb = pathname.replace("/", "").split("/")[0] || "Dashboard";
@@ -68,10 +92,16 @@ export function TopBar() {
                   <div className="text-xs text-muted-foreground">{s.name}</div>
                 </div>
                 <div className="text-right">
-                  <div className="font-mono text-sm">₹{s.price.toFixed(2)}</div>
-                  <div className={`text-xs font-mono ${s.changePct >= 0 ? "text-bull" : "text-bear"}`}>
-                    {s.changePct >= 0 ? "+" : ""}{s.changePct.toFixed(2)}%
-                  </div>
+                  {s.price !== undefined ? (
+                    <>
+                      <div className="font-mono text-sm">₹{s.price.toFixed(2)}</div>
+                      <div className={`text-xs font-mono ${(s.changePct ?? 0) >= 0 ? "text-bull" : "text-bear"}`}>
+                        {(s.changePct ?? 0) >= 0 ? "+" : ""}{(s.changePct ?? 0).toFixed(2)}%
+                      </div>
+                    </>
+                  ) : (
+                    <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Open</div>
+                  )}
                 </div>
               </button>
             ))}
