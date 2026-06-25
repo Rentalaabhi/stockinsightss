@@ -1,0 +1,425 @@
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import {
+  Activity, ArrowLeft, ArrowRight, Bell, Brain, ChartCandlestick, Plus,
+  TrendingDown, TrendingUp,
+} from "lucide-react";
+import {
+  Area, AreaChart, Bar, BarChart, CartesianGrid, ComposedChart, Line, ResponsiveContainer,
+  Tooltip, XAxis, YAxis, RadarChart, Radar, PolarGrid, PolarAngleAxis,
+} from "recharts";
+import {
+  findStock, generateCandles, generateForecast, fmtINR, fmtCr, fmtNum, NEWS,
+} from "@/lib/market-data";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+export const Route = createFileRoute("/_authenticated/stock/$symbol")({
+  loader: ({ params }) => {
+    const stock = findStock(params.symbol);
+    if (!stock) throw notFound();
+    return { stock };
+  },
+  head: ({ loaderData }) => ({
+    meta: [{ title: `${loaderData?.stock?.symbol ?? "Stock"} — Dalal.ai` }],
+  }),
+  component: StockPage,
+});
+
+const RATING_COLOR: Record<string, string> = {
+  "Strong Buy": "text-bull bg-bull/15 border-bull/40",
+  "Buy": "text-bull bg-bull/10 border-bull/30",
+  "Hold": "text-accent bg-accent/10 border-accent/30",
+  "Sell": "text-bear bg-bear/10 border-bear/30",
+  "Strong Sell": "text-bear bg-bear/15 border-bear/40",
+};
+
+function StockPage() {
+  const { stock } = Route.useLoaderData();
+  const [tf, setTf] = useState<"1D" | "1W" | "1M" | "3M" | "6M" | "1Y" | "5Y">("3M");
+
+  const days = { "1D": 1, "1W": 7, "1M": 30, "3M": 90, "6M": 180, "1Y": 365, "5Y": 1825 }[tf];
+  const candles = useMemo(() => generateCandles(stock.symbol, days, stock.price), [stock.symbol, stock.price, days]);
+  const chartData = candles.map((c) => ({ ...c, mid: c.c }));
+  const forecast = useMemo(() => generateForecast(stock.symbol, stock.price), [stock.symbol, stock.price]);
+  const scores = stock.scores;
+  const radarData = [
+    { axis: "Financial", v: scores.financialHealth },
+    { axis: "Valuation", v: scores.valuation },
+    { axis: "Growth", v: scores.growth },
+    { axis: "Momentum", v: scores.momentum },
+    { axis: "Quality", v: scores.quality },
+    { axis: "Risk", v: 100 - scores.risk },
+  ];
+
+  // Intrinsic / fair / DCF (mocked but deterministic)
+  const intrinsic = stock.price * 1.08;
+  const fair = stock.price * 1.04;
+  const dcf = stock.price * 1.12;
+
+  const up = stock.changePct >= 0;
+  const ratingCls = RATING_COLOR[stock.aiRating] ?? "text-foreground";
+
+  return (
+    <div className="p-4 md:p-6 space-y-5">
+      {/* breadcrumb / back */}
+      <div className="flex items-center justify-between">
+        <Link to="/dashboard" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="size-4" /> Back to dashboard
+        </Link>
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" className="border-border/60 bg-card/40"><Bell className="size-4 mr-1.5" /> Alert</Button>
+          <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90 glow-primary"><Plus className="size-4 mr-1.5" /> Watchlist</Button>
+        </div>
+      </div>
+
+      {/* header */}
+      <div className="glass-strong rounded-2xl p-5 md:p-6 relative overflow-hidden">
+        <div className="absolute -top-20 -right-10 size-72 rounded-full bg-primary/10 blur-3xl" />
+        <div className="relative grid md:grid-cols-[1fr_auto] gap-6 items-start">
+          <div className="min-w-0">
+            <div className="flex items-center gap-3 flex-wrap">
+              <div className="grid size-12 place-items-center rounded-xl bg-gradient-to-br from-primary/30 to-accent/30 border border-primary/30 font-display font-bold">
+                {stock.symbol.slice(0, 2)}
+              </div>
+              <div className="min-w-0">
+                <h1 className="font-display text-2xl md:text-3xl font-bold leading-tight truncate">{stock.name}</h1>
+                <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
+                  <span className="font-mono font-semibold text-foreground/80">{stock.symbol}</span>
+                  <span>• NSE</span>
+                  <span>• {stock.sector}</span>
+                  <span>• {stock.industry}</span>
+                </div>
+              </div>
+              <span className={`ml-2 px-2.5 py-1 rounded-full text-xs font-semibold border ${ratingCls}`}>
+                <Brain className="inline size-3 mr-1" />AI: {stock.aiRating}
+              </span>
+            </div>
+            <div className="mt-5 flex items-end gap-4 flex-wrap">
+              <div>
+                <div className="font-mono text-4xl md:text-5xl font-bold tracking-tight">{fmtINR(stock.price)}</div>
+                <div className={`mt-1 inline-flex items-center gap-1.5 font-mono text-sm ${up ? "text-bull" : "text-bear"}`}>
+                  {up ? <TrendingUp className="size-4" /> : <TrendingDown className="size-4" />}
+                  {up ? "+" : ""}{stock.change.toFixed(2)} ({stock.changePct.toFixed(2)}%)
+                  <span className="text-muted-foreground ml-2">Today</span>
+                </div>
+              </div>
+              <div className="ml-auto grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <Kpi label="Market Cap" value={fmtCr(stock.marketCap)} />
+                <Kpi label="Volume" value={fmtNum(stock.volume)} />
+                <Kpi label="52W High" value={fmtINR(stock.high52, 0)} />
+                <Kpi label="52W Low" value={fmtINR(stock.low52, 0)} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* main grid */}
+      <div className="grid xl:grid-cols-[1fr_360px] gap-5">
+        {/* chart + analysis */}
+        <div className="space-y-5">
+          {/* chart */}
+          <div className="glass rounded-2xl p-5">
+            <div className="flex items-center justify-between flex-wrap gap-3">
+              <div className="flex items-center gap-2">
+                <ChartCandlestick className="size-4 text-primary" />
+                <h3 className="font-semibold">Price chart</h3>
+                <span className="text-xs text-muted-foreground">• OHLC composite</span>
+              </div>
+              <div className="flex gap-1">
+                {(["1D","1W","1M","3M","6M","1Y","5Y"] as const).map((t) => (
+                  <button key={t} onClick={() => setTf(t)}
+                    className={`px-2.5 py-1 rounded-md text-xs font-medium border ${tf === t ? "bg-primary/15 border-primary/40 text-primary" : "border-border/40 text-muted-foreground hover:text-foreground"}`}>
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="h-80 mt-4">
+              <ResponsiveContainer>
+                <ComposedChart data={chartData}>
+                  <defs>
+                    <linearGradient id="priceFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="oklch(0.72 0.19 235)" stopOpacity={0.45} />
+                      <stop offset="100%" stopColor="oklch(0.72 0.19 235)" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid stroke="oklch(0.55 0.05 240 / 8%)" strokeDasharray="2 4" />
+                  <XAxis dataKey="t" tickFormatter={(t) => new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                    stroke="oklch(0.55 0.03 250 / 60%)" fontSize={11} tickLine={false} axisLine={false} />
+                  <YAxis yAxisId="p" domain={["dataMin - 10", "dataMax + 10"]} stroke="oklch(0.55 0.03 250 / 60%)" fontSize={11} tickLine={false} axisLine={false} width={55} />
+                  <YAxis yAxisId="v" orientation="right" stroke="oklch(0.55 0.03 250 / 60%)" fontSize={10} tickLine={false} axisLine={false} width={45}
+                    tickFormatter={(v) => `${(v / 1e6).toFixed(1)}M`} />
+                  <Tooltip
+                    contentStyle={{ background: "oklch(0.20 0.025 260 / 0.95)", border: "1px solid oklch(0.55 0.05 240 / 0.3)", borderRadius: 12, fontSize: 12 }}
+                    labelFormatter={(t) => new Date(t as number).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                  />
+                  <Bar yAxisId="v" dataKey="v" fill="oklch(0.72 0.19 235 / 0.18)" />
+                  <Area yAxisId="p" type="monotone" dataKey="mid" stroke="oklch(0.72 0.19 235)" strokeWidth={2} fill="url(#priceFill)" />
+                  <Line yAxisId="p" type="monotone" dataKey="h" stroke="oklch(0.78 0.20 160)" strokeWidth={1} dot={false} strokeOpacity={0.5} />
+                  <Line yAxisId="p" type="monotone" dataKey="l" stroke="oklch(0.68 0.24 22)" strokeWidth={1} dot={false} strokeOpacity={0.5} />
+                </ComposedChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-1.5 text-[11px]">
+              {["RSI","MACD","EMA20","EMA50","VWAP","Supertrend","Bollinger","Ichimoku","ADX","ATR","OBV","Fib"].map((ind) => (
+                <span key={ind} className="px-2 py-1 rounded border border-border/40 bg-card/40 text-muted-foreground hover:text-foreground hover:border-primary/40 cursor-pointer">
+                  + {ind}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* tabs: fundamentals / valuation / forecast */}
+          <Tabs defaultValue="forecast" className="space-y-4">
+            <TabsList className="bg-card/40 border border-border/40">
+              <TabsTrigger value="forecast">AI Forecast</TabsTrigger>
+              <TabsTrigger value="fundamentals">Fundamentals</TabsTrigger>
+              <TabsTrigger value="valuation">Valuation</TabsTrigger>
+              <TabsTrigger value="technicals">Technicals</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="forecast" className="space-y-4">
+              <div className="glass rounded-2xl p-5">
+                <div className="flex items-center justify-between mb-1">
+                  <div className="flex items-center gap-2"><Brain className="size-4 text-primary" /><h3 className="font-semibold">Multi-horizon forecast</h3></div>
+                  <span className="text-xs text-muted-foreground">Ensemble: LSTM + XGBoost + Transformer</span>
+                </div>
+                <p className="text-xs text-muted-foreground">Probabilistic scenarios — never a guarantee.</p>
+                <div className="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {forecast.map((f) => {
+                    const pos = f.expectedReturn >= 0;
+                    return (
+                      <div key={f.horizon} className="rounded-xl border border-border/40 bg-card/40 p-4">
+                        <div className="flex items-center justify-between">
+                          <div className="text-xs uppercase tracking-wider text-muted-foreground">{f.horizon}</div>
+                          <span className={`text-xs font-mono ${pos ? "text-bull" : "text-bear"}`}>
+                            {pos ? "+" : ""}{f.expectedReturn}%
+                          </span>
+                        </div>
+                        <div className="mt-1.5 font-mono text-lg font-semibold">{fmtINR(f.base)}</div>
+                        <div className="mt-2 text-[11px] grid grid-cols-2 gap-1 text-muted-foreground">
+                          <div>Bull: <span className="text-bull font-mono">{fmtINR(f.bull, 0)}</span></div>
+                          <div>Bear: <span className="text-bear font-mono">{fmtINR(f.bear, 0)}</span></div>
+                          <div>P↑: <span className="text-foreground font-mono">{f.probUp}%</span></div>
+                          <div>σ: <span className="text-foreground font-mono">{f.volatility}%</span></div>
+                        </div>
+                        <div className="mt-3 h-1 rounded-full bg-card overflow-hidden">
+                          <div className="h-full bg-gradient-to-r from-primary to-accent" style={{ width: `${f.confidence}%` }} />
+                        </div>
+                        <div className="mt-1 text-[10px] text-muted-foreground text-right">Confidence {f.confidence}%</div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="fundamentals">
+              <div className="glass rounded-2xl p-5">
+                <h3 className="font-semibold mb-4">Key fundamentals</h3>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  <Stat label="P/E" value={stock.pe.toFixed(1)} />
+                  <Stat label="P/B" value={stock.pb.toFixed(1)} />
+                  <Stat label="ROE" value={`${stock.roe.toFixed(1)}%`} />
+                  <Stat label="ROCE" value={`${stock.roce.toFixed(1)}%`} />
+                  <Stat label="Div Yield" value={`${stock.divYield.toFixed(2)}%`} />
+                  <Stat label="Debt/Equity" value={stock.debtEquity.toFixed(2)} />
+                  <Stat label="Book Value" value={fmtINR(stock.bookValue, 0)} />
+                  <Stat label="EPS (TTM)" value={`₹${stock.eps.toFixed(1)}`} />
+                </div>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="valuation">
+              <div className="glass rounded-2xl p-5">
+                <h3 className="font-semibold mb-4">Valuation models</h3>
+                <div className="grid md:grid-cols-3 gap-3">
+                  <ValueCard label="Intrinsic value" value={intrinsic} current={stock.price} />
+                  <ValueCard label="Fair value" value={fair} current={stock.price} />
+                  <ValueCard label="DCF model" value={dcf} current={stock.price} />
+                </div>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="technicals">
+              <div className="glass rounded-2xl p-5">
+                <h3 className="font-semibold mb-4">Technical signals</h3>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5">
+                  {[
+                    ["RSI(14)", "58.2", "neutral"], ["MACD", "Bullish cross", "buy"], ["EMA 20/50", "Above", "buy"],
+                    ["Supertrend", "Buy", "buy"], ["ADX", "26.4", "neutral"], ["ATR", "23.1", "neutral"],
+                    ["Bollinger", "Mid band", "neutral"], ["OBV", "Rising", "buy"], ["Ichimoku", "Above cloud", "buy"],
+                  ].map(([k, v, sig]) => (
+                    <div key={k as string} className="rounded-lg border border-border/40 bg-card/40 p-3 flex items-center justify-between">
+                      <div>
+                        <div className="text-xs text-muted-foreground">{k}</div>
+                        <div className="text-sm font-mono font-semibold">{v}</div>
+                      </div>
+                      <span className={`text-[10px] uppercase tracking-wider font-semibold ${
+                        sig === "buy" ? "text-bull" : sig === "sell" ? "text-bear" : "text-muted-foreground"
+                      }`}>{sig as string}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </TabsContent>
+          </Tabs>
+
+          {/* news related */}
+          <div className="glass rounded-2xl p-5">
+            <h3 className="font-semibold mb-3 flex items-center gap-2">
+              <Activity className="size-4 text-accent" /> Related intelligence
+            </h3>
+            <ul className="space-y-3">
+              {NEWS.slice(0, 4).map((n) => (
+                <li key={n.id} className="border-b border-border/30 pb-3 last:border-0">
+                  <div className="flex items-center gap-2 text-[10px] mb-1">
+                    <span className="px-1.5 py-0.5 rounded bg-primary/15 text-primary font-medium">{n.category}</span>
+                    <span className="text-muted-foreground">{n.source} • {n.time}</span>
+                  </div>
+                  <div className="text-sm font-medium">{n.title}</div>
+                  <div className="mt-1 text-xs text-foreground/70 italic">→ {n.ai}</div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {/* right rail */}
+        <div className="space-y-5">
+          {/* AI scorecard */}
+          <div className="glass-strong rounded-2xl p-5 relative overflow-hidden">
+            <div className="absolute -top-10 -right-10 size-40 rounded-full bg-accent/10 blur-3xl" />
+            <div className="relative">
+              <div className="flex items-center gap-2 mb-3">
+                <div className="grid size-8 place-items-center rounded-lg bg-gradient-to-br from-primary to-accent glow-primary">
+                  <Brain className="size-4 text-primary-foreground" />
+                </div>
+                <h3 className="font-semibold">AI Scorecard</h3>
+              </div>
+              <div className="h-56">
+                <ResponsiveContainer>
+                  <RadarChart data={radarData}>
+                    <PolarGrid stroke="oklch(0.55 0.05 240 / 18%)" />
+                    <PolarAngleAxis dataKey="axis" stroke="oklch(0.75 0.02 250)" fontSize={10} />
+                    <Radar dataKey="v" stroke="oklch(0.72 0.19 235)" fill="oklch(0.72 0.19 235)" fillOpacity={0.35} />
+                  </RadarChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
+                <ScoreRow label="Financial Health" v={scores.financialHealth} />
+                <ScoreRow label="Valuation" v={scores.valuation} />
+                <ScoreRow label="Growth" v={scores.growth} />
+                <ScoreRow label="Momentum" v={scores.momentum} />
+                <ScoreRow label="Quality" v={scores.quality} />
+                <ScoreRow label="Risk" v={scores.risk} reverse />
+              </div>
+            </div>
+          </div>
+
+          {/* probabilities */}
+          <div className="glass rounded-2xl p-5">
+            <h3 className="font-semibold mb-3">AI rating breakdown</h3>
+            <ProbBar label="Buy" value={stock.buyProb} color="bull" />
+            <ProbBar label="Hold" value={stock.holdProb} color="neutral" />
+            <ProbBar label="Sell" value={stock.sellProb} color="bear" />
+            <div className="mt-4 rounded-lg bg-card/50 border border-border/40 p-3 text-xs text-foreground/80">
+              <span className="text-primary font-semibold">Why: </span>
+              {stock.aiRating.includes("Buy") ?
+                "Strong earnings momentum, healthy ROE and supportive technicals offset elevated valuation." :
+                stock.aiRating === "Hold" ?
+                "Quality remains high but valuation rich and near-term momentum is muted. Wait for better entry." :
+                "Weak risk-reward — valuation stretched and technicals deteriorating relative to peers."}
+            </div>
+          </div>
+
+          {/* peers */}
+          <div className="glass rounded-2xl p-5">
+            <h3 className="font-semibold mb-3">Compare peers</h3>
+            <Link to="/dashboard" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+              Explore sector <ArrowRight className="size-3.5" />
+            </Link>
+            <div className="mt-3 h-40">
+              <ResponsiveContainer>
+                <BarChart data={[
+                  { k: "P/E", a: stock.pe, b: stock.pe * 1.15 },
+                  { k: "ROE", a: stock.roe, b: stock.roe * 0.85 },
+                  { k: "DivYld", a: stock.divYield, b: stock.divYield * 1.3 },
+                ]}>
+                  <XAxis dataKey="k" stroke="oklch(0.55 0.03 250 / 60%)" fontSize={10} tickLine={false} axisLine={false} />
+                  <YAxis hide />
+                  <Tooltip contentStyle={{ background: "oklch(0.20 0.025 260 / 0.95)", border: "1px solid oklch(0.55 0.05 240 / 0.3)", borderRadius: 12, fontSize: 12 }} />
+                  <Bar dataKey="a" name={stock.symbol} fill="oklch(0.72 0.19 235)" radius={[4,4,0,0]} />
+                  <Bar dataKey="b" name="Sector avg" fill="oklch(0.50 0.05 240 / 60%)" radius={[4,4,0,0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Kpi({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-lg bg-card/40 border border-border/40 p-2.5 min-w-24">
+      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
+      <div className="text-sm font-mono font-semibold">{value}</div>
+    </div>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-lg border border-border/40 bg-card/40 p-3">
+      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
+      <div className="mt-1 font-mono text-lg font-semibold">{value}</div>
+    </div>
+  );
+}
+
+function ValueCard({ label, value, current }: { label: string; value: number; current: number }) {
+  const diff = ((value - current) / current) * 100;
+  const up = diff >= 0;
+  return (
+    <div className="rounded-xl border border-border/40 bg-card/40 p-4">
+      <div className="text-xs uppercase tracking-wider text-muted-foreground">{label}</div>
+      <div className="mt-1 font-mono text-2xl font-bold">{fmtINR(value)}</div>
+      <div className={`mt-0.5 text-xs font-mono ${up ? "text-bull" : "text-bear"}`}>
+        {up ? "Undervalued" : "Overvalued"} • {up ? "+" : ""}{diff.toFixed(1)}%
+      </div>
+    </div>
+  );
+}
+
+function ScoreRow({ label, v, reverse }: { label: string; v: number; reverse?: boolean }) {
+  const display = v;
+  const good = reverse ? v < 50 : v >= 65;
+  const med = reverse ? v < 70 : v >= 50;
+  const color = good ? "text-bull" : med ? "text-accent" : "text-bear";
+  return (
+    <div className="flex items-center justify-between rounded bg-card/40 px-2 py-1.5">
+      <span className="text-muted-foreground">{label}</span>
+      <span className={`font-mono font-semibold ${color}`}>{display}</span>
+    </div>
+  );
+}
+
+function ProbBar({ label, value, color }: { label: string; value: number; color: "bull" | "bear" | "neutral" }) {
+  const bg = color === "bull" ? "bg-bull" : color === "bear" ? "bg-bear" : "bg-muted-foreground";
+  const txt = color === "bull" ? "text-bull" : color === "bear" ? "text-bear" : "text-muted-foreground";
+  return (
+    <div className="mb-2.5">
+      <div className="flex items-center justify-between text-xs mb-1">
+        <span className={txt}>{label}</span>
+        <span className="font-mono">{value}%</span>
+      </div>
+      <div className="h-2 rounded-full bg-card/70 overflow-hidden">
+        <div className={`h-full ${bg}`} style={{ width: `${value}%` }} />
+      </div>
+    </div>
+  );
+}

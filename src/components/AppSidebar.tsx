@@ -1,0 +1,87 @@
+import { Link, useRouterState } from "@tanstack/react-router";
+import {
+  LayoutDashboard, LineChart, Brain, Briefcase, ListChecks, Filter,
+  Newspaper, CalendarClock, BadgeAlert, Shield, MessageSquare, Bell, Settings, Sparkles,
+} from "lucide-react";
+import {
+  Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
+  SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar,
+} from "@/components/ui/sidebar";
+
+const main = [
+  { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
+  { title: "Markets", url: "/markets", icon: LineChart },
+  { title: "AI Analysis", url: "/ai-analysis", icon: Brain },
+  { title: "Portfolio", url: "/portfolio", icon: Briefcase },
+  { title: "Watchlists", url: "/watchlists", icon: ListChecks },
+  { title: "Screeners", url: "/screeners", icon: Filter },
+];
+const research = [
+  { title: "News", url: "/news", icon: Newspaper },
+  { title: "Corporate Actions", url: "/corporate-actions", icon: CalendarClock },
+  { title: "Economic Calendar", url: "/economic-calendar", icon: CalendarClock },
+  { title: "SEBI Updates", url: "/sebi", icon: Shield },
+];
+const tools = [
+  { title: "AI Chat", url: "/ai-chat", icon: MessageSquare },
+  { title: "Alerts", url: "/alerts", icon: Bell },
+  { title: "Settings", url: "/settings", icon: Settings },
+];
+
+export function AppSidebar() {
+  const { state } = useSidebar();
+  const collapsed = state === "collapsed";
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  const renderGroup = (label: string, items: typeof main) => (
+    <SidebarGroup>
+      {!collapsed && <SidebarGroupLabel className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground/70">{label}</SidebarGroupLabel>}
+      <SidebarGroupContent>
+        <SidebarMenu>
+          {items.map((item) => {
+            const active = pathname === item.url || pathname.startsWith(item.url + "/");
+            return (
+              <SidebarMenuItem key={item.title}>
+                <SidebarMenuButton
+                  asChild
+                  isActive={active}
+                  className={active
+                    ? "bg-gradient-to-r from-primary/20 to-accent/10 text-foreground border border-primary/30 [&>svg]:text-primary"
+                    : "hover:bg-sidebar-accent/50"}
+                >
+                  <Link to={item.url as string} className="flex items-center gap-3">
+                    <item.icon className="size-4" />
+                    {!collapsed && <span className="font-medium">{item.title}</span>}
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            );
+          })}
+        </SidebarMenu>
+      </SidebarGroupContent>
+    </SidebarGroup>
+  );
+
+  return (
+    <Sidebar collapsible="icon" className="border-r border-sidebar-border/60">
+      <SidebarHeader className="border-b border-sidebar-border/50 px-4 py-4">
+        <Link to="/" className="flex items-center gap-2.5">
+          <div className="relative grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary to-accent glow-primary">
+            <Sparkles className="size-4 text-primary-foreground" />
+          </div>
+          {!collapsed && (
+            <div className="flex flex-col leading-tight">
+              <span className="font-display text-base font-bold tracking-tight">DALAL<span className="text-primary">.ai</span></span>
+              <span className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Terminal v1</span>
+            </div>
+          )}
+        </Link>
+      </SidebarHeader>
+      <SidebarContent>
+        {renderGroup("Workspace", main)}
+        {renderGroup("Research", research)}
+        {renderGroup("Tools", tools)}
+      </SidebarContent>
+    </Sidebar>
+  );
+}
