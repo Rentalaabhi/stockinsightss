@@ -809,3 +809,52 @@ function MiniStat({ label, value, tone }: { label: string; value: string; tone?:
     </div>
   );
 }
+
+type OscRow = Record<string, number | string | null | undefined | number[]>;
+function OscPanel({
+  title, data, dataKey, stroke, refs, domain, extra, histKey, fmtAxis, fmtTip,
+}: {
+  title: string;
+  data: OscRow[];
+  dataKey: string;
+  stroke: string;
+  refs?: { y: number; label: string }[];
+  domain?: [number, number];
+  extra?: { key: string; stroke: string }[];
+  histKey?: string;
+  fmtAxis: (t: number) => string;
+  fmtTip: (t: number) => string;
+}) {
+  return (
+    <div className="rounded-xl border border-border/40 bg-card/30 p-3">
+      <div className="flex items-center justify-between mb-1">
+        <div className="text-xs font-semibold text-foreground/80">{title}</div>
+      </div>
+      <div className="h-28">
+        <ResponsiveContainer>
+          <ComposedChart data={data} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
+            <CartesianGrid stroke="oklch(0.55 0.05 240 / 8%)" strokeDasharray="2 4" />
+            <XAxis dataKey="t" tickFormatter={fmtAxis} minTickGap={40}
+              stroke="oklch(0.55 0.03 250 / 60%)" fontSize={10} tickLine={false} axisLine={false} />
+            <YAxis domain={domain ?? ["auto", "auto"]} stroke="oklch(0.55 0.03 250 / 60%)" fontSize={10} tickLine={false} axisLine={false} width={45} />
+            <Tooltip
+              cursor={{ stroke: "oklch(0.72 0.19 235 / 0.4)", strokeWidth: 1 }}
+              contentStyle={{ background: "oklch(0.20 0.025 260 / 0.95)", border: "1px solid oklch(0.55 0.05 240 / 0.3)", borderRadius: 10, fontSize: 11 }}
+              labelFormatter={(t) => fmtTip(t as number)}
+              formatter={(v: number | string) => (typeof v === "number" ? v.toFixed(2) : v)}
+            />
+            {refs?.map((r) => (
+              <ReferenceLine key={r.label} y={r.y} stroke="oklch(0.55 0.05 240 / 60%)" strokeDasharray="3 3"
+                label={{ value: r.label, position: "insideRight", fill: "oklch(0.65 0.04 250)", fontSize: 9 }} />
+            ))}
+            {histKey && <Bar dataKey={histKey} fill="oklch(0.65 0.10 250 / 0.4)" />}
+            <Line type="monotone" dataKey={dataKey} stroke={stroke} strokeWidth={1.5} dot={false} isAnimationActive={false} />
+            {extra?.map((e) => (
+              <Line key={e.key} type="monotone" dataKey={e.key} stroke={e.stroke} strokeWidth={1.2} dot={false} isAnimationActive={false} />
+            ))}
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
+  );
+}
