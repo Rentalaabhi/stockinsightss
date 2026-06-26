@@ -5,11 +5,11 @@ import {
   TrendingDown, TrendingUp,
 } from "lucide-react";
 import {
-  Area, AreaChart, Bar, BarChart, CartesianGrid, ComposedChart, Line, ResponsiveContainer,
+  Area, AreaChart, Bar, BarChart, CartesianGrid, ComposedChart, Line, ReferenceLine, ResponsiveContainer,
   Tooltip, XAxis, YAxis, RadarChart, Radar, PolarGrid, PolarAngleAxis,
 } from "recharts";
 import {
-  findStock, generateCandles, generateForecast, fmtINR, fmtCr, fmtNum, NEWS,
+  findStock, generateCandles, generateIntraday, generateForecast, fmtINR, fmtCr, fmtNum, NEWS,
 } from "@/lib/market-data";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
