@@ -36,7 +36,8 @@ const RATING_COLOR: Record<string, string> = {
 
 type TF = "1D" | "1W" | "1M" | "3M" | "6M" | "1Y" | "5Y";
 type ChartKind = "area" | "candle" | "line";
-type IndKey = "ema20" | "ema50" | "bbUp" | "bbDn" | "vwap";
+type OverlayKey = "ema20" | "ema50" | "bb" | "vwap" | "supertrend" | "ichimoku" | "fib";
+type OscKey = "rsi" | "macd" | "adx" | "atr" | "obv";
 
 function ema(values: number[], period: number): number[] {
   const k = 2 / (period + 1);
@@ -57,6 +58,127 @@ function sma(values: number[], period: number): number[] {
     out.push(i >= period - 1 ? sum / period : NaN);
   }
   return out;
+}
+function rma(values: number[], period: number): number[] {
+  const out: number[] = [];
+  let prev = 0;
+  for (let i = 0; i < values.length; i++) {
+    if (i < period) {
+      prev += values[i];
+      out.push(i === period - 1 ? prev / period : NaN);
+    } else {
+      prev = (prev * (period - 1) + values[i]) / period;
+      out.push(prev);
+    }
+  }
+  return out;
+}
+function rsi(closes: number[], period = 14): number[] {
+  const gains: number[] = [0];
+  const losses: number[] = [0];
+  for (let i = 1; i < closes.length; i++) {
+    const d = closes[i] - closes[i - 1];
+    gains.push(Math.max(d, 0));
+    losses.push(Math.max(-d, 0));
+  }
+  const ag = rma(gains, period);
+  const al = rma(losses, period);
+  return closes.map((_, i) => {
+    if (isNaN(ag[i]) || isNaN(al[i])) return NaN;
+    const rs = al[i] === 0 ? 100 : ag[i] / al[i];
+    return 100 - 100 / (1 + rs);
+  });
+}
+function macdCalc(closes: number[]) {
+  const e12 = ema(closes, 12);
+  const e26 = ema(closes, 26);
+  const line = closes.map((_, i) => e12[i] - e26[i]);
+  const signal = ema(line, 9);
+  const hist = line.map((v, i) => v - signal[i]);
+  return { line, signal, hist };
+}
+function trueRange(c: { h: number; l: number; c: number }[]): number[] {
+  return c.map((cur, i) => {
+    if (i === 0) return cur.h - cur.l;
+    const pc = c[i - 1].c;
+    return Math.max(cur.h - cur.l, Math.abs(cur.h - pc), Math.abs(cur.l - pc));
+  });
+}
+function atrCalc(c: { h: number; l: number; c: number }[], period = 14): number[] {
+  return rma(trueRange(c), period);
+}
+function adxCalc(c: { h: number; l: number; c: number }[], period = 14): number[] {
+  const tr = trueRange(c);
+  const plusDM: number[] = [0];
+  const minusDM: number[] = [0];
+  for (let i = 1; i < c.length; i++) {
+    const up = c[i].h - c[i - 1].h;
+    const dn = c[i - 1].l - c[i].l;
+    plusDM.push(up > dn && up > 0 ? up : 0);
+    minusDM.push(dn > up && dn > 0 ? dn : 0);
+  }
+  const atr = rma(tr, period);
+  const pDI = rma(plusDM, period).map((v, i) => (atr[i] ? (100 * v) / atr[i] : NaN));
+  const mDI = rma(minusDM, period).map((v, i) => (atr[i] ? (100 * v) / atr[i] : NaN));
+  const dx = pDI.map((v, i) => {
+    const s = v + mDI[i];
+    return s ? (100 * Math.abs(v - mDI[i])) / s : NaN;
+  });
+  return rma(dx.map((v) => (isNaN(v) ? 0 : v)), period);
+}
+function supertrendCalc(c: { h: number; l: number; c: number }[], period = 10, mult = 3): number[] {
+  const atr = atrCalc(c, period);
+  const out: number[] = [];
+  let prevSt = 0;
+  let prevUp = 0;
+  let prevDn = 0;
+  let inUp = true;
+  c.forEach((cur, i) => {
+    const hl2 = (cur.h + cur.l) / 2;
+    if (isNaN(atr[i])) { out.push(NaN); return; }
+    let up = hl2 - mult * atr[i];
+    let dn = hl2 + mult * atr[i];
+    up = i > 0 && c[i - 1].c > prevUp ? Math.max(up, prevUp) : up;
+    dn = i > 0 && c[i - 1].c < prevDn ? Math.min(dn, prevDn) : dn;
+    if (i === 0 || isNaN(prevSt)) inUp = true;
+    else if (prevSt === prevUp && cur.c < up) inUp = false;
+    else if (prevSt === prevDn && cur.c > dn) inUp = true;
+    const st = inUp ? up : dn;
+    out.push(st);
+    prevSt = st; prevUp = up; prevDn = dn;
+  });
+  return out;
+}
+function obvCalc(c: { c: number; v: number }[]): number[] {
+  const out: number[] = [0];
+  for (let i = 1; i < c.length; i++) {
+    const prev = out[i - 1];
+    if (c[i].c > c[i - 1].c) out.push(prev + c[i].v);
+    else if (c[i].c < c[i - 1].c) out.push(prev - c[i].v);
+    else out.push(prev);
+  }
+  return out;
+}
+function ichimokuCalc(c: { h: number; l: number }[]) {
+  const hh = (n: number, i: number) => {
+    let m = -Infinity;
+    for (let j = Math.max(0, i - n + 1); j <= i; j++) m = Math.max(m, c[j].h);
+    return m;
+  };
+  const ll = (n: number, i: number) => {
+    let m = Infinity;
+    for (let j = Math.max(0, i - n + 1); j <= i; j++) m = Math.min(m, c[j].l);
+    return m;
+  };
+  const tenkan: number[] = [], kijun: number[] = [], spanA: number[] = [], spanB: number[] = [];
+  c.forEach((_, i) => {
+    const t = i >= 8 ? (hh(9, i) + ll(9, i)) / 2 : NaN;
+    const k = i >= 25 ? (hh(26, i) + ll(26, i)) / 2 : NaN;
+    tenkan.push(t); kijun.push(k);
+    spanA.push(!isNaN(t) && !isNaN(k) ? (t + k) / 2 : NaN);
+    spanB.push(i >= 51 ? (hh(52, i) + ll(52, i)) / 2 : NaN);
+  });
+  return { tenkan, kijun, spanA, spanB };
 }
 
 function StockPage() {
