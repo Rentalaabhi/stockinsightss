@@ -300,7 +300,8 @@ function StockPage() {
   const up = stock.changePct >= 0;
   const ratingCls = RATING_COLOR[stock.aiRating] ?? "text-foreground";
 
-  const toggleInd = (k: IndKey) => setInds((p) => ({ ...p, [k]: !p[k] }));
+  const toggleOverlay = (k: OverlayKey) => setOverlays((p) => ({ ...p, [k]: !p[k] }));
+  const toggleOsc = (k: OscKey) => setOscs((p) => ({ ...p, [k]: !p[k] }));
 
   return (
     <div className="p-4 md:p-6 space-y-5">
