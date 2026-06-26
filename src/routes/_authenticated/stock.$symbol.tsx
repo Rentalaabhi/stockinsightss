@@ -212,24 +212,53 @@ function StockPage() {
       const v = window.reduce((s, x) => s + (x - m) ** 2, 0) / 20;
       return Math.sqrt(v);
     });
-    // VWAP cumulative
     let cumPV = 0, cumV = 0;
     const vwap: number[] = candles.map((c) => {
       const tp = (c.h + c.l + c.c) / 3;
       cumPV += tp * c.v; cumV += c.v;
       return cumPV / cumV;
     });
+    const r = rsi(closes, 14);
+    const m = macdCalc(closes);
+    const a = atrCalc(candles, 14);
+    const adx = adxCalc(candles, 14);
+    const st = supertrendCalc(candles, 10, 3);
+    const ichi = ichimokuCalc(candles);
+    const obv = obvCalc(candles);
     return candles.map((c, i) => ({
       ...c, mid: c.c,
       ema20: e20[i], ema50: e50[i],
       bbUp: isNaN(stdev[i]) ? null : mid20[i] + 2 * stdev[i],
       bbDn: isNaN(stdev[i]) ? null : mid20[i] - 2 * stdev[i],
+      bbMid: isNaN(mid20[i]) ? null : mid20[i],
       vwap: vwap[i],
-      // candle helpers
+      rsi: r[i], macdLine: m.line[i], macdSignal: m.signal[i], macdHist: m.hist[i],
+      atr: a[i], adx: adx[i], obv: obv[i],
+      supertrend: st[i],
+      tenkan: ichi.tenkan[i], kijun: ichi.kijun[i],
+      spanA: ichi.spanA[i], spanB: ichi.spanB[i],
+      cloudLow: !isNaN(ichi.spanA[i]) && !isNaN(ichi.spanB[i]) ? Math.min(ichi.spanA[i], ichi.spanB[i]) : null,
+      cloudRange: !isNaN(ichi.spanA[i]) && !isNaN(ichi.spanB[i]) ? Math.abs(ichi.spanA[i] - ichi.spanB[i]) : null,
       body: [Math.min(c.o, c.c), Math.max(c.o, c.c)] as [number, number],
       wick: [c.l, c.h] as [number, number],
       isUp: c.c >= c.o,
     }));
+  }, [candles]);
+
+  const fibLevels = useMemo(() => {
+    if (!candles.length) return [];
+    const hi = candles.reduce((m, c) => Math.max(m, c.h), -Infinity);
+    const lo = candles.reduce((m, c) => Math.min(m, c.l), Infinity);
+    const diff = hi - lo;
+    return [
+      { level: 0, price: hi, label: "0%" },
+      { level: 0.236, price: hi - diff * 0.236, label: "23.6%" },
+      { level: 0.382, price: hi - diff * 0.382, label: "38.2%" },
+      { level: 0.5, price: hi - diff * 0.5, label: "50%" },
+      { level: 0.618, price: hi - diff * 0.618, label: "61.8%" },
+      { level: 0.786, price: hi - diff * 0.786, label: "78.6%" },
+      { level: 1, price: lo, label: "100%" },
+    ];
   }, [candles]);
 
   const dayStats = useMemo(() => {
