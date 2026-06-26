@@ -36,7 +36,8 @@ const RATING_COLOR: Record<string, string> = {
 
 type TF = "1D" | "1W" | "1M" | "3M" | "6M" | "1Y" | "5Y";
 type ChartKind = "area" | "candle" | "line";
-type IndKey = "ema20" | "ema50" | "bbUp" | "bbDn" | "vwap";
+type OverlayKey = "ema20" | "ema50" | "bb" | "vwap" | "supertrend" | "ichimoku" | "fib";
+type OscKey = "rsi" | "macd" | "adx" | "atr" | "obv";
 
 function ema(values: number[], period: number): number[] {
   const k = 2 / (period + 1);
@@ -58,13 +59,138 @@ function sma(values: number[], period: number): number[] {
   }
   return out;
 }
+function rma(values: number[], period: number): number[] {
+  const out: number[] = [];
+  let prev = 0;
+  for (let i = 0; i < values.length; i++) {
+    if (i < period) {
+      prev += values[i];
+      out.push(i === period - 1 ? prev / period : NaN);
+    } else {
+      prev = (prev * (period - 1) + values[i]) / period;
+      out.push(prev);
+    }
+  }
+  return out;
+}
+function rsi(closes: number[], period = 14): number[] {
+  const gains: number[] = [0];
+  const losses: number[] = [0];
+  for (let i = 1; i < closes.length; i++) {
+    const d = closes[i] - closes[i - 1];
+    gains.push(Math.max(d, 0));
+    losses.push(Math.max(-d, 0));
+  }
+  const ag = rma(gains, period);
+  const al = rma(losses, period);
+  return closes.map((_, i) => {
+    if (isNaN(ag[i]) || isNaN(al[i])) return NaN;
+    const rs = al[i] === 0 ? 100 : ag[i] / al[i];
+    return 100 - 100 / (1 + rs);
+  });
+}
+function macdCalc(closes: number[]) {
+  const e12 = ema(closes, 12);
+  const e26 = ema(closes, 26);
+  const line = closes.map((_, i) => e12[i] - e26[i]);
+  const signal = ema(line, 9);
+  const hist = line.map((v, i) => v - signal[i]);
+  return { line, signal, hist };
+}
+function trueRange(c: { h: number; l: number; c: number }[]): number[] {
+  return c.map((cur, i) => {
+    if (i === 0) return cur.h - cur.l;
+    const pc = c[i - 1].c;
+    return Math.max(cur.h - cur.l, Math.abs(cur.h - pc), Math.abs(cur.l - pc));
+  });
+}
+function atrCalc(c: { h: number; l: number; c: number }[], period = 14): number[] {
+  return rma(trueRange(c), period);
+}
+function adxCalc(c: { h: number; l: number; c: number }[], period = 14): number[] {
+  const tr = trueRange(c);
+  const plusDM: number[] = [0];
+  const minusDM: number[] = [0];
+  for (let i = 1; i < c.length; i++) {
+    const up = c[i].h - c[i - 1].h;
+    const dn = c[i - 1].l - c[i].l;
+    plusDM.push(up > dn && up > 0 ? up : 0);
+    minusDM.push(dn > up && dn > 0 ? dn : 0);
+  }
+  const atr = rma(tr, period);
+  const pDI = rma(plusDM, period).map((v, i) => (atr[i] ? (100 * v) / atr[i] : NaN));
+  const mDI = rma(minusDM, period).map((v, i) => (atr[i] ? (100 * v) / atr[i] : NaN));
+  const dx = pDI.map((v, i) => {
+    const s = v + mDI[i];
+    return s ? (100 * Math.abs(v - mDI[i])) / s : NaN;
+  });
+  return rma(dx.map((v) => (isNaN(v) ? 0 : v)), period);
+}
+function supertrendCalc(c: { h: number; l: number; c: number }[], period = 10, mult = 3): number[] {
+  const atr = atrCalc(c, period);
+  const out: number[] = [];
+  let prevSt = 0;
+  let prevUp = 0;
+  let prevDn = 0;
+  let inUp = true;
+  c.forEach((cur, i) => {
+    const hl2 = (cur.h + cur.l) / 2;
+    if (isNaN(atr[i])) { out.push(NaN); return; }
+    let up = hl2 - mult * atr[i];
+    let dn = hl2 + mult * atr[i];
+    up = i > 0 && c[i - 1].c > prevUp ? Math.max(up, prevUp) : up;
+    dn = i > 0 && c[i - 1].c < prevDn ? Math.min(dn, prevDn) : dn;
+    if (i === 0 || isNaN(prevSt)) inUp = true;
+    else if (prevSt === prevUp && cur.c < up) inUp = false;
+    else if (prevSt === prevDn && cur.c > dn) inUp = true;
+    const st = inUp ? up : dn;
+    out.push(st);
+    prevSt = st; prevUp = up; prevDn = dn;
+  });
+  return out;
+}
+function obvCalc(c: { c: number; v: number }[]): number[] {
+  const out: number[] = [0];
+  for (let i = 1; i < c.length; i++) {
+    const prev = out[i - 1];
+    if (c[i].c > c[i - 1].c) out.push(prev + c[i].v);
+    else if (c[i].c < c[i - 1].c) out.push(prev - c[i].v);
+    else out.push(prev);
+  }
+  return out;
+}
+function ichimokuCalc(c: { h: number; l: number }[]) {
+  const hh = (n: number, i: number) => {
+    let m = -Infinity;
+    for (let j = Math.max(0, i - n + 1); j <= i; j++) m = Math.max(m, c[j].h);
+    return m;
+  };
+  const ll = (n: number, i: number) => {
+    let m = Infinity;
+    for (let j = Math.max(0, i - n + 1); j <= i; j++) m = Math.min(m, c[j].l);
+    return m;
+  };
+  const tenkan: number[] = [], kijun: number[] = [], spanA: number[] = [], spanB: number[] = [];
+  c.forEach((_, i) => {
+    const t = i >= 8 ? (hh(9, i) + ll(9, i)) / 2 : NaN;
+    const k = i >= 25 ? (hh(26, i) + ll(26, i)) / 2 : NaN;
+    tenkan.push(t); kijun.push(k);
+    spanA.push(!isNaN(t) && !isNaN(k) ? (t + k) / 2 : NaN);
+    spanB.push(i >= 51 ? (hh(52, i) + ll(52, i)) / 2 : NaN);
+  });
+  return { tenkan, kijun, spanA, spanB };
+}
 
 function StockPage() {
   const { stock } = Route.useLoaderData();
   const [tf, setTf] = useState<TF>("3M");
   const [kind, setKind] = useState<ChartKind>("area");
-  const [inds, setInds] = useState<Record<IndKey, boolean>>({
-    ema20: true, ema50: false, bbUp: false, bbDn: false, vwap: false,
+  const [overlays, setOverlays] = useState<Record<OverlayKey, boolean>>({
+    ema20: true, ema50: false, bb: false, vwap: false,
+    supertrend: false, ichimoku: false, fib: false,
+  });
+  const [oscs, setOscs] = useState<Record<OscKey, boolean>>({
+    rsi: false, macd: false, adx: false, atr: false, obv: false,
   });
 
   const isIntraday = tf === "1D";
@@ -86,24 +212,53 @@ function StockPage() {
       const v = window.reduce((s, x) => s + (x - m) ** 2, 0) / 20;
       return Math.sqrt(v);
     });
-    // VWAP cumulative
     let cumPV = 0, cumV = 0;
     const vwap: number[] = candles.map((c) => {
       const tp = (c.h + c.l + c.c) / 3;
       cumPV += tp * c.v; cumV += c.v;
       return cumPV / cumV;
     });
+    const r = rsi(closes, 14);
+    const m = macdCalc(closes);
+    const a = atrCalc(candles, 14);
+    const adx = adxCalc(candles, 14);
+    const st = supertrendCalc(candles, 10, 3);
+    const ichi = ichimokuCalc(candles);
+    const obv = obvCalc(candles);
     return candles.map((c, i) => ({
       ...c, mid: c.c,
       ema20: e20[i], ema50: e50[i],
       bbUp: isNaN(stdev[i]) ? null : mid20[i] + 2 * stdev[i],
       bbDn: isNaN(stdev[i]) ? null : mid20[i] - 2 * stdev[i],
+      bbMid: isNaN(mid20[i]) ? null : mid20[i],
       vwap: vwap[i],
-      // candle helpers
+      rsi: r[i], macdLine: m.line[i], macdSignal: m.signal[i], macdHist: m.hist[i],
+      atr: a[i], adx: adx[i], obv: obv[i],
+      supertrend: st[i],
+      tenkan: ichi.tenkan[i], kijun: ichi.kijun[i],
+      spanA: ichi.spanA[i], spanB: ichi.spanB[i],
+      cloudLow: !isNaN(ichi.spanA[i]) && !isNaN(ichi.spanB[i]) ? Math.min(ichi.spanA[i], ichi.spanB[i]) : null,
+      cloudRange: !isNaN(ichi.spanA[i]) && !isNaN(ichi.spanB[i]) ? Math.abs(ichi.spanA[i] - ichi.spanB[i]) : null,
       body: [Math.min(c.o, c.c), Math.max(c.o, c.c)] as [number, number],
       wick: [c.l, c.h] as [number, number],
       isUp: c.c >= c.o,
     }));
+  }, [candles]);
+
+  const fibLevels = useMemo(() => {
+    if (!candles.length) return [];
+    const hi = candles.reduce((m, c) => Math.max(m, c.h), -Infinity);
+    const lo = candles.reduce((m, c) => Math.min(m, c.l), Infinity);
+    const diff = hi - lo;
+    return [
+      { level: 0, price: hi, label: "0%" },
+      { level: 0.236, price: hi - diff * 0.236, label: "23.6%" },
+      { level: 0.382, price: hi - diff * 0.382, label: "38.2%" },
+      { level: 0.5, price: hi - diff * 0.5, label: "50%" },
+      { level: 0.618, price: hi - diff * 0.618, label: "61.8%" },
+      { level: 0.786, price: hi - diff * 0.786, label: "78.6%" },
+      { level: 1, price: lo, label: "100%" },
+    ];
   }, [candles]);
 
   const dayStats = useMemo(() => {
@@ -145,7 +300,8 @@ function StockPage() {
   const up = stock.changePct >= 0;
   const ratingCls = RATING_COLOR[stock.aiRating] ?? "text-foreground";
 
-  const toggleInd = (k: IndKey) => setInds((p) => ({ ...p, [k]: !p[k] }));
+  const toggleOverlay = (k: OverlayKey) => setOverlays((p) => ({ ...p, [k]: !p[k] }));
+  const toggleOsc = (k: OscKey) => setOscs((p) => ({ ...p, [k]: !p[k] }));
 
   return (
     <div className="p-4 md:p-6 space-y-5">
@@ -304,35 +460,91 @@ function StockPage() {
                     </>
                   )}
 
-                  {inds.ema20 && <Line yAxisId="p" type="monotone" dataKey="ema20" stroke="oklch(0.85 0.16 90)" strokeWidth={1.5} dot={false} isAnimationActive={false} />}
-                  {inds.ema50 && <Line yAxisId="p" type="monotone" dataKey="ema50" stroke="oklch(0.70 0.20 320)" strokeWidth={1.5} dot={false} isAnimationActive={false} />}
-                  {inds.vwap && <Line yAxisId="p" type="monotone" dataKey="vwap" stroke="oklch(0.80 0.15 200)" strokeWidth={1.5} strokeDasharray="4 3" dot={false} isAnimationActive={false} />}
-                  {inds.bbUp && <Line yAxisId="p" type="monotone" dataKey="bbUp" stroke="oklch(0.65 0.10 250)" strokeWidth={1} dot={false} strokeOpacity={0.6} isAnimationActive={false} />}
-                  {inds.bbDn && <Line yAxisId="p" type="monotone" dataKey="bbDn" stroke="oklch(0.65 0.10 250)" strokeWidth={1} dot={false} strokeOpacity={0.6} isAnimationActive={false} />}
+                  {overlays.ema20 && <Line yAxisId="p" type="monotone" dataKey="ema20" stroke="oklch(0.85 0.16 90)" strokeWidth={1.5} dot={false} isAnimationActive={false} />}
+                  {overlays.ema50 && <Line yAxisId="p" type="monotone" dataKey="ema50" stroke="oklch(0.70 0.20 320)" strokeWidth={1.5} dot={false} isAnimationActive={false} />}
+                  {overlays.vwap && <Line yAxisId="p" type="monotone" dataKey="vwap" stroke="oklch(0.80 0.15 200)" strokeWidth={1.5} strokeDasharray="4 3" dot={false} isAnimationActive={false} />}
+                  {overlays.bb && (
+                    <>
+                      <Line yAxisId="p" type="monotone" dataKey="bbUp" stroke="oklch(0.65 0.10 250)" strokeWidth={1} dot={false} strokeOpacity={0.7} isAnimationActive={false} />
+                      <Line yAxisId="p" type="monotone" dataKey="bbMid" stroke="oklch(0.65 0.10 250)" strokeWidth={1} strokeDasharray="2 3" dot={false} strokeOpacity={0.5} isAnimationActive={false} />
+                      <Line yAxisId="p" type="monotone" dataKey="bbDn" stroke="oklch(0.65 0.10 250)" strokeWidth={1} dot={false} strokeOpacity={0.7} isAnimationActive={false} />
+                    </>
+                  )}
+                  {overlays.supertrend && (
+                    <Line yAxisId="p" type="monotone" dataKey="supertrend" stroke="oklch(0.78 0.20 160)" strokeWidth={1.5} dot={false} isAnimationActive={false} />
+                  )}
+                  {overlays.ichimoku && (
+                    <>
+                      <Area yAxisId="p" type="monotone" dataKey="cloudLow" stackId="cloud" stroke="none" fill="transparent" isAnimationActive={false} />
+                      <Area yAxisId="p" type="monotone" dataKey="cloudRange" stackId="cloud" stroke="none" fill="oklch(0.70 0.18 280 / 0.18)" isAnimationActive={false} />
+                      <Line yAxisId="p" type="monotone" dataKey="tenkan" stroke="oklch(0.80 0.18 30)" strokeWidth={1.2} dot={false} isAnimationActive={false} />
+                      <Line yAxisId="p" type="monotone" dataKey="kijun" stroke="oklch(0.70 0.18 250)" strokeWidth={1.2} dot={false} isAnimationActive={false} />
+                      <Line yAxisId="p" type="monotone" dataKey="spanA" stroke="oklch(0.78 0.20 160 / 0.7)" strokeWidth={1} dot={false} isAnimationActive={false} />
+                      <Line yAxisId="p" type="monotone" dataKey="spanB" stroke="oklch(0.68 0.24 22 / 0.7)" strokeWidth={1} dot={false} isAnimationActive={false} />
+                    </>
+                  )}
+                  {overlays.fib && fibLevels.map((f) => (
+                    <ReferenceLine key={f.label} yAxisId="p" y={f.price} stroke="oklch(0.85 0.16 90 / 0.55)" strokeDasharray="4 4"
+                      label={{ value: `Fib ${f.label}`, position: "insideLeft", fill: "oklch(0.85 0.16 90)", fontSize: 9 }} />
+                  ))}
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
 
             <div className="mt-3 flex flex-wrap gap-1.5 text-[11px]">
+              <span className="px-2 py-1 text-[10px] uppercase tracking-wider text-muted-foreground/70">Overlays</span>
               {([
                 ["ema20", "EMA 20"], ["ema50", "EMA 50"], ["vwap", "VWAP"],
-                ["bbUp", "BB Upper"], ["bbDn", "BB Lower"],
+                ["bb", "Bollinger"], ["supertrend", "Supertrend"],
+                ["ichimoku", "Ichimoku"], ["fib", "Fib"],
               ] as const).map(([key, label]) => {
-                const active = inds[key];
+                const active = overlays[key];
                 return (
-                  <button key={key} onClick={() => toggleInd(key)}
+                  <button key={key} onClick={() => toggleOverlay(key)}
                     className={`px-2 py-1 rounded border transition ${active ? "border-primary/50 bg-primary/15 text-primary" : "border-border/40 bg-card/40 text-muted-foreground hover:text-foreground hover:border-primary/40"}`}>
                     {active ? "✓ " : "+ "}{label}
                   </button>
                 );
               })}
-              {["RSI","MACD","Supertrend","Ichimoku","ADX","ATR","OBV","Fib"].map((ind) => (
-                <span key={ind} className="px-2 py-1 rounded border border-border/40 bg-card/40 text-muted-foreground/60">
-                  {ind} <span className="opacity-50">soon</span>
-                </span>
-              ))}
+              <span className="px-2 py-1 text-[10px] uppercase tracking-wider text-muted-foreground/70 ml-2">Oscillators</span>
+              {([
+                ["rsi", "RSI"], ["macd", "MACD"], ["adx", "ADX"], ["atr", "ATR"], ["obv", "OBV"],
+              ] as const).map(([key, label]) => {
+                const active = oscs[key];
+                return (
+                  <button key={key} onClick={() => toggleOsc(key)}
+                    className={`px-2 py-1 rounded border transition ${active ? "border-accent/50 bg-accent/15 text-accent" : "border-border/40 bg-card/40 text-muted-foreground hover:text-foreground hover:border-accent/40"}`}>
+                    {active ? "✓ " : "+ "}{label}
+                  </button>
+                );
+              })}
             </div>
+
+            {/* oscillator subpanels */}
+            {(oscs.rsi || oscs.macd || oscs.adx || oscs.atr || oscs.obv) && (
+              <div className="mt-4 space-y-3">
+                {oscs.rsi && (
+                  <OscPanel title="RSI (14)" data={chartData} dataKey="rsi" stroke="oklch(0.80 0.18 30)" fmtAxis={fmtAxis} fmtTip={fmtTip}
+                    refs={[{ y: 70, label: "70" }, { y: 30, label: "30" }]} domain={[0, 100]} />
+                )}
+                {oscs.macd && (
+                  <OscPanel title="MACD (12,26,9)" data={chartData} dataKey="macdLine" stroke="oklch(0.72 0.19 235)" fmtAxis={fmtAxis} fmtTip={fmtTip}
+                    extra={[{ key: "macdSignal", stroke: "oklch(0.80 0.18 30)" }]} histKey="macdHist" />
+                )}
+                {oscs.adx && (
+                  <OscPanel title="ADX (14)" data={chartData} dataKey="adx" stroke="oklch(0.70 0.20 320)" fmtAxis={fmtAxis} fmtTip={fmtTip}
+                    refs={[{ y: 25, label: "25" }]} domain={[0, 60]} />
+                )}
+                {oscs.atr && (
+                  <OscPanel title="ATR (14)" data={chartData} dataKey="atr" stroke="oklch(0.80 0.15 200)" fmtAxis={fmtAxis} fmtTip={fmtTip} />
+                )}
+                {oscs.obv && (
+                  <OscPanel title="OBV" data={chartData} dataKey="obv" stroke="oklch(0.78 0.20 160)" fmtAxis={fmtAxis} fmtTip={fmtTip} />
+                )}
+              </div>
+            )}
           </div>
+
 
 
           {/* tabs: fundamentals / valuation / forecast */}
@@ -594,6 +806,54 @@ function MiniStat({ label, value, tone }: { label: string; value: string; tone?:
     <div className="rounded-md border border-border/40 bg-card/30 px-2.5 py-1.5">
       <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
       <div className={`text-xs font-mono font-semibold ${c}`}>{value}</div>
+    </div>
+  );
+}
+type OscRow = Record<string, unknown>;
+function OscPanel({
+  title, data, dataKey, stroke, refs, domain, extra, histKey, fmtAxis, fmtTip,
+}: {
+  title: string;
+  data: OscRow[];
+  dataKey: string;
+  stroke: string;
+  refs?: { y: number; label: string }[];
+  domain?: [number, number];
+  extra?: { key: string; stroke: string }[];
+  histKey?: string;
+  fmtAxis: (t: number) => string;
+  fmtTip: (t: number) => string;
+}) {
+  return (
+    <div className="rounded-xl border border-border/40 bg-card/30 p-3">
+      <div className="flex items-center justify-between mb-1">
+        <div className="text-xs font-semibold text-foreground/80">{title}</div>
+      </div>
+      <div className="h-28">
+        <ResponsiveContainer>
+          <ComposedChart data={data} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
+            <CartesianGrid stroke="oklch(0.55 0.05 240 / 8%)" strokeDasharray="2 4" />
+            <XAxis dataKey="t" tickFormatter={fmtAxis} minTickGap={40}
+              stroke="oklch(0.55 0.03 250 / 60%)" fontSize={10} tickLine={false} axisLine={false} />
+            <YAxis domain={domain ?? ["auto", "auto"]} stroke="oklch(0.55 0.03 250 / 60%)" fontSize={10} tickLine={false} axisLine={false} width={45} />
+            <Tooltip
+              cursor={{ stroke: "oklch(0.72 0.19 235 / 0.4)", strokeWidth: 1 }}
+              contentStyle={{ background: "oklch(0.20 0.025 260 / 0.95)", border: "1px solid oklch(0.55 0.05 240 / 0.3)", borderRadius: 10, fontSize: 11 }}
+              labelFormatter={(t) => fmtTip(t as number)}
+              formatter={(v: number | string) => (typeof v === "number" ? v.toFixed(2) : v)}
+            />
+            {refs?.map((r) => (
+              <ReferenceLine key={r.label} y={r.y} stroke="oklch(0.55 0.05 240 / 60%)" strokeDasharray="3 3"
+                label={{ value: r.label, position: "insideRight", fill: "oklch(0.65 0.04 250)", fontSize: 9 }} />
+            ))}
+            {histKey && <Bar dataKey={histKey} fill="oklch(0.65 0.10 250 / 0.4)" />}
+            <Line type="monotone" dataKey={dataKey} stroke={stroke} strokeWidth={1.5} dot={false} isAnimationActive={false} />
+            {extra?.map((e) => (
+              <Line key={e.key} type="monotone" dataKey={e.key} stroke={e.stroke} strokeWidth={1.2} dot={false} isAnimationActive={false} />
+            ))}
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
     </div>
   );
 }
