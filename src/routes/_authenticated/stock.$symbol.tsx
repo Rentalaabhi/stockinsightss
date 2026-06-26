@@ -809,8 +809,7 @@ function MiniStat({ label, value, tone }: { label: string; value: string; tone?:
     </div>
   );
 }
-
-type OscRow = Record<string, number | string | null | undefined | number[]>;
+type OscRow = Record<string, unknown>;
 function OscPanel({
   title, data, dataKey, stroke, refs, domain, extra, histKey, fmtAxis, fmtTip,
 }: {
