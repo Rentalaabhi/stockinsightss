@@ -587,3 +587,13 @@ function ProbBar({ label, value, color }: { label: string; value: number; color:
     </div>
   );
 }
+
+function MiniStat({ label, value, tone }: { label: string; value: string; tone?: "bull" | "bear" }) {
+  const c = tone === "bull" ? "text-bull" : tone === "bear" ? "text-bear" : "text-foreground";
+  return (
+    <div className="rounded-md border border-border/40 bg-card/30 px-2.5 py-1.5">
+      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
+      <div className={`text-xs font-mono font-semibold ${c}`}>{value}</div>
+    </div>
+  );
+}
