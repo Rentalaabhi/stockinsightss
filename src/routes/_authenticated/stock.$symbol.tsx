@@ -212,17 +212,42 @@ function StockPage() {
               <div className="flex items-center gap-2">
                 <ChartCandlestick className="size-4 text-primary" />
                 <h3 className="font-semibold">Price chart</h3>
-                <span className="text-xs text-muted-foreground">• OHLC composite</span>
+                <span className="text-xs text-muted-foreground">
+                  • {isIntraday ? "Intraday 1m" : "Daily OHLC"} • {kind === "candle" ? "Candles" : kind === "line" ? "Line" : "Area"}
+                </span>
               </div>
-              <div className="flex gap-1">
-                {(["1D","1W","1M","3M","6M","1Y","5Y"] as const).map((t) => (
-                  <button key={t} onClick={() => setTf(t)}
-                    className={`px-2.5 py-1 rounded-md text-xs font-medium border ${tf === t ? "bg-primary/15 border-primary/40 text-primary" : "border-border/40 text-muted-foreground hover:text-foreground"}`}>
-                    {t}
-                  </button>
-                ))}
+              <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex gap-0.5 p-0.5 rounded-md border border-border/40 bg-card/40">
+                  {(["area","candle","line"] as const).map((k) => (
+                    <button key={k} onClick={() => setKind(k)}
+                      className={`px-2 py-0.5 rounded text-[11px] font-medium capitalize ${kind === k ? "bg-primary/20 text-primary" : "text-muted-foreground hover:text-foreground"}`}>
+                      {k}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex gap-1">
+                  {(["1D","1W","1M","3M","6M","1Y","5Y"] as const).map((t) => (
+                    <button key={t} onClick={() => setTf(t)}
+                      className={`px-2.5 py-1 rounded-md text-xs font-medium border ${tf === t ? "bg-primary/15 border-primary/40 text-primary" : "border-border/40 text-muted-foreground hover:text-foreground"}`}>
+                      {t}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
+
+            {/* day stats strip */}
+            {dayStats && (
+              <div className="mt-4 grid grid-cols-3 sm:grid-cols-6 gap-2 text-xs">
+                <MiniStat label="Open" value={fmtINR(dayStats.open, 2)} />
+                <MiniStat label="Prev Close" value={fmtINR(dayStats.prevClose, 2)} />
+                <MiniStat label="Day High" value={fmtINR(dayStats.high, 2)} tone="bull" />
+                <MiniStat label="Day Low" value={fmtINR(dayStats.low, 2)} tone="bear" />
+                <MiniStat label="VWAP" value={fmtINR(dayStats.vwap, 2)} />
+                <MiniStat label="Volume" value={fmtNum(dayStats.totV)} />
+              </div>
+            )}
+
             <div className="h-80 mt-4">
               <ResponsiveContainer>
                 <ComposedChart data={chartData}>
@@ -233,30 +258,82 @@ function StockPage() {
                     </linearGradient>
                   </defs>
                   <CartesianGrid stroke="oklch(0.55 0.05 240 / 8%)" strokeDasharray="2 4" />
-                  <XAxis dataKey="t" tickFormatter={(t) => new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                  <XAxis dataKey="t" tickFormatter={fmtAxis} minTickGap={40}
                     stroke="oklch(0.55 0.03 250 / 60%)" fontSize={11} tickLine={false} axisLine={false} />
-                  <YAxis yAxisId="p" domain={["dataMin - 10", "dataMax + 10"]} stroke="oklch(0.55 0.03 250 / 60%)" fontSize={11} tickLine={false} axisLine={false} width={55} />
+                  <YAxis yAxisId="p" domain={["dataMin - 5", "dataMax + 5"]} stroke="oklch(0.55 0.03 250 / 60%)" fontSize={11} tickLine={false} axisLine={false} width={60}
+                    tickFormatter={(v) => `₹${Number(v).toFixed(0)}`} />
                   <YAxis yAxisId="v" orientation="right" stroke="oklch(0.55 0.03 250 / 60%)" fontSize={10} tickLine={false} axisLine={false} width={45}
-                    tickFormatter={(v) => `${(v / 1e6).toFixed(1)}M`} />
+                    tickFormatter={(v) => v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : `${(v / 1e3).toFixed(0)}K`} />
+                  {dayStats && (
+                    <ReferenceLine yAxisId="p" y={dayStats.prevClose} stroke="oklch(0.55 0.05 240 / 60%)" strokeDasharray="3 3"
+                      label={{ value: "Prev Close", position: "insideTopRight", fill: "oklch(0.65 0.04 250)", fontSize: 10 }} />
+                  )}
                   <Tooltip
+                    cursor={{ stroke: "oklch(0.72 0.19 235 / 0.4)", strokeWidth: 1 }}
                     contentStyle={{ background: "oklch(0.20 0.025 260 / 0.95)", border: "1px solid oklch(0.55 0.05 240 / 0.3)", borderRadius: 12, fontSize: 12 }}
-                    labelFormatter={(t) => new Date(t as number).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                    labelFormatter={(t) => fmtTip(t as number)}
+                    formatter={(val: number | string, name: string) => {
+                      const map: Record<string, string> = { mid: "Close", ema20: "EMA 20", ema50: "EMA 50", bbUp: "BB Upper", bbDn: "BB Lower", vwap: "VWAP", v: "Volume", o: "Open", h: "High", l: "Low", c: "Close" };
+                      const num = typeof val === "number" ? val : Number(val);
+                      const out = name === "v" ? fmtNum(num) : `₹${num.toFixed(2)}`;
+                      return [out, map[name] ?? name];
+                    }}
                   />
                   <Bar yAxisId="v" dataKey="v" fill="oklch(0.72 0.19 235 / 0.18)" />
-                  <Area yAxisId="p" type="monotone" dataKey="mid" stroke="oklch(0.72 0.19 235)" strokeWidth={2} fill="url(#priceFill)" />
-                  <Line yAxisId="p" type="monotone" dataKey="h" stroke="oklch(0.78 0.20 160)" strokeWidth={1} dot={false} strokeOpacity={0.5} />
-                  <Line yAxisId="p" type="monotone" dataKey="l" stroke="oklch(0.68 0.24 22)" strokeWidth={1} dot={false} strokeOpacity={0.5} />
+
+                  {kind === "area" && (
+                    <Area yAxisId="p" type="monotone" dataKey="mid" stroke="oklch(0.72 0.19 235)" strokeWidth={2} fill="url(#priceFill)" isAnimationActive={false} />
+                  )}
+                  {kind === "line" && (
+                    <Line yAxisId="p" type="monotone" dataKey="mid" stroke="oklch(0.72 0.19 235)" strokeWidth={2} dot={false} isAnimationActive={false} />
+                  )}
+                  {kind === "candle" && (
+                    <>
+                      <Bar yAxisId="p" dataKey="wick" barSize={1} isAnimationActive={false}
+                        shape={(props: { x?: number; y?: number; width?: number; height?: number; payload?: { isUp?: boolean } }) => {
+                          const { x = 0, y = 0, width = 0, height = 0, payload } = props;
+                          const fill = payload?.isUp ? "oklch(0.78 0.20 160)" : "oklch(0.68 0.24 22)";
+                          return <rect x={x + width / 2 - 0.5} y={y} width={1} height={height} fill={fill} />;
+                        }} />
+                      <Bar yAxisId="p" dataKey="body" barSize={6} isAnimationActive={false}
+                        shape={(props: { x?: number; y?: number; width?: number; height?: number; payload?: { isUp?: boolean } }) => {
+                          const { x = 0, y = 0, width = 0, height = 0, payload } = props;
+                          const fill = payload?.isUp ? "oklch(0.78 0.20 160)" : "oklch(0.68 0.24 22)";
+                          return <rect x={x} y={y} width={width} height={Math.max(height, 1)} fill={fill} rx={1} />;
+                        }} />
+                    </>
+                  )}
+
+                  {inds.ema20 && <Line yAxisId="p" type="monotone" dataKey="ema20" stroke="oklch(0.85 0.16 90)" strokeWidth={1.5} dot={false} isAnimationActive={false} />}
+                  {inds.ema50 && <Line yAxisId="p" type="monotone" dataKey="ema50" stroke="oklch(0.70 0.20 320)" strokeWidth={1.5} dot={false} isAnimationActive={false} />}
+                  {inds.vwap && <Line yAxisId="p" type="monotone" dataKey="vwap" stroke="oklch(0.80 0.15 200)" strokeWidth={1.5} strokeDasharray="4 3" dot={false} isAnimationActive={false} />}
+                  {inds.bbUp && <Line yAxisId="p" type="monotone" dataKey="bbUp" stroke="oklch(0.65 0.10 250)" strokeWidth={1} dot={false} strokeOpacity={0.6} isAnimationActive={false} />}
+                  {inds.bbDn && <Line yAxisId="p" type="monotone" dataKey="bbDn" stroke="oklch(0.65 0.10 250)" strokeWidth={1} dot={false} strokeOpacity={0.6} isAnimationActive={false} />}
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
+
             <div className="mt-3 flex flex-wrap gap-1.5 text-[11px]">
-              {["RSI","MACD","EMA20","EMA50","VWAP","Supertrend","Bollinger","Ichimoku","ADX","ATR","OBV","Fib"].map((ind) => (
-                <span key={ind} className="px-2 py-1 rounded border border-border/40 bg-card/40 text-muted-foreground hover:text-foreground hover:border-primary/40 cursor-pointer">
-                  + {ind}
+              {([
+                ["ema20", "EMA 20"], ["ema50", "EMA 50"], ["vwap", "VWAP"],
+                ["bbUp", "BB Upper"], ["bbDn", "BB Lower"],
+              ] as const).map(([key, label]) => {
+                const active = inds[key];
+                return (
+                  <button key={key} onClick={() => toggleInd(key)}
+                    className={`px-2 py-1 rounded border transition ${active ? "border-primary/50 bg-primary/15 text-primary" : "border-border/40 bg-card/40 text-muted-foreground hover:text-foreground hover:border-primary/40"}`}>
+                    {active ? "✓ " : "+ "}{label}
+                  </button>
+                );
+              })}
+              {["RSI","MACD","Supertrend","Ichimoku","ADX","ATR","OBV","Fib"].map((ind) => (
+                <span key={ind} className="px-2 py-1 rounded border border-border/40 bg-card/40 text-muted-foreground/60">
+                  {ind} <span className="opacity-50">soon</span>
                 </span>
               ))}
             </div>
           </div>
+
 
           {/* tabs: fundamentals / valuation / forecast */}
           <Tabs defaultValue="forecast" className="space-y-4">
