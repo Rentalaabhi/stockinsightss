@@ -185,8 +185,12 @@ function StockPage() {
   const { stock } = Route.useLoaderData();
   const [tf, setTf] = useState<TF>("3M");
   const [kind, setKind] = useState<ChartKind>("area");
-  const [inds, setInds] = useState<Record<IndKey, boolean>>({
-    ema20: true, ema50: false, bbUp: false, bbDn: false, vwap: false,
+  const [overlays, setOverlays] = useState<Record<OverlayKey, boolean>>({
+    ema20: true, ema50: false, bb: false, vwap: false,
+    supertrend: false, ichimoku: false, fib: false,
+  });
+  const [oscs, setOscs] = useState<Record<OscKey, boolean>>({
+    rsi: false, macd: false, adx: false, atr: false, obv: false,
   });
 
   const isIntraday = tf === "1D";
