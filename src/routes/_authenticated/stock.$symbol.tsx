@@ -5,11 +5,11 @@ import {
   TrendingDown, TrendingUp,
 } from "lucide-react";
 import {
-  Area, AreaChart, Bar, BarChart, CartesianGrid, ComposedChart, Line, ResponsiveContainer,
+  Area, AreaChart, Bar, BarChart, CartesianGrid, ComposedChart, Line, ReferenceLine, ResponsiveContainer,
   Tooltip, XAxis, YAxis, RadarChart, Radar, PolarGrid, PolarAngleAxis,
 } from "recharts";
 import {
-  findStock, generateCandles, generateForecast, fmtINR, fmtCr, fmtNum, NEWS,
+  findStock, generateCandles, generateIntraday, generateForecast, fmtINR, fmtCr, fmtNum, NEWS,
 } from "@/lib/market-data";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -34,13 +34,99 @@ const RATING_COLOR: Record<string, string> = {
   "Strong Sell": "text-bear bg-bear/15 border-bear/40",
 };
 
+type TF = "1D" | "1W" | "1M" | "3M" | "6M" | "1Y" | "5Y";
+type ChartKind = "area" | "candle" | "line";
+type IndKey = "ema20" | "ema50" | "bbUp" | "bbDn" | "vwap";
+
+function ema(values: number[], period: number): number[] {
+  const k = 2 / (period + 1);
+  const out: number[] = [];
+  let prev = values[0] ?? 0;
+  values.forEach((v, i) => {
+    prev = i === 0 ? v : v * k + prev * (1 - k);
+    out.push(prev);
+  });
+  return out;
+}
+function sma(values: number[], period: number): number[] {
+  const out: number[] = [];
+  let sum = 0;
+  for (let i = 0; i < values.length; i++) {
+    sum += values[i];
+    if (i >= period) sum -= values[i - period];
+    out.push(i >= period - 1 ? sum / period : NaN);
+  }
+  return out;
+}
+
 function StockPage() {
   const { stock } = Route.useLoaderData();
-  const [tf, setTf] = useState<"1D" | "1W" | "1M" | "3M" | "6M" | "1Y" | "5Y">("3M");
+  const [tf, setTf] = useState<TF>("3M");
+  const [kind, setKind] = useState<ChartKind>("area");
+  const [inds, setInds] = useState<Record<IndKey, boolean>>({
+    ema20: true, ema50: false, bbUp: false, bbDn: false, vwap: false,
+  });
 
+  const isIntraday = tf === "1D";
   const days = { "1D": 1, "1W": 7, "1M": 30, "3M": 90, "6M": 180, "1Y": 365, "5Y": 1825 }[tf];
-  const candles = useMemo(() => generateCandles(stock.symbol, days, stock.price), [stock.symbol, stock.price, days]);
-  const chartData = candles.map((c) => ({ ...c, mid: c.c }));
+  const candles = useMemo(
+    () => (isIntraday ? generateIntraday(stock.symbol, stock.price) : generateCandles(stock.symbol, days, stock.price)),
+    [stock.symbol, stock.price, days, isIntraday],
+  );
+
+  const chartData = useMemo(() => {
+    const closes = candles.map((c) => c.c);
+    const e20 = ema(closes, 20);
+    const e50 = ema(closes, 50);
+    const mid20 = sma(closes, 20);
+    const stdev: number[] = closes.map((_, i) => {
+      if (i < 19) return NaN;
+      const window = closes.slice(i - 19, i + 1);
+      const m = mid20[i];
+      const v = window.reduce((s, x) => s + (x - m) ** 2, 0) / 20;
+      return Math.sqrt(v);
+    });
+    // VWAP cumulative
+    let cumPV = 0, cumV = 0;
+    const vwap: number[] = candles.map((c) => {
+      const tp = (c.h + c.l + c.c) / 3;
+      cumPV += tp * c.v; cumV += c.v;
+      return cumPV / cumV;
+    });
+    return candles.map((c, i) => ({
+      ...c, mid: c.c,
+      ema20: e20[i], ema50: e50[i],
+      bbUp: isNaN(stdev[i]) ? null : mid20[i] + 2 * stdev[i],
+      bbDn: isNaN(stdev[i]) ? null : mid20[i] - 2 * stdev[i],
+      vwap: vwap[i],
+      // candle helpers
+      body: [Math.min(c.o, c.c), Math.max(c.o, c.c)] as [number, number],
+      wick: [c.l, c.h] as [number, number],
+      isUp: c.c >= c.o,
+    }));
+  }, [candles]);
+
+  const dayStats = useMemo(() => {
+    if (!candles.length) return null;
+    const open = candles[0].o;
+    const high = candles.reduce((m, c) => Math.max(m, c.h), -Infinity);
+    const low = candles.reduce((m, c) => Math.min(m, c.l), Infinity);
+    const last = candles[candles.length - 1].c;
+    const prevClose = stock.price - stock.change;
+    const totV = candles.reduce((s, c) => s + c.v, 0);
+    const vwap = chartData[chartData.length - 1]?.vwap ?? last;
+    return { open, high, low, last, prevClose, totV, vwap };
+  }, [candles, chartData, stock.price, stock.change]);
+
+  const fmtAxis = (t: number) =>
+    isIntraday
+      ? new Date(t).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false })
+      : new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  const fmtTip = (t: number) =>
+    isIntraday
+      ? new Date(t).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false })
+      : new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+
   const forecast = useMemo(() => generateForecast(stock.symbol, stock.price), [stock.symbol, stock.price]);
   const scores = stock.scores;
   const radarData = [
@@ -52,13 +138,14 @@ function StockPage() {
     { axis: "Risk", v: 100 - scores.risk },
   ];
 
-  // Intrinsic / fair / DCF (mocked but deterministic)
   const intrinsic = stock.price * 1.08;
   const fair = stock.price * 1.04;
   const dcf = stock.price * 1.12;
 
   const up = stock.changePct >= 0;
   const ratingCls = RATING_COLOR[stock.aiRating] ?? "text-foreground";
+
+  const toggleInd = (k: IndKey) => setInds((p) => ({ ...p, [k]: !p[k] }));
 
   return (
     <div className="p-4 md:p-6 space-y-5">
@@ -125,17 +212,42 @@ function StockPage() {
               <div className="flex items-center gap-2">
                 <ChartCandlestick className="size-4 text-primary" />
                 <h3 className="font-semibold">Price chart</h3>
-                <span className="text-xs text-muted-foreground">• OHLC composite</span>
+                <span className="text-xs text-muted-foreground">
+                  • {isIntraday ? "Intraday 1m" : "Daily OHLC"} • {kind === "candle" ? "Candles" : kind === "line" ? "Line" : "Area"}
+                </span>
               </div>
-              <div className="flex gap-1">
-                {(["1D","1W","1M","3M","6M","1Y","5Y"] as const).map((t) => (
-                  <button key={t} onClick={() => setTf(t)}
-                    className={`px-2.5 py-1 rounded-md text-xs font-medium border ${tf === t ? "bg-primary/15 border-primary/40 text-primary" : "border-border/40 text-muted-foreground hover:text-foreground"}`}>
-                    {t}
-                  </button>
-                ))}
+              <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex gap-0.5 p-0.5 rounded-md border border-border/40 bg-card/40">
+                  {(["area","candle","line"] as const).map((k) => (
+                    <button key={k} onClick={() => setKind(k)}
+                      className={`px-2 py-0.5 rounded text-[11px] font-medium capitalize ${kind === k ? "bg-primary/20 text-primary" : "text-muted-foreground hover:text-foreground"}`}>
+                      {k}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex gap-1">
+                  {(["1D","1W","1M","3M","6M","1Y","5Y"] as const).map((t) => (
+                    <button key={t} onClick={() => setTf(t)}
+                      className={`px-2.5 py-1 rounded-md text-xs font-medium border ${tf === t ? "bg-primary/15 border-primary/40 text-primary" : "border-border/40 text-muted-foreground hover:text-foreground"}`}>
+                      {t}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
+
+            {/* day stats strip */}
+            {dayStats && (
+              <div className="mt-4 grid grid-cols-3 sm:grid-cols-6 gap-2 text-xs">
+                <MiniStat label="Open" value={fmtINR(dayStats.open, 2)} />
+                <MiniStat label="Prev Close" value={fmtINR(dayStats.prevClose, 2)} />
+                <MiniStat label="Day High" value={fmtINR(dayStats.high, 2)} tone="bull" />
+                <MiniStat label="Day Low" value={fmtINR(dayStats.low, 2)} tone="bear" />
+                <MiniStat label="VWAP" value={fmtINR(dayStats.vwap, 2)} />
+                <MiniStat label="Volume" value={fmtNum(dayStats.totV)} />
+              </div>
+            )}
+
             <div className="h-80 mt-4">
               <ResponsiveContainer>
                 <ComposedChart data={chartData}>
@@ -146,30 +258,82 @@ function StockPage() {
                     </linearGradient>
                   </defs>
                   <CartesianGrid stroke="oklch(0.55 0.05 240 / 8%)" strokeDasharray="2 4" />
-                  <XAxis dataKey="t" tickFormatter={(t) => new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                  <XAxis dataKey="t" tickFormatter={fmtAxis} minTickGap={40}
                     stroke="oklch(0.55 0.03 250 / 60%)" fontSize={11} tickLine={false} axisLine={false} />
-                  <YAxis yAxisId="p" domain={["dataMin - 10", "dataMax + 10"]} stroke="oklch(0.55 0.03 250 / 60%)" fontSize={11} tickLine={false} axisLine={false} width={55} />
+                  <YAxis yAxisId="p" domain={["dataMin - 5", "dataMax + 5"]} stroke="oklch(0.55 0.03 250 / 60%)" fontSize={11} tickLine={false} axisLine={false} width={60}
+                    tickFormatter={(v) => `₹${Number(v).toFixed(0)}`} />
                   <YAxis yAxisId="v" orientation="right" stroke="oklch(0.55 0.03 250 / 60%)" fontSize={10} tickLine={false} axisLine={false} width={45}
-                    tickFormatter={(v) => `${(v / 1e6).toFixed(1)}M`} />
+                    tickFormatter={(v) => v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : `${(v / 1e3).toFixed(0)}K`} />
+                  {dayStats && (
+                    <ReferenceLine yAxisId="p" y={dayStats.prevClose} stroke="oklch(0.55 0.05 240 / 60%)" strokeDasharray="3 3"
+                      label={{ value: "Prev Close", position: "insideTopRight", fill: "oklch(0.65 0.04 250)", fontSize: 10 }} />
+                  )}
                   <Tooltip
+                    cursor={{ stroke: "oklch(0.72 0.19 235 / 0.4)", strokeWidth: 1 }}
                     contentStyle={{ background: "oklch(0.20 0.025 260 / 0.95)", border: "1px solid oklch(0.55 0.05 240 / 0.3)", borderRadius: 12, fontSize: 12 }}
-                    labelFormatter={(t) => new Date(t as number).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                    labelFormatter={(t) => fmtTip(t as number)}
+                    formatter={(val: number | string, name: string) => {
+                      const map: Record<string, string> = { mid: "Close", ema20: "EMA 20", ema50: "EMA 50", bbUp: "BB Upper", bbDn: "BB Lower", vwap: "VWAP", v: "Volume", o: "Open", h: "High", l: "Low", c: "Close" };
+                      const num = typeof val === "number" ? val : Number(val);
+                      const out = name === "v" ? fmtNum(num) : `₹${num.toFixed(2)}`;
+                      return [out, map[name] ?? name];
+                    }}
                   />
                   <Bar yAxisId="v" dataKey="v" fill="oklch(0.72 0.19 235 / 0.18)" />
-                  <Area yAxisId="p" type="monotone" dataKey="mid" stroke="oklch(0.72 0.19 235)" strokeWidth={2} fill="url(#priceFill)" />
-                  <Line yAxisId="p" type="monotone" dataKey="h" stroke="oklch(0.78 0.20 160)" strokeWidth={1} dot={false} strokeOpacity={0.5} />
-                  <Line yAxisId="p" type="monotone" dataKey="l" stroke="oklch(0.68 0.24 22)" strokeWidth={1} dot={false} strokeOpacity={0.5} />
+
+                  {kind === "area" && (
+                    <Area yAxisId="p" type="monotone" dataKey="mid" stroke="oklch(0.72 0.19 235)" strokeWidth={2} fill="url(#priceFill)" isAnimationActive={false} />
+                  )}
+                  {kind === "line" && (
+                    <Line yAxisId="p" type="monotone" dataKey="mid" stroke="oklch(0.72 0.19 235)" strokeWidth={2} dot={false} isAnimationActive={false} />
+                  )}
+                  {kind === "candle" && (
+                    <>
+                      <Bar yAxisId="p" dataKey="wick" barSize={1} isAnimationActive={false}
+                        shape={(props: { x?: number; y?: number; width?: number; height?: number; payload?: { isUp?: boolean } }) => {
+                          const { x = 0, y = 0, width = 0, height = 0, payload } = props;
+                          const fill = payload?.isUp ? "oklch(0.78 0.20 160)" : "oklch(0.68 0.24 22)";
+                          return <rect x={x + width / 2 - 0.5} y={y} width={1} height={height} fill={fill} />;
+                        }} />
+                      <Bar yAxisId="p" dataKey="body" barSize={6} isAnimationActive={false}
+                        shape={(props: { x?: number; y?: number; width?: number; height?: number; payload?: { isUp?: boolean } }) => {
+                          const { x = 0, y = 0, width = 0, height = 0, payload } = props;
+                          const fill = payload?.isUp ? "oklch(0.78 0.20 160)" : "oklch(0.68 0.24 22)";
+                          return <rect x={x} y={y} width={width} height={Math.max(height, 1)} fill={fill} rx={1} />;
+                        }} />
+                    </>
+                  )}
+
+                  {inds.ema20 && <Line yAxisId="p" type="monotone" dataKey="ema20" stroke="oklch(0.85 0.16 90)" strokeWidth={1.5} dot={false} isAnimationActive={false} />}
+                  {inds.ema50 && <Line yAxisId="p" type="monotone" dataKey="ema50" stroke="oklch(0.70 0.20 320)" strokeWidth={1.5} dot={false} isAnimationActive={false} />}
+                  {inds.vwap && <Line yAxisId="p" type="monotone" dataKey="vwap" stroke="oklch(0.80 0.15 200)" strokeWidth={1.5} strokeDasharray="4 3" dot={false} isAnimationActive={false} />}
+                  {inds.bbUp && <Line yAxisId="p" type="monotone" dataKey="bbUp" stroke="oklch(0.65 0.10 250)" strokeWidth={1} dot={false} strokeOpacity={0.6} isAnimationActive={false} />}
+                  {inds.bbDn && <Line yAxisId="p" type="monotone" dataKey="bbDn" stroke="oklch(0.65 0.10 250)" strokeWidth={1} dot={false} strokeOpacity={0.6} isAnimationActive={false} />}
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
+
             <div className="mt-3 flex flex-wrap gap-1.5 text-[11px]">
-              {["RSI","MACD","EMA20","EMA50","VWAP","Supertrend","Bollinger","Ichimoku","ADX","ATR","OBV","Fib"].map((ind) => (
-                <span key={ind} className="px-2 py-1 rounded border border-border/40 bg-card/40 text-muted-foreground hover:text-foreground hover:border-primary/40 cursor-pointer">
-                  + {ind}
+              {([
+                ["ema20", "EMA 20"], ["ema50", "EMA 50"], ["vwap", "VWAP"],
+                ["bbUp", "BB Upper"], ["bbDn", "BB Lower"],
+              ] as const).map(([key, label]) => {
+                const active = inds[key];
+                return (
+                  <button key={key} onClick={() => toggleInd(key)}
+                    className={`px-2 py-1 rounded border transition ${active ? "border-primary/50 bg-primary/15 text-primary" : "border-border/40 bg-card/40 text-muted-foreground hover:text-foreground hover:border-primary/40"}`}>
+                    {active ? "✓ " : "+ "}{label}
+                  </button>
+                );
+              })}
+              {["RSI","MACD","Supertrend","Ichimoku","ADX","ATR","OBV","Fib"].map((ind) => (
+                <span key={ind} className="px-2 py-1 rounded border border-border/40 bg-card/40 text-muted-foreground/60">
+                  {ind} <span className="opacity-50">soon</span>
                 </span>
               ))}
             </div>
           </div>
+
 
           {/* tabs: fundamentals / valuation / forecast */}
           <Tabs defaultValue="forecast" className="space-y-4">
@@ -420,6 +584,16 @@ function ProbBar({ label, value, color }: { label: string; value: number; color:
       <div className="h-2 rounded-full bg-card/70 overflow-hidden">
         <div className={`h-full ${bg}`} style={{ width: `${value}%` }} />
       </div>
+    </div>
+  );
+}
+
+function MiniStat({ label, value, tone }: { label: string; value: string; tone?: "bull" | "bear" }) {
+  const c = tone === "bull" ? "text-bull" : tone === "bear" ? "text-bear" : "text-foreground";
+  return (
+    <div className="rounded-md border border-border/40 bg-card/30 px-2.5 py-1.5">
+      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
+      <div className={`text-xs font-mono font-semibold ${c}`}>{value}</div>
     </div>
   );
 }

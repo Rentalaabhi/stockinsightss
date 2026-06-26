@@ -171,6 +171,33 @@ export function generateCandles(symbol: string, days = 180, basePrice = 1000): C
   return out;
 }
 
+// Intraday 1-minute bars for an NSE session (09:15 – 15:30 IST ≈ 375 minutes).
+export function generateIntraday(symbol: string, closePrice = 1000): Candle[] {
+  const rnd = mulberry32(hashSeed(symbol + "_intra"));
+  const bars = 375;
+  const out: Candle[] = [];
+  const d = new Date();
+  d.setHours(9, 15, 0, 0);
+  const start = d.getTime();
+  let price = closePrice * (0.985 + rnd() * 0.01);
+  const targetDrift = (closePrice - price) / bars;
+  for (let i = 0; i < bars; i++) {
+    const noise = (rnd() - 0.5) * closePrice * 0.0018;
+    const o = price;
+    const c = o + targetDrift + noise;
+    const wickVol = closePrice * 0.0009 * (0.4 + rnd());
+    const h = Math.max(o, c) + rnd() * wickVol;
+    const l = Math.min(o, c) - rnd() * wickVol;
+    out.push({
+      t: start + i * 60_000,
+      o, h, l, c,
+      v: Math.floor(8_000 + rnd() * 90_000),
+    });
+    price = c;
+  }
+  return out;
+}
+
 export function generateForecast(symbol: string, currentPrice: number) {
   const rnd = mulberry32(hashSeed(symbol + "_fc"));
   const horizons = [
