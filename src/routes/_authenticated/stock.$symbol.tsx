@@ -460,35 +460,91 @@ function StockPage() {
                     </>
                   )}
 
-                  {inds.ema20 && <Line yAxisId="p" type="monotone" dataKey="ema20" stroke="oklch(0.85 0.16 90)" strokeWidth={1.5} dot={false} isAnimationActive={false} />}
-                  {inds.ema50 && <Line yAxisId="p" type="monotone" dataKey="ema50" stroke="oklch(0.70 0.20 320)" strokeWidth={1.5} dot={false} isAnimationActive={false} />}
-                  {inds.vwap && <Line yAxisId="p" type="monotone" dataKey="vwap" stroke="oklch(0.80 0.15 200)" strokeWidth={1.5} strokeDasharray="4 3" dot={false} isAnimationActive={false} />}
-                  {inds.bbUp && <Line yAxisId="p" type="monotone" dataKey="bbUp" stroke="oklch(0.65 0.10 250)" strokeWidth={1} dot={false} strokeOpacity={0.6} isAnimationActive={false} />}
-                  {inds.bbDn && <Line yAxisId="p" type="monotone" dataKey="bbDn" stroke="oklch(0.65 0.10 250)" strokeWidth={1} dot={false} strokeOpacity={0.6} isAnimationActive={false} />}
+                  {overlays.ema20 && <Line yAxisId="p" type="monotone" dataKey="ema20" stroke="oklch(0.85 0.16 90)" strokeWidth={1.5} dot={false} isAnimationActive={false} />}
+                  {overlays.ema50 && <Line yAxisId="p" type="monotone" dataKey="ema50" stroke="oklch(0.70 0.20 320)" strokeWidth={1.5} dot={false} isAnimationActive={false} />}
+                  {overlays.vwap && <Line yAxisId="p" type="monotone" dataKey="vwap" stroke="oklch(0.80 0.15 200)" strokeWidth={1.5} strokeDasharray="4 3" dot={false} isAnimationActive={false} />}
+                  {overlays.bb && (
+                    <>
+                      <Line yAxisId="p" type="monotone" dataKey="bbUp" stroke="oklch(0.65 0.10 250)" strokeWidth={1} dot={false} strokeOpacity={0.7} isAnimationActive={false} />
+                      <Line yAxisId="p" type="monotone" dataKey="bbMid" stroke="oklch(0.65 0.10 250)" strokeWidth={1} strokeDasharray="2 3" dot={false} strokeOpacity={0.5} isAnimationActive={false} />
+                      <Line yAxisId="p" type="monotone" dataKey="bbDn" stroke="oklch(0.65 0.10 250)" strokeWidth={1} dot={false} strokeOpacity={0.7} isAnimationActive={false} />
+                    </>
+                  )}
+                  {overlays.supertrend && (
+                    <Line yAxisId="p" type="monotone" dataKey="supertrend" stroke="oklch(0.78 0.20 160)" strokeWidth={1.5} dot={false} isAnimationActive={false} />
+                  )}
+                  {overlays.ichimoku && (
+                    <>
+                      <Area yAxisId="p" type="monotone" dataKey="cloudLow" stackId="cloud" stroke="none" fill="transparent" isAnimationActive={false} />
+                      <Area yAxisId="p" type="monotone" dataKey="cloudRange" stackId="cloud" stroke="none" fill="oklch(0.70 0.18 280 / 0.18)" isAnimationActive={false} />
+                      <Line yAxisId="p" type="monotone" dataKey="tenkan" stroke="oklch(0.80 0.18 30)" strokeWidth={1.2} dot={false} isAnimationActive={false} />
+                      <Line yAxisId="p" type="monotone" dataKey="kijun" stroke="oklch(0.70 0.18 250)" strokeWidth={1.2} dot={false} isAnimationActive={false} />
+                      <Line yAxisId="p" type="monotone" dataKey="spanA" stroke="oklch(0.78 0.20 160 / 0.7)" strokeWidth={1} dot={false} isAnimationActive={false} />
+                      <Line yAxisId="p" type="monotone" dataKey="spanB" stroke="oklch(0.68 0.24 22 / 0.7)" strokeWidth={1} dot={false} isAnimationActive={false} />
+                    </>
+                  )}
+                  {overlays.fib && fibLevels.map((f) => (
+                    <ReferenceLine key={f.label} yAxisId="p" y={f.price} stroke="oklch(0.85 0.16 90 / 0.55)" strokeDasharray="4 4"
+                      label={{ value: `Fib ${f.label}`, position: "insideLeft", fill: "oklch(0.85 0.16 90)", fontSize: 9 }} />
+                  ))}
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
 
             <div className="mt-3 flex flex-wrap gap-1.5 text-[11px]">
+              <span className="px-2 py-1 text-[10px] uppercase tracking-wider text-muted-foreground/70">Overlays</span>
               {([
                 ["ema20", "EMA 20"], ["ema50", "EMA 50"], ["vwap", "VWAP"],
-                ["bbUp", "BB Upper"], ["bbDn", "BB Lower"],
+                ["bb", "Bollinger"], ["supertrend", "Supertrend"],
+                ["ichimoku", "Ichimoku"], ["fib", "Fib"],
               ] as const).map(([key, label]) => {
-                const active = inds[key];
+                const active = overlays[key];
                 return (
-                  <button key={key} onClick={() => toggleInd(key)}
+                  <button key={key} onClick={() => toggleOverlay(key)}
                     className={`px-2 py-1 rounded border transition ${active ? "border-primary/50 bg-primary/15 text-primary" : "border-border/40 bg-card/40 text-muted-foreground hover:text-foreground hover:border-primary/40"}`}>
                     {active ? "✓ " : "+ "}{label}
                   </button>
                 );
               })}
-              {["RSI","MACD","Supertrend","Ichimoku","ADX","ATR","OBV","Fib"].map((ind) => (
-                <span key={ind} className="px-2 py-1 rounded border border-border/40 bg-card/40 text-muted-foreground/60">
-                  {ind} <span className="opacity-50">soon</span>
-                </span>
-              ))}
+              <span className="px-2 py-1 text-[10px] uppercase tracking-wider text-muted-foreground/70 ml-2">Oscillators</span>
+              {([
+                ["rsi", "RSI"], ["macd", "MACD"], ["adx", "ADX"], ["atr", "ATR"], ["obv", "OBV"],
+              ] as const).map(([key, label]) => {
+                const active = oscs[key];
+                return (
+                  <button key={key} onClick={() => toggleOsc(key)}
+                    className={`px-2 py-1 rounded border transition ${active ? "border-accent/50 bg-accent/15 text-accent" : "border-border/40 bg-card/40 text-muted-foreground hover:text-foreground hover:border-accent/40"}`}>
+                    {active ? "✓ " : "+ "}{label}
+                  </button>
+                );
+              })}
             </div>
+
+            {/* oscillator subpanels */}
+            {(oscs.rsi || oscs.macd || oscs.adx || oscs.atr || oscs.obv) && (
+              <div className="mt-4 space-y-3">
+                {oscs.rsi && (
+                  <OscPanel title="RSI (14)" data={chartData} dataKey="rsi" stroke="oklch(0.80 0.18 30)" fmtAxis={fmtAxis} fmtTip={fmtTip}
+                    refs={[{ y: 70, label: "70" }, { y: 30, label: "30" }]} domain={[0, 100]} />
+                )}
+                {oscs.macd && (
+                  <OscPanel title="MACD (12,26,9)" data={chartData} dataKey="macdLine" stroke="oklch(0.72 0.19 235)" fmtAxis={fmtAxis} fmtTip={fmtTip}
+                    extra={[{ key: "macdSignal", stroke: "oklch(0.80 0.18 30)" }]} histKey="macdHist" />
+                )}
+                {oscs.adx && (
+                  <OscPanel title="ADX (14)" data={chartData} dataKey="adx" stroke="oklch(0.70 0.20 320)" fmtAxis={fmtAxis} fmtTip={fmtTip}
+                    refs={[{ y: 25, label: "25" }]} domain={[0, 60]} />
+                )}
+                {oscs.atr && (
+                  <OscPanel title="ATR (14)" data={chartData} dataKey="atr" stroke="oklch(0.80 0.15 200)" fmtAxis={fmtAxis} fmtTip={fmtTip} />
+                )}
+                {oscs.obv && (
+                  <OscPanel title="OBV" data={chartData} dataKey="obv" stroke="oklch(0.78 0.20 160)" fmtAxis={fmtAxis} fmtTip={fmtTip} />
+                )}
+              </div>
+            )}
           </div>
+
 
 
           {/* tabs: fundamentals / valuation / forecast */}
