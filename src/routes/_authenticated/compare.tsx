@@ -26,13 +26,13 @@ function ComparePage() {
     if (stocks.length === 0) return [];
     const series = stocks.map((s) => {
       const candles = generateCandles(s.symbol, 180, s.price);
-      const base = candles[0].close;
-      return candles.map((c) => ({ date: c.date, value: (c.close / base) * 100 }));
+      const base = candles[0].c;
+      return candles.map((c) => ({ t: c.t, value: (c.c / base) * 100 }));
     });
     const len = Math.min(...series.map((s) => s.length));
     const rows: Record<string, number | string>[] = [];
     for (let i = 0; i < len; i++) {
-      const row: Record<string, number | string> = { date: series[0][i].date };
+      const row: Record<string, number | string> = { date: new Date(series[0][i].t).toLocaleDateString("en-IN", { month: "short", day: "numeric" }) };
       stocks.forEach((s, j) => { row[s.symbol] = +series[j][i].value.toFixed(2); });
       rows.push(row);
     }
