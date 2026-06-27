@@ -1,7 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
-  LayoutDashboard, LineChart, Brain, Briefcase, ListChecks, Filter,
-  Newspaper, CalendarClock, BadgeAlert, Shield, MessageSquare, Bell, Settings, Sparkles,
+  LayoutDashboard, LineChart, Brain, Briefcase, ListChecks, Filter, GitCompare,
+  Newspaper, CalendarClock, Shield, MessageSquare, Bell, Settings, Sparkles,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
@@ -12,6 +12,7 @@ const main = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
   { title: "Markets", url: "/markets", icon: LineChart },
   { title: "AI Analysis", url: "/ai-analysis", icon: Brain },
+  { title: "Compare", url: "/compare", icon: GitCompare },
   { title: "Portfolio", url: "/portfolio", icon: Briefcase },
   { title: "Watchlists", url: "/watchlists", icon: ListChecks },
   { title: "Screeners", url: "/screeners", icon: Filter },
@@ -71,7 +72,7 @@ export function AppSidebar() {
           </div>
           {!collapsed && (
             <div className="flex flex-col leading-tight">
-              <span className="font-display text-base font-bold tracking-tight">DALAL<span className="text-primary">.ai</span></span>
+              <span className="font-display text-base font-bold tracking-tight">NOVA<span className="text-primary"> INSIGHTS</span></span>
               <span className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Terminal v1</span>
             </div>
           )}
