@@ -109,7 +109,7 @@ export function TopBar() {
         )}
       </div>
 
-      <Button asChild variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground" title="Dalal AI chat">
+      <Button asChild variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground" title="Nova AI chat">
         <Link to="/ai-chat"><Brain className="size-5" /></Link>
       </Button>
       <Button asChild variant="ghost" size="icon" className="relative text-muted-foreground hover:text-foreground" title="Alerts">

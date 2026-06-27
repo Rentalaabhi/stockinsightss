@@ -21,7 +21,7 @@ export const Route = createFileRoute("/_authenticated/stock/$symbol")({
     return { stock };
   },
   head: ({ loaderData }) => ({
-    meta: [{ title: `${loaderData?.stock?.symbol ?? "Stock"} — Dalal.ai` }],
+    meta: [{ title: `${loaderData?.stock?.symbol ?? "Stock"} — Nova Insights` }],
   }),
   component: StockPage,
 });

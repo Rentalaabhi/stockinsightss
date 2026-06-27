@@ -37,7 +37,7 @@ function answer(q: string): string {
 
 function AIChatPage() {
   const [msgs, setMsgs] = useState<Msg[]>([
-    { role: "ai", text: "Hi — I'm Dalal AI. Ask me about any Indian stock, sector, or macro event." },
+    { role: "ai", text: "Hi — I'm Nova AI. Ask me about any Indian stock, sector, or macro event." },
   ]);
   const [input, setInput] = useState("");
   const endRef = useRef<HTMLDivElement>(null);

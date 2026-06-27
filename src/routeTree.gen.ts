@@ -22,6 +22,7 @@ import { Route as AuthenticatedMarketsRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedEconomicCalendarRouteImport } from './routes/_authenticated/economic-calendar'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCorporateActionsRouteImport } from './routes/_authenticated/corporate-actions'
+import { Route as AuthenticatedCompareRouteImport } from './routes/_authenticated/compare'
 import { Route as AuthenticatedAlertsRouteImport } from './routes/_authenticated/alerts'
 import { Route as AuthenticatedAiChatRouteImport } from './routes/_authenticated/ai-chat'
 import { Route as AuthenticatedAiAnalysisRouteImport } from './routes/_authenticated/ai-analysis'
@@ -93,6 +94,11 @@ const AuthenticatedCorporateActionsRoute =
     path: '/corporate-actions',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedCompareRoute = AuthenticatedCompareRouteImport.update({
+  id: '/compare',
+  path: '/compare',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedAlertsRoute = AuthenticatedAlertsRouteImport.update({
   id: '/alerts',
   path: '/alerts',
@@ -121,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/ai-analysis': typeof AuthenticatedAiAnalysisRoute
   '/ai-chat': typeof AuthenticatedAiChatRoute
   '/alerts': typeof AuthenticatedAlertsRoute
+  '/compare': typeof AuthenticatedCompareRoute
   '/corporate-actions': typeof AuthenticatedCorporateActionsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/economic-calendar': typeof AuthenticatedEconomicCalendarRoute
@@ -139,6 +146,7 @@ export interface FileRoutesByTo {
   '/ai-analysis': typeof AuthenticatedAiAnalysisRoute
   '/ai-chat': typeof AuthenticatedAiChatRoute
   '/alerts': typeof AuthenticatedAlertsRoute
+  '/compare': typeof AuthenticatedCompareRoute
   '/corporate-actions': typeof AuthenticatedCorporateActionsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/economic-calendar': typeof AuthenticatedEconomicCalendarRoute
@@ -159,6 +167,7 @@ export interface FileRoutesById {
   '/_authenticated/ai-analysis': typeof AuthenticatedAiAnalysisRoute
   '/_authenticated/ai-chat': typeof AuthenticatedAiChatRoute
   '/_authenticated/alerts': typeof AuthenticatedAlertsRoute
+  '/_authenticated/compare': typeof AuthenticatedCompareRoute
   '/_authenticated/corporate-actions': typeof AuthenticatedCorporateActionsRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/economic-calendar': typeof AuthenticatedEconomicCalendarRoute
@@ -179,6 +188,7 @@ export interface FileRouteTypes {
     | '/ai-analysis'
     | '/ai-chat'
     | '/alerts'
+    | '/compare'
     | '/corporate-actions'
     | '/dashboard'
     | '/economic-calendar'
@@ -197,6 +207,7 @@ export interface FileRouteTypes {
     | '/ai-analysis'
     | '/ai-chat'
     | '/alerts'
+    | '/compare'
     | '/corporate-actions'
     | '/dashboard'
     | '/economic-calendar'
@@ -216,6 +227,7 @@ export interface FileRouteTypes {
     | '/_authenticated/ai-analysis'
     | '/_authenticated/ai-chat'
     | '/_authenticated/alerts'
+    | '/_authenticated/compare'
     | '/_authenticated/corporate-actions'
     | '/_authenticated/dashboard'
     | '/_authenticated/economic-calendar'
@@ -328,6 +340,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCorporateActionsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/compare': {
+      id: '/_authenticated/compare'
+      path: '/compare'
+      fullPath: '/compare'
+      preLoaderRoute: typeof AuthenticatedCompareRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/alerts': {
       id: '/_authenticated/alerts'
       path: '/alerts'
@@ -363,6 +382,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAiAnalysisRoute: typeof AuthenticatedAiAnalysisRoute
   AuthenticatedAiChatRoute: typeof AuthenticatedAiChatRoute
   AuthenticatedAlertsRoute: typeof AuthenticatedAlertsRoute
+  AuthenticatedCompareRoute: typeof AuthenticatedCompareRoute
   AuthenticatedCorporateActionsRoute: typeof AuthenticatedCorporateActionsRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedEconomicCalendarRoute: typeof AuthenticatedEconomicCalendarRoute
@@ -380,6 +400,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAiAnalysisRoute: AuthenticatedAiAnalysisRoute,
   AuthenticatedAiChatRoute: AuthenticatedAiChatRoute,
   AuthenticatedAlertsRoute: AuthenticatedAlertsRoute,
+  AuthenticatedCompareRoute: AuthenticatedCompareRoute,
   AuthenticatedCorporateActionsRoute: AuthenticatedCorporateActionsRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedEconomicCalendarRoute: AuthenticatedEconomicCalendarRoute,

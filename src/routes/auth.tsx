@@ -1,7 +1,7 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Sparkles, Mail, Lock, ArrowRight, Loader2 } from "lucide-react";
+import { Mail, Lock, ArrowRight, Loader2, Sparkles, TrendingUp, Brain, ShieldCheck, Zap, LineChart } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,10 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export const Route = createFileRoute("/auth")({
-  head: () => ({ meta: [{ title: "Sign in — Dalal.ai" }, { name: "description", content: "Access your AI-powered Indian stock market terminal." }] }),
+  head: () => ({ meta: [
+    { title: "Sign in — Nova Insights" },
+    { name: "description", content: "Access your AI-powered Indian stock market intelligence terminal." },
+  ] }),
   component: AuthPage,
 });
 
@@ -37,7 +40,7 @@ function AuthPage() {
           options: { emailRedirectTo: `${window.location.origin}/dashboard` },
         });
         if (error) throw error;
-        toast.success("Account created. You're in.");
+        toast.success("Account created. Welcome to Nova Insights.");
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
@@ -55,7 +58,6 @@ function AuthPage() {
     setLoading(true);
     try {
       const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
-      console.log("[google-oauth] result", result);
       if (result.error) {
         const err = result.error as { message?: string; code?: string; status?: number; name?: string };
         const detail = [err.name, err.code, err.status].filter(Boolean).join(" · ");
@@ -66,7 +68,6 @@ function AuthPage() {
       if (result.redirected) return;
       navigate({ to: "/dashboard" });
     } catch (e) {
-      console.error("[google-oauth] threw", e);
       const msg = e instanceof Error ? `${e.name}: ${e.message}` : String(e);
       toast.error("Google sign-in threw", { description: msg, duration: 10000 });
       setLoading(false);
@@ -74,55 +75,106 @@ function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen grid lg:grid-cols-2 grid-bg">
-      {/* left brand panel */}
-      <div className="hidden lg:flex flex-col justify-between p-12 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/15 via-transparent to-accent/15 pointer-events-none" />
-        <div className="relative flex items-center gap-2.5">
+    <div className="min-h-screen relative overflow-hidden grid lg:grid-cols-[1.05fr_0.95fr]">
+      {/* Animated aurora background */}
+      <div className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute -top-40 -left-40 size-[520px] rounded-full bg-primary/25 blur-[120px] animate-float" />
+        <div className="absolute top-1/3 -right-32 size-[480px] rounded-full bg-accent/25 blur-[140px] animate-float" style={{ animationDelay: "1.4s" }} />
+        <div className="absolute bottom-0 left-1/3 size-[420px] rounded-full bg-primary/15 blur-[140px] animate-float" style={{ animationDelay: "2.8s" }} />
+        <div className="absolute inset-0 grid-bg opacity-40" />
+      </div>
+
+      {/* Left brand panel */}
+      <div className="hidden lg:flex flex-col justify-between p-12 relative">
+        <Link to="/auth" className="relative flex items-center gap-2.5 w-fit">
           <div className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-primary to-accent glow-primary">
             <Sparkles className="size-5 text-primary-foreground" />
           </div>
-          <span className="font-display text-xl font-bold">DALAL<span className="text-primary">.ai</span></span>
-        </div>
-        <div className="relative space-y-6 max-w-md">
-          <h2 className="font-display text-4xl font-bold leading-tight">
-            The terminal that
-            <span className="block bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">thinks ahead.</span>
+          <span className="font-display text-xl font-bold tracking-tight">
+            NOVA<span className="text-primary"> INSIGHTS</span>
+          </span>
+        </Link>
+
+        <div className="relative space-y-8 max-w-lg">
+          <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+            <span className="size-1.5 rounded-full bg-primary animate-pulse-dot" />
+            Live · NSE & BSE Intelligence
+          </div>
+          <h2 className="font-display text-5xl font-bold leading-[1.05]">
+            The market terminal
+            <span className="block bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent">
+              that thinks ahead.
+            </span>
           </h2>
-          <p className="text-muted-foreground">
-            Multi-horizon forecasts, explainable AI ratings and institutional-grade
-            charting for every NSE & BSE listing.
+          <p className="text-lg text-muted-foreground leading-relaxed">
+            Multi-horizon AI forecasts, explainable scorecards, and institutional-grade
+            charting for every Indian listing — in one Bloomberg-class workspace.
           </p>
-          <div className="grid grid-cols-3 gap-3">
+
+          <div className="grid grid-cols-2 gap-3">
+            {[
+              { icon: Brain, label: "AI Forecasts", sub: "1D → 1Y horizon" },
+              { icon: LineChart, label: "12+ Indicators", sub: "RSI, MACD, Ichimoku…" },
+              { icon: TrendingUp, label: "Live Screeners", sub: "Value · Growth · Quality" },
+              { icon: ShieldCheck, label: "SEBI Monitor", sub: "Circulars & filings" },
+            ].map((f) => (
+              <div key={f.label} className="glass rounded-xl p-4 flex items-start gap-3">
+                <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/15 text-primary">
+                  <f.icon className="size-4" />
+                </div>
+                <div>
+                  <div className="font-semibold text-sm">{f.label}</div>
+                  <div className="text-[11px] text-muted-foreground">{f.sub}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-3 gap-3 pt-2">
             {[
               { k: "5,400+", v: "Listings" },
               { k: "180ms", v: "Avg query" },
               { k: "v3.2", v: "AI engine" },
             ].map((s) => (
-              <div key={s.v} className="glass rounded-xl p-4 text-center">
+              <div key={s.v} className="glass rounded-xl p-3 text-center">
                 <div className="font-display text-lg font-bold text-primary">{s.k}</div>
                 <div className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">{s.v}</div>
               </div>
             ))}
           </div>
         </div>
-        <div className="relative text-xs text-muted-foreground">For research only. Not investment advice.</div>
+
+        <div className="relative text-xs text-muted-foreground flex items-center gap-2">
+          <Zap className="size-3 text-primary" />
+          For research only. Not investment advice.
+        </div>
       </div>
 
-      {/* right form */}
-      <div className="flex items-center justify-center p-6">
-        <div className="w-full max-w-md glass-strong rounded-2xl p-8">
+      {/* Right form */}
+      <div className="flex items-center justify-center p-6 relative">
+        <div className="w-full max-w-md glass-strong rounded-3xl p-8 shadow-2xl border border-border/40">
           <div className="lg:hidden flex items-center gap-2.5 mb-6 justify-center">
             <div className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-primary to-accent glow-primary">
               <Sparkles className="size-4 text-primary-foreground" />
             </div>
-            <span className="font-display text-lg font-bold">DALAL<span className="text-primary">.ai</span></span>
+            <span className="font-display text-lg font-bold tracking-tight">
+              NOVA<span className="text-primary"> INSIGHTS</span>
+            </span>
           </div>
-          <h1 className="font-display text-2xl font-bold">Welcome back</h1>
-          <p className="text-sm text-muted-foreground mt-1">Sign in to launch the terminal.</p>
+
+          <div className="space-y-1">
+            <h1 className="font-display text-3xl font-bold">
+              {tab === "signin" ? "Welcome back" : "Create your terminal"}
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              {tab === "signin"
+                ? "Sign in to launch the Nova Insights workspace."
+                : "Free tier — no card required. Cancel anytime."}
+            </p>
+          </div>
 
           <Button onClick={handleGoogle} disabled={loading} variant="outline"
-            className="mt-6 w-full h-11 bg-card/40 border-border/60 hover:bg-card/70">
+            className="mt-6 w-full h-11 bg-card/40 border-border/60 hover:bg-card/70 transition-all">
             <GoogleIcon /> Continue with Google
           </Button>
           <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
@@ -160,7 +212,7 @@ function AuthPage() {
                   <Button type="submit" disabled={loading}
                     className="w-full h-11 bg-primary text-primary-foreground hover:bg-primary/90 glow-primary">
                     {loading ? <Loader2 className="size-4 animate-spin" /> : (
-                      <>{t === "signin" ? "Sign in" : "Create account"} <ArrowRight className="ml-1.5 size-4" /></>
+                      <>{t === "signin" ? "Launch terminal" : "Create account"} <ArrowRight className="ml-1.5 size-4" /></>
                     )}
                   </Button>
                 </form>
@@ -169,7 +221,7 @@ function AuthPage() {
           </Tabs>
 
           <p className="mt-6 text-center text-xs text-muted-foreground">
-            By continuing you agree to our Terms. Markets data is delayed and for research only.
+            By continuing you agree to our Terms. Market data is delayed and for research only.
           </p>
         </div>
       </div>

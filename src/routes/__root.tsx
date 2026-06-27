@@ -53,10 +53,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Dalal.ai — AI Indian Stock Market Terminal" },
+      { title: "Nova Insights — AI Indian Stock Market Terminal" },
       { name: "description", content: "Institutional-grade AI intelligence for NSE & BSE: live charts, AI ratings, forecasts, screeners, portfolio analytics." },
       { name: "theme-color", content: "#0c1322" },
-      { property: "og:title", content: "Dalal.ai — AI Indian Stock Market Terminal" },
+      { property: "og:title", content: "Nova Insights — AI Indian Stock Market Terminal" },
       { property: "og:description", content: "AI-powered research, forecasts and analytics for Indian markets." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
