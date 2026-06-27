@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { TopBar } from "@/components/TopBar";
+import { CommandPalette } from "@/components/CommandPalette";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -26,6 +27,7 @@ function AuthedShell() {
           </main>
         </SidebarInset>
       </div>
+      <CommandPalette />
     </SidebarProvider>
   );
 }

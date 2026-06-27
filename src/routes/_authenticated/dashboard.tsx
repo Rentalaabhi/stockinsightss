@@ -12,7 +12,7 @@ import {
 } from "recharts";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({ meta: [{ title: "Dashboard — Dalal.ai Terminal" }] }),
+  head: () => ({ meta: [{ title: "Dashboard — Nova Insights" }] }),
   component: Dashboard,
 });
 
