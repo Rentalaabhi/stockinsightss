@@ -45,7 +45,7 @@ function buildCards(): Card[] {
     return {
       symbol: s.symbol, name: s.name,
       date: date.toLocaleDateString("en-IN", { weekday: "short", day: "2-digit", month: "short" }),
-      session: r() > 0.5 ? "Post-mkt" : "Pre-mkt",
+      session: (r() > 0.5 ? "Post-mkt" : "Pre-mkt") as Card["session"],
       epsEst, epsWhisper: whisper,
       revEstCr: Math.round(s.marketCap * 0.02 * (0.8 + r() * 0.4)),
       beatProb: beat, reactionProb: Math.round(50 + (r() - 0.4) * 40), expectedMove: move, sentiment, thesis,
