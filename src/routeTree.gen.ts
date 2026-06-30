@@ -17,6 +17,7 @@ import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedSebiRouteImport } from './routes/_authenticated/sebi'
 import { Route as AuthenticatedScreenersRouteImport } from './routes/_authenticated/screeners'
 import { Route as AuthenticatedPortfolioRouteImport } from './routes/_authenticated/portfolio'
+import { Route as AuthenticatedOptionsRouteImport } from './routes/_authenticated/options'
 import { Route as AuthenticatedNewsRouteImport } from './routes/_authenticated/news'
 import { Route as AuthenticatedMarketsRouteImport } from './routes/_authenticated/markets'
 import { Route as AuthenticatedEconomicCalendarRouteImport } from './routes/_authenticated/economic-calendar'
@@ -65,6 +66,11 @@ const AuthenticatedScreenersRoute = AuthenticatedScreenersRouteImport.update({
 const AuthenticatedPortfolioRoute = AuthenticatedPortfolioRouteImport.update({
   id: '/portfolio',
   path: '/portfolio',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedOptionsRoute = AuthenticatedOptionsRouteImport.update({
+  id: '/options',
+  path: '/options',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedNewsRoute = AuthenticatedNewsRouteImport.update({
@@ -133,6 +139,7 @@ export interface FileRoutesByFullPath {
   '/economic-calendar': typeof AuthenticatedEconomicCalendarRoute
   '/markets': typeof AuthenticatedMarketsRoute
   '/news': typeof AuthenticatedNewsRoute
+  '/options': typeof AuthenticatedOptionsRoute
   '/portfolio': typeof AuthenticatedPortfolioRoute
   '/screeners': typeof AuthenticatedScreenersRoute
   '/sebi': typeof AuthenticatedSebiRoute
@@ -152,6 +159,7 @@ export interface FileRoutesByTo {
   '/economic-calendar': typeof AuthenticatedEconomicCalendarRoute
   '/markets': typeof AuthenticatedMarketsRoute
   '/news': typeof AuthenticatedNewsRoute
+  '/options': typeof AuthenticatedOptionsRoute
   '/portfolio': typeof AuthenticatedPortfolioRoute
   '/screeners': typeof AuthenticatedScreenersRoute
   '/sebi': typeof AuthenticatedSebiRoute
@@ -173,6 +181,7 @@ export interface FileRoutesById {
   '/_authenticated/economic-calendar': typeof AuthenticatedEconomicCalendarRoute
   '/_authenticated/markets': typeof AuthenticatedMarketsRoute
   '/_authenticated/news': typeof AuthenticatedNewsRoute
+  '/_authenticated/options': typeof AuthenticatedOptionsRoute
   '/_authenticated/portfolio': typeof AuthenticatedPortfolioRoute
   '/_authenticated/screeners': typeof AuthenticatedScreenersRoute
   '/_authenticated/sebi': typeof AuthenticatedSebiRoute
@@ -194,6 +203,7 @@ export interface FileRouteTypes {
     | '/economic-calendar'
     | '/markets'
     | '/news'
+    | '/options'
     | '/portfolio'
     | '/screeners'
     | '/sebi'
@@ -213,6 +223,7 @@ export interface FileRouteTypes {
     | '/economic-calendar'
     | '/markets'
     | '/news'
+    | '/options'
     | '/portfolio'
     | '/screeners'
     | '/sebi'
@@ -233,6 +244,7 @@ export interface FileRouteTypes {
     | '/_authenticated/economic-calendar'
     | '/_authenticated/markets'
     | '/_authenticated/news'
+    | '/_authenticated/options'
     | '/_authenticated/portfolio'
     | '/_authenticated/screeners'
     | '/_authenticated/sebi'
@@ -303,6 +315,13 @@ declare module '@tanstack/react-router' {
       path: '/portfolio'
       fullPath: '/portfolio'
       preLoaderRoute: typeof AuthenticatedPortfolioRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/options': {
+      id: '/_authenticated/options'
+      path: '/options'
+      fullPath: '/options'
+      preLoaderRoute: typeof AuthenticatedOptionsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/news': {
@@ -388,6 +407,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedEconomicCalendarRoute: typeof AuthenticatedEconomicCalendarRoute
   AuthenticatedMarketsRoute: typeof AuthenticatedMarketsRoute
   AuthenticatedNewsRoute: typeof AuthenticatedNewsRoute
+  AuthenticatedOptionsRoute: typeof AuthenticatedOptionsRoute
   AuthenticatedPortfolioRoute: typeof AuthenticatedPortfolioRoute
   AuthenticatedScreenersRoute: typeof AuthenticatedScreenersRoute
   AuthenticatedSebiRoute: typeof AuthenticatedSebiRoute
@@ -406,6 +426,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedEconomicCalendarRoute: AuthenticatedEconomicCalendarRoute,
   AuthenticatedMarketsRoute: AuthenticatedMarketsRoute,
   AuthenticatedNewsRoute: AuthenticatedNewsRoute,
+  AuthenticatedOptionsRoute: AuthenticatedOptionsRoute,
   AuthenticatedPortfolioRoute: AuthenticatedPortfolioRoute,
   AuthenticatedScreenersRoute: AuthenticatedScreenersRoute,
   AuthenticatedSebiRoute: AuthenticatedSebiRoute,
@@ -425,13 +446,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
