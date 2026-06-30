@@ -20,6 +20,7 @@ import { Route as AuthenticatedPortfolioRouteImport } from './routes/_authentica
 import { Route as AuthenticatedOptionsRouteImport } from './routes/_authenticated/options'
 import { Route as AuthenticatedNewsRouteImport } from './routes/_authenticated/news'
 import { Route as AuthenticatedMarketsRouteImport } from './routes/_authenticated/markets'
+import { Route as AuthenticatedFlowsRouteImport } from './routes/_authenticated/flows'
 import { Route as AuthenticatedEconomicCalendarRouteImport } from './routes/_authenticated/economic-calendar'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCorporateActionsRouteImport } from './routes/_authenticated/corporate-actions'
@@ -83,6 +84,11 @@ const AuthenticatedMarketsRoute = AuthenticatedMarketsRouteImport.update({
   path: '/markets',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedFlowsRoute = AuthenticatedFlowsRouteImport.update({
+  id: '/flows',
+  path: '/flows',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedEconomicCalendarRoute =
   AuthenticatedEconomicCalendarRouteImport.update({
     id: '/economic-calendar',
@@ -137,6 +143,7 @@ export interface FileRoutesByFullPath {
   '/corporate-actions': typeof AuthenticatedCorporateActionsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/economic-calendar': typeof AuthenticatedEconomicCalendarRoute
+  '/flows': typeof AuthenticatedFlowsRoute
   '/markets': typeof AuthenticatedMarketsRoute
   '/news': typeof AuthenticatedNewsRoute
   '/options': typeof AuthenticatedOptionsRoute
@@ -157,6 +164,7 @@ export interface FileRoutesByTo {
   '/corporate-actions': typeof AuthenticatedCorporateActionsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/economic-calendar': typeof AuthenticatedEconomicCalendarRoute
+  '/flows': typeof AuthenticatedFlowsRoute
   '/markets': typeof AuthenticatedMarketsRoute
   '/news': typeof AuthenticatedNewsRoute
   '/options': typeof AuthenticatedOptionsRoute
@@ -179,6 +187,7 @@ export interface FileRoutesById {
   '/_authenticated/corporate-actions': typeof AuthenticatedCorporateActionsRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/economic-calendar': typeof AuthenticatedEconomicCalendarRoute
+  '/_authenticated/flows': typeof AuthenticatedFlowsRoute
   '/_authenticated/markets': typeof AuthenticatedMarketsRoute
   '/_authenticated/news': typeof AuthenticatedNewsRoute
   '/_authenticated/options': typeof AuthenticatedOptionsRoute
@@ -201,6 +210,7 @@ export interface FileRouteTypes {
     | '/corporate-actions'
     | '/dashboard'
     | '/economic-calendar'
+    | '/flows'
     | '/markets'
     | '/news'
     | '/options'
@@ -221,6 +231,7 @@ export interface FileRouteTypes {
     | '/corporate-actions'
     | '/dashboard'
     | '/economic-calendar'
+    | '/flows'
     | '/markets'
     | '/news'
     | '/options'
@@ -242,6 +253,7 @@ export interface FileRouteTypes {
     | '/_authenticated/corporate-actions'
     | '/_authenticated/dashboard'
     | '/_authenticated/economic-calendar'
+    | '/_authenticated/flows'
     | '/_authenticated/markets'
     | '/_authenticated/news'
     | '/_authenticated/options'
@@ -338,6 +350,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMarketsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/flows': {
+      id: '/_authenticated/flows'
+      path: '/flows'
+      fullPath: '/flows'
+      preLoaderRoute: typeof AuthenticatedFlowsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/economic-calendar': {
       id: '/_authenticated/economic-calendar'
       path: '/economic-calendar'
@@ -405,6 +424,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCorporateActionsRoute: typeof AuthenticatedCorporateActionsRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedEconomicCalendarRoute: typeof AuthenticatedEconomicCalendarRoute
+  AuthenticatedFlowsRoute: typeof AuthenticatedFlowsRoute
   AuthenticatedMarketsRoute: typeof AuthenticatedMarketsRoute
   AuthenticatedNewsRoute: typeof AuthenticatedNewsRoute
   AuthenticatedOptionsRoute: typeof AuthenticatedOptionsRoute
@@ -424,6 +444,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCorporateActionsRoute: AuthenticatedCorporateActionsRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedEconomicCalendarRoute: AuthenticatedEconomicCalendarRoute,
+  AuthenticatedFlowsRoute: AuthenticatedFlowsRoute,
   AuthenticatedMarketsRoute: AuthenticatedMarketsRoute,
   AuthenticatedNewsRoute: AuthenticatedNewsRoute,
   AuthenticatedOptionsRoute: AuthenticatedOptionsRoute,
