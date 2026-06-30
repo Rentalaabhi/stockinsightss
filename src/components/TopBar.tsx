@@ -28,10 +28,52 @@ export function TopBar() {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
+  const [listening, setListening] = useState(false);
+  const recogRef = useRef<SpeechRecognitionLike | null>(null);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? null));
   }, []);
+
+  // Voice search: parse phrases like "show TCS", "open Reliance", "go to dashboard"
+  const startVoice = () => {
+    const w = window as unknown as { SpeechRecognition?: new () => SpeechRecognitionLike; webkitSpeechRecognition?: new () => SpeechRecognitionLike };
+    const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!Ctor) { toast.error("Voice not supported in this browser"); return; }
+    const rec = new Ctor();
+    rec.lang = "en-IN"; rec.interimResults = false; rec.continuous = false;
+    rec.onresult = (e) => {
+      const text = e.results[0][0].transcript.toLowerCase().trim();
+      handleVoice(text);
+    };
+    rec.onend = () => setListening(false);
+    rec.onerror = (e) => { setListening(false); toast.error("Voice error: " + (e.error || "unknown")); };
+    recogRef.current = rec;
+    setListening(true);
+    rec.start();
+    toast("Listening… try: \"show TCS fundamentals\"", { duration: 3000 });
+  };
+
+  const handleVoice = (text: string) => {
+    toast.success(`Heard: "${text}"`);
+    const navMap: Record<string, string> = {
+      dashboard: "/dashboard", markets: "/markets", portfolio: "/portfolio",
+      watchlist: "/watchlists", watchlists: "/watchlists", screener: "/screeners",
+      screeners: "/screeners", news: "/news", alerts: "/alerts", compare: "/compare",
+      earnings: "/earnings", options: "/options", flows: "/flows", chat: "/ai-chat",
+      settings: "/settings", "ai chat": "/ai-chat", "smart money": "/flows",
+    };
+    for (const [k, v] of Object.entries(navMap)) {
+      if (text.includes(k)) { navigate({ to: v }); return; }
+    }
+    // Try to resolve a stock symbol/name
+    const tokens = text.replace(/show|open|go to|me|the|stock|fundamentals|chart|details|please/g, "").trim();
+    const match = NSE_DIRECTORY_UNIQUE.find((s) =>
+      s.symbol.toLowerCase() === tokens || s.name.toLowerCase().includes(tokens) || tokens.includes(s.symbol.toLowerCase()),
+    );
+    if (match) { navigate({ to: "/stock/$symbol", params: { symbol: match.symbol } }); return; }
+    toast.error("Sorry, couldn't match that — try a ticker or page name.");
+  };
 
   const results = useMemo(() => {
     const t = q.trim().toLowerCase();
