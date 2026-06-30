@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import {
-  Activity, ArrowLeft, ArrowRight, Bell, Brain, ChartCandlestick, Plus,
+  Activity, ArrowLeft, ArrowRight, Bell, Brain, ChartCandlestick, Download, Plus, Sparkles,
   TrendingDown, TrendingUp,
 } from "lucide-react";
 import {
