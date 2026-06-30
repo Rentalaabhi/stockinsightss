@@ -21,7 +21,6 @@ type Card = {
 };
 
 function buildCards(): Card[] {
-  const _: Card[] = [];_;
   return STOCKS.slice(0, 14).map((s, i) => {
     const r = prng(seed(s.symbol) + i);
     const date = new Date(); date.setDate(date.getDate() + Math.floor(r() * 14) + 1);
