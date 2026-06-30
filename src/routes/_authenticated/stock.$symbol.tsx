@@ -553,6 +553,11 @@ function StockPage() {
             )}
           </div>
 
+          {/* AI Chart Annotations */}
+          <AIAnnotations data={chartData} price={stock.price} />
+
+
+
 
 
           {/* tabs: fundamentals / valuation / forecast */}
