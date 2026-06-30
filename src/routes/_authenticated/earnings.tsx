@@ -28,7 +28,7 @@ function buildCards(): Card[] {
     const whisper = +(epsEst * (1 + (r() - 0.4) * 0.08)).toFixed(2);
     const beat = Math.round(45 + r() * 50);
     const move = +(2 + r() * 6).toFixed(1);
-    const sentiment = beat > 65 ? "Bullish" : beat < 50 ? "Bearish" : "Neutral";
+    const sentiment: Card["sentiment"] = beat > 65 ? "Bullish" : beat < 50 ? "Bearish" : "Neutral";
     const thesis = sentiment === "Bullish" ? [
       "Margin expansion from cost rationalisation",
       "Order book momentum into next two quarters",
