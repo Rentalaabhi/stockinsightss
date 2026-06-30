@@ -22,6 +22,7 @@ import { Route as AuthenticatedNewsRouteImport } from './routes/_authenticated/n
 import { Route as AuthenticatedMarketsRouteImport } from './routes/_authenticated/markets'
 import { Route as AuthenticatedFlowsRouteImport } from './routes/_authenticated/flows'
 import { Route as AuthenticatedEconomicCalendarRouteImport } from './routes/_authenticated/economic-calendar'
+import { Route as AuthenticatedEarningsRouteImport } from './routes/_authenticated/earnings'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCorporateActionsRouteImport } from './routes/_authenticated/corporate-actions'
 import { Route as AuthenticatedCompareRouteImport } from './routes/_authenticated/compare'
@@ -95,6 +96,11 @@ const AuthenticatedEconomicCalendarRoute =
     path: '/economic-calendar',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedEarningsRoute = AuthenticatedEarningsRouteImport.update({
+  id: '/earnings',
+  path: '/earnings',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -142,6 +148,7 @@ export interface FileRoutesByFullPath {
   '/compare': typeof AuthenticatedCompareRoute
   '/corporate-actions': typeof AuthenticatedCorporateActionsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/earnings': typeof AuthenticatedEarningsRoute
   '/economic-calendar': typeof AuthenticatedEconomicCalendarRoute
   '/flows': typeof AuthenticatedFlowsRoute
   '/markets': typeof AuthenticatedMarketsRoute
@@ -163,6 +170,7 @@ export interface FileRoutesByTo {
   '/compare': typeof AuthenticatedCompareRoute
   '/corporate-actions': typeof AuthenticatedCorporateActionsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/earnings': typeof AuthenticatedEarningsRoute
   '/economic-calendar': typeof AuthenticatedEconomicCalendarRoute
   '/flows': typeof AuthenticatedFlowsRoute
   '/markets': typeof AuthenticatedMarketsRoute
@@ -186,6 +194,7 @@ export interface FileRoutesById {
   '/_authenticated/compare': typeof AuthenticatedCompareRoute
   '/_authenticated/corporate-actions': typeof AuthenticatedCorporateActionsRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/earnings': typeof AuthenticatedEarningsRoute
   '/_authenticated/economic-calendar': typeof AuthenticatedEconomicCalendarRoute
   '/_authenticated/flows': typeof AuthenticatedFlowsRoute
   '/_authenticated/markets': typeof AuthenticatedMarketsRoute
@@ -209,6 +218,7 @@ export interface FileRouteTypes {
     | '/compare'
     | '/corporate-actions'
     | '/dashboard'
+    | '/earnings'
     | '/economic-calendar'
     | '/flows'
     | '/markets'
@@ -230,6 +240,7 @@ export interface FileRouteTypes {
     | '/compare'
     | '/corporate-actions'
     | '/dashboard'
+    | '/earnings'
     | '/economic-calendar'
     | '/flows'
     | '/markets'
@@ -252,6 +263,7 @@ export interface FileRouteTypes {
     | '/_authenticated/compare'
     | '/_authenticated/corporate-actions'
     | '/_authenticated/dashboard'
+    | '/_authenticated/earnings'
     | '/_authenticated/economic-calendar'
     | '/_authenticated/flows'
     | '/_authenticated/markets'
@@ -364,6 +376,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedEconomicCalendarRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/earnings': {
+      id: '/_authenticated/earnings'
+      path: '/earnings'
+      fullPath: '/earnings'
+      preLoaderRoute: typeof AuthenticatedEarningsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -423,6 +442,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCompareRoute: typeof AuthenticatedCompareRoute
   AuthenticatedCorporateActionsRoute: typeof AuthenticatedCorporateActionsRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedEarningsRoute: typeof AuthenticatedEarningsRoute
   AuthenticatedEconomicCalendarRoute: typeof AuthenticatedEconomicCalendarRoute
   AuthenticatedFlowsRoute: typeof AuthenticatedFlowsRoute
   AuthenticatedMarketsRoute: typeof AuthenticatedMarketsRoute
@@ -443,6 +463,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCompareRoute: AuthenticatedCompareRoute,
   AuthenticatedCorporateActionsRoute: AuthenticatedCorporateActionsRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedEarningsRoute: AuthenticatedEarningsRoute,
   AuthenticatedEconomicCalendarRoute: AuthenticatedEconomicCalendarRoute,
   AuthenticatedFlowsRoute: AuthenticatedFlowsRoute,
   AuthenticatedMarketsRoute: AuthenticatedMarketsRoute,
