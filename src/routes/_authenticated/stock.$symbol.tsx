@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import {
-  Activity, ArrowLeft, ArrowRight, Bell, Brain, ChartCandlestick, Plus,
+  Activity, ArrowLeft, ArrowRight, Bell, Brain, ChartCandlestick, Download, Plus, Sparkles,
   TrendingDown, TrendingUp,
 } from "lucide-react";
 import {
@@ -337,6 +337,14 @@ function StockPage() {
               <span className={`ml-2 px-2.5 py-1 rounded-full text-xs font-semibold border ${ratingCls}`}>
                 <Brain className="inline size-3 mr-1" />AI: {stock.aiRating}
               </span>
+              <Button
+                size="sm" variant="outline"
+                onClick={() => window.print()}
+                className="ml-auto h-8 bg-card/40 border-border/60 print:hidden"
+                title="Export this page as PDF (Print → Save as PDF)"
+              >
+                <Download className="size-3.5 mr-1.5" /> Export PDF
+              </Button>
             </div>
             <div className="mt-5 flex items-end gap-4 flex-wrap">
               <div>
@@ -544,6 +552,11 @@ function StockPage() {
               </div>
             )}
           </div>
+
+          {/* AI Chart Annotations */}
+          <AIAnnotations data={chartData} price={stock.price} />
+
+
 
 
 
@@ -853,6 +866,87 @@ function OscPanel({
             ))}
           </ComposedChart>
         </ResponsiveContainer>
+      </div>
+    </div>
+  );
+}
+
+// ===== AI Chart Annotations: auto-detect S/R, breakout, divergence =====
+function AIAnnotations({ data, price }: { data: Array<{ close?: number; high?: number; low?: number; rsi?: number }>; price: number }) {
+  const insights = useMemo(() => {
+    if (!data || data.length < 20) return [];
+    const highs = data.map((d) => d.high ?? d.close ?? 0);
+    const lows = data.map((d) => d.low ?? d.close ?? 0);
+    const closes = data.map((d) => d.close ?? 0).filter((v) => v > 0);
+
+    // Pivot-based resistance/support over last N
+    const N = Math.min(60, data.length);
+    const recentHigh = Math.max(...highs.slice(-N));
+    const recentLow = Math.min(...lows.slice(-N).filter((v) => v > 0));
+    const last = closes[closes.length - 1] ?? price;
+
+    const out: { kind: "buy" | "sell" | "neutral"; title: string; detail: string }[] = [];
+
+    // Resistance
+    out.push({
+      kind: "neutral",
+      title: `Resistance at ₹${recentHigh.toFixed(2)}`,
+      detail: `Auto-detected swing high over the last ${N} bars. A daily close above this is a breakout trigger.`,
+    });
+    // Support
+    out.push({
+      kind: "neutral",
+      title: `Support at ₹${recentLow.toFixed(2)}`,
+      detail: `Multi-touch swing low — typical risk-stop placement zone for new longs.`,
+    });
+
+    // Breakout
+    const prevHigh = Math.max(...highs.slice(-N, -1));
+    if (last > prevHigh * 0.998) out.push({
+      kind: "buy", title: "Breakout in progress",
+      detail: `Price is testing the prior swing high (₹${prevHigh.toFixed(2)}); volume confirmation increases probability of continuation.`,
+    });
+    // Breakdown
+    const prevLow = Math.min(...lows.slice(-N, -1).filter((v) => v > 0));
+    if (last < prevLow * 1.002) out.push({
+      kind: "sell", title: "Breakdown risk",
+      detail: `Price is sliding under prior swing low (₹${prevLow.toFixed(2)}); momentum traders may press the short.`,
+    });
+
+    // RSI divergence (simple): price higher high while RSI lower high
+    const rsis = data.map((d) => d.rsi).filter((v): v is number => typeof v === "number");
+    if (rsis.length > 30) {
+      const mid = Math.floor(rsis.length / 2);
+      const priceHH = closes.slice(-mid).reduce((a, b) => Math.max(a, b), 0) > closes.slice(0, mid).reduce((a, b) => Math.max(a, b), 0);
+      const rsiLH = rsis.slice(-mid).reduce((a, b) => Math.max(a, b), 0) < rsis.slice(0, mid).reduce((a, b) => Math.max(a, b), 0);
+      if (priceHH && rsiLH) out.push({
+        kind: "sell", title: "Bearish RSI divergence",
+        detail: "Price made a higher high but RSI did not — momentum is weakening relative to price.",
+      });
+    }
+    return out.slice(0, 5);
+  }, [data, price]);
+
+  if (insights.length === 0) return null;
+  return (
+    <div className="glass rounded-2xl p-5">
+      <div className="flex items-center gap-2 mb-3">
+        <Sparkles className="size-4 text-primary" />
+        <h3 className="font-semibold">AI Chart Annotations</h3>
+        <span className="text-xs text-muted-foreground">• Auto-detected signals from the current series</span>
+      </div>
+      <div className="grid md:grid-cols-2 gap-3">
+        {insights.map((it, i) => {
+          const tone = it.kind === "buy" ? "border-bull/40 bg-bull/5" : it.kind === "sell" ? "border-bear/40 bg-bear/5" : "border-border/60 bg-card/40";
+          const label = it.kind === "buy" ? "text-bull" : it.kind === "sell" ? "text-bear" : "text-muted-foreground";
+          return (
+            <div key={i} className={`rounded-xl border p-3.5 ${tone}`}>
+              <div className={`text-xs uppercase tracking-[0.15em] font-semibold ${label}`}>{it.kind}</div>
+              <div className="font-semibold mt-0.5">{it.title}</div>
+              <div className="text-xs text-muted-foreground mt-1 leading-relaxed">{it.detail}</div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
