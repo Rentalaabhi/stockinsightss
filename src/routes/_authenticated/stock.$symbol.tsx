@@ -337,6 +337,14 @@ function StockPage() {
               <span className={`ml-2 px-2.5 py-1 rounded-full text-xs font-semibold border ${ratingCls}`}>
                 <Brain className="inline size-3 mr-1" />AI: {stock.aiRating}
               </span>
+              <Button
+                size="sm" variant="outline"
+                onClick={() => window.print()}
+                className="ml-auto h-8 bg-card/40 border-border/60 print:hidden"
+                title="Export this page as PDF (Print → Save as PDF)"
+              >
+                <Download className="size-3.5 mr-1.5" /> Export PDF
+              </Button>
             </div>
             <div className="mt-5 flex items-end gap-4 flex-wrap">
               <div>
