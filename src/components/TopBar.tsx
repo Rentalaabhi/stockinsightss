@@ -161,6 +161,14 @@ export function TopBar() {
         )}
       </div>
 
+      <Button
+        variant="ghost" size="icon"
+        onClick={() => listening ? recogRef.current?.stop() : startVoice()}
+        className={`text-muted-foreground hover:text-foreground ${listening ? "text-bear animate-pulse" : ""}`}
+        title="Voice search (Web Speech API)"
+      >
+        {listening ? <MicOff className="size-5" /> : <Mic className="size-5" />}
+      </Button>
       <Button asChild variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground" title="Nova AI chat">
         <Link to="/ai-chat"><Brain className="size-5" /></Link>
       </Button>
