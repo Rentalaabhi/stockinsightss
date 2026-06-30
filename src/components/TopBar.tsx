@@ -1,6 +1,7 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
-import { Bell, Brain, LogOut, Search, User } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Bell, Brain, LogOut, Mic, MicOff, Search, User } from "lucide-react";
+import { toast } from "sonner";
 import { STOCKS } from "@/lib/market-data";
 import { NSE_DIRECTORY_UNIQUE } from "@/lib/nse-directory";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,6 +12,15 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+
+// Minimal type for Web Speech API
+type SpeechRecognitionLike = {
+  start: () => void; stop: () => void;
+  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onend: (() => void) | null;
+  onerror: ((e: { error?: string }) => void) | null;
+  continuous: boolean; interimResults: boolean; lang: string;
+};
 
 export function TopBar() {
   const navigate = useNavigate();
