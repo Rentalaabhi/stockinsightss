@@ -11,6 +11,7 @@ import {
 import {
   findStock, generateCandles, generateIntraday, generateForecast, fmtINR, fmtCr, fmtNum, NEWS,
 } from "@/lib/market-data";
+import { useChart, nseify } from "@/lib/live-data";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
