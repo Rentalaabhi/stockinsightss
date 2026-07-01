@@ -75,16 +75,32 @@ export function TopBar() {
     toast.error("Sorry, couldn't match that — try a ticker or page name.");
   };
 
+  const liveSymbols = useSymbols(); // full NSE master, loaded once
+
   const results = useMemo(() => {
     const t = q.trim().toLowerCase();
     if (!t) return [];
-    const priceBySym = new Map(STOCKS.map((s) => [s.symbol, s] as const));
-    const matched = NSE_DIRECTORY_UNIQUE.filter(
+
+    // Merge the curated directory with the full live NSE master (dedup by symbol).
+    const seen = new Set<string>();
+    type Row = { symbol: string; name: string };
+    const pool: Row[] = [];
+    for (const s of liveSymbols) {
+      if (seen.has(s.symbol)) continue;
+      seen.add(s.symbol);
+      pool.push({ symbol: s.symbol, name: s.name });
+    }
+    for (const s of NSE_DIRECTORY_UNIQUE) {
+      if (seen.has(s.symbol)) continue;
+      seen.add(s.symbol);
+      pool.push({ symbol: s.symbol, name: s.name });
+    }
+
+    const matched = pool.filter(
       (s) => s.symbol.toLowerCase().includes(t) || s.name.toLowerCase().includes(t),
     );
-    // Rank: exact symbol > symbol startsWith > name startsWith > contains
     matched.sort((a, b) => {
-      const score = (e: typeof a) => {
+      const score = (e: Row) => {
         const sym = e.symbol.toLowerCase();
         const name = e.name.toLowerCase();
         if (sym === t) return 0;
@@ -95,16 +111,12 @@ export function TopBar() {
       };
       return score(a) - score(b);
     });
-    return matched.slice(0, 10).map((d) => {
-      const p = priceBySym.get(d.symbol);
-      return {
-        symbol: d.symbol,
-        name: d.name,
-        price: p?.price,
-        changePct: p?.changePct,
-      };
-    });
-  }, [q]);
+    return matched.slice(0, 12).map((d) => ({
+      symbol: stripExch(d.symbol),
+      name: d.name,
+    }));
+  }, [q, liveSymbols]);
+
 
   const crumb = pathname.replace("/", "").split("/")[0] || "Dashboard";
 
