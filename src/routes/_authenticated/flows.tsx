@@ -202,11 +202,13 @@ function DealTable({ title, icon, deals }: { title: string; icon: React.ReactNod
   );
 }
 
-function Kpi({ label, value, good }: { label: string; value: string; good: boolean }) {
+function Kpi({ label, value, good, live }: { label: string; value: string; good: boolean; live?: boolean }) {
   return (
-    <div className="glass rounded-xl p-3.5">
+    <div className="glass rounded-xl p-3.5 relative">
+      {live && <span className="absolute top-2 right-2 text-[8px] px-1.5 py-0.5 rounded-full bg-bull/20 text-bull uppercase tracking-widest">Live</span>}
       <div className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{label}</div>
       <div className={`font-mono text-xl font-bold mt-1 ${good ? "text-bull" : "text-bear"}`}>{value}</div>
     </div>
   );
 }
+
