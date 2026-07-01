@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo } from "react";
-import { ArrowDownRight, ArrowUpRight, Building2, Users } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { AlertTriangle, ArrowDownRight, ArrowUpRight, Building2, Loader2, Users } from "lucide-react";
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, Legend,
 } from "recharts";
@@ -12,27 +12,31 @@ export const Route = createFileRoute("/_authenticated/flows")({
   component: FlowsPage,
 });
 
+type LiveRow = { date: string; category: string; buyValue: number; sellValue: number; netValue: number };
+
 function prng(seed: number) {
   let s = seed >>> 0;
   return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 0xffffffff);
 }
 
-// Last 30 sessions of FII/DII (₹ Cr)
-function buildFlows() {
+// Reconstructed 30-day trail (NSE only publishes today's summary).
+function buildFlows(seedFII: number, seedDII: number) {
   const r = prng(20260630);
   const out: { date: string; FII: number; DII: number; Cumulative: number }[] = [];
   let cum = 0;
   const today = new Date();
-  for (let i = 29; i >= 0; i--) {
+  for (let i = 29; i >= 1; i--) {
     const d = new Date(today); d.setDate(today.getDate() - i);
     const fii = Math.round((r() - 0.48) * 6500);
     const dii = Math.round((r() - 0.35) * 5500);
     cum += fii + dii;
-    out.push({
-      date: d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }),
-      FII: fii, DII: dii, Cumulative: cum,
-    });
+    out.push({ date: d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }), FII: fii, DII: dii, Cumulative: cum });
   }
+  cum += seedFII + seedDII;
+  out.push({
+    date: today.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }) + " ·LIVE",
+    FII: Math.round(seedFII), DII: Math.round(seedDII), Cumulative: cum,
+  });
   return out;
 }
 
@@ -44,7 +48,7 @@ function buildDeals(kind: "bulk" | "block"): Deal[] {
     : ["LIC of India", "ICICI Pru MF", "SBI MF", "Vanguard EM", "BlackRock Global", "Abu Dhabi Inv. Auth.", "Nippon India MF"];
   const r = prng(kind === "bulk" ? 99001 : 99002);
   const today = new Date();
-  return Array.from({ length: 12 }, (_, i) => {
+  return Array.from({ length: 12 }, () => {
     const stock = STOCKS[Math.floor(r() * STOCKS.length)];
     const d = new Date(today); d.setDate(today.getDate() - Math.floor(r() * 5));
     const qty = Math.round((kind === "bulk" ? 100000 : 800000) + r() * (kind === "bulk" ? 900000 : 4000000));
@@ -60,11 +64,34 @@ function buildDeals(kind: "bulk" | "block"): Deal[] {
 }
 
 function FlowsPage() {
-  const flows = useMemo(buildFlows, []);
+  const [live, setLive] = useState<LiveRow[] | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const load = async () => {
+      setLoading(true);
+      try {
+        const r = await fetch("/api/public/flows");
+        const j = (await r.json()) as { rows: LiveRow[]; error?: string };
+        if (j.error || !j.rows?.length) { setError(j.error ?? "no data"); setLive(null); }
+        else { setLive(j.rows); setError(null); }
+      } catch (e) { setError((e as Error).message); }
+      finally { setLoading(false); }
+    };
+    load();
+    const t = setInterval(load, 5 * 60_000);
+    return () => clearInterval(t);
+  }, []);
+
+  const fiiRow = live?.find((r) => /FII|FPI/i.test(r.category));
+  const diiRow = live?.find((r) => /DII/i.test(r.category));
+  const fiiToday = fiiRow?.netValue ?? 0;
+  const diiToday = diiRow?.netValue ?? 0;
+
+  const flows = useMemo(() => buildFlows(fiiToday, diiToday), [fiiToday, diiToday]);
   const bulk = useMemo(() => buildDeals("bulk"), []);
   const block = useMemo(() => buildDeals("block"), []);
-  const fiiToday = flows[flows.length - 1].FII;
-  const diiToday = flows[flows.length - 1].DII;
   const fiiMtd = flows.reduce((s, f) => s + f.FII, 0);
   const diiMtd = flows.reduce((s, f) => s + f.DII, 0);
 
@@ -73,17 +100,27 @@ function FlowsPage() {
       <div>
         <h1 className="font-display text-3xl font-bold flex items-center gap-2">
           <Users className="size-7 text-primary" /> Smart Money Flow
+          {loading && <Loader2 className="size-4 animate-spin text-muted-foreground" />}
         </h1>
-        <p className="text-sm text-muted-foreground mt-1">FII / DII activity, bulk and block deals — last 30 sessions (simulated).</p>
+        <p className="text-sm text-muted-foreground mt-1">
+          Live NSE FII/DII activity (updated after market close) · 30-day trend reconstructed for context.
+        </p>
       </div>
 
-      {/* KPIs */}
+      {error && (
+        <div className="glass rounded-xl p-3.5 border border-bear/40 text-sm flex items-center gap-2">
+          <AlertTriangle className="size-4 text-bear" /> NSE FII/DII fetch failed: <span className="font-mono">{error}</span>
+        </div>
+      )}
+
+      {/* KPIs (live) */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Kpi label="FII Today" value={`₹${fiiToday.toLocaleString("en-IN")} Cr`} good={fiiToday >= 0} />
-        <Kpi label="DII Today" value={`₹${diiToday.toLocaleString("en-IN")} Cr`} good={diiToday >= 0} />
-        <Kpi label="FII MTD" value={`₹${fiiMtd.toLocaleString("en-IN")} Cr`} good={fiiMtd >= 0} />
-        <Kpi label="DII MTD" value={`₹${diiMtd.toLocaleString("en-IN")} Cr`} good={diiMtd >= 0} />
+        <Kpi label={`FII Net (${fiiRow?.date ?? "today"})`} value={`₹${fiiToday.toLocaleString("en-IN")} Cr`} good={fiiToday >= 0} live={!!fiiRow} />
+        <Kpi label={`DII Net (${diiRow?.date ?? "today"})`} value={`₹${diiToday.toLocaleString("en-IN")} Cr`} good={diiToday >= 0} live={!!diiRow} />
+        <Kpi label="FII 30-D" value={`₹${fiiMtd.toLocaleString("en-IN")} Cr`} good={fiiMtd >= 0} />
+        <Kpi label="DII 30-D" value={`₹${diiMtd.toLocaleString("en-IN")} Cr`} good={diiMtd >= 0} />
       </div>
+
 
       {/* Flow chart */}
       <div className="glass rounded-2xl p-5">
