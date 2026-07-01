@@ -11,6 +11,7 @@ import {
 import {
   findStock, generateCandles, generateIntraday, generateForecast, fmtINR, fmtCr, fmtNum, NEWS,
 } from "@/lib/market-data";
+import { useChart, nseify } from "@/lib/live-data";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -182,7 +183,7 @@ function ichimokuCalc(c: { h: number; l: number }[]) {
 }
 
 function StockPage() {
-  const { stock } = Route.useLoaderData();
+  const { stock: baseStock } = Route.useLoaderData();
   const [tf, setTf] = useState<TF>("3M");
   const [kind, setKind] = useState<ChartKind>("area");
   const [overlays, setOverlays] = useState<Record<OverlayKey, boolean>>({
@@ -195,10 +196,38 @@ function StockPage() {
 
   const isIntraday = tf === "1D";
   const days = { "1D": 1, "1W": 7, "1M": 30, "3M": 90, "6M": 180, "1Y": 365, "5Y": 1825 }[tf];
-  const candles = useMemo(
-    () => (isIntraday ? generateIntraday(stock.symbol, stock.price) : generateCandles(stock.symbol, days, stock.price)),
-    [stock.symbol, stock.price, days, isIntraday],
-  );
+
+  // Yahoo range/interval mapping for the current timeframe.
+  const yfMap: Record<TF, { range: string; interval: string }> = {
+    "1D": { range: "1d",  interval: "5m"  },
+    "1W": { range: "5d",  interval: "15m" },
+    "1M": { range: "1mo", interval: "1h"  },
+    "3M": { range: "3mo", interval: "1d"  },
+    "6M": { range: "6mo", interval: "1d"  },
+    "1Y": { range: "1y",  interval: "1d"  },
+    "5Y": { range: "5y",  interval: "1wk" },
+  };
+  const { data: live } = useChart(nseify(baseStock.symbol), yfMap[tf].range, yfMap[tf].interval);
+
+  // Overlay live price + change on top of the loader-provided stock record.
+  const stock = useMemo(() => {
+    if (!live?.meta?.price) return baseStock;
+    const prev = live.meta.prevClose ?? baseStock.price - baseStock.change;
+    const price = live.meta.price;
+    return { ...baseStock, price, change: price - prev, changePct: prev ? ((price - prev) / prev) * 100 : baseStock.changePct };
+  }, [baseStock, live]);
+
+  const candles = useMemo(() => {
+    if (live?.candles?.length) {
+      // Map Yahoo candles to the { t,o,h,l,c,v } shape the indicator pipeline expects.
+      return live.candles
+        .filter((k) => k.o != null && k.h != null && k.l != null && k.c != null)
+        .map((k) => ({ t: k.t, o: k.o as number, h: k.h as number, l: k.l as number, c: k.c as number, v: k.v ?? 0 }));
+    }
+    // Fallback to synthetic series while the live fetch is in flight or fails.
+    return isIntraday ? generateIntraday(stock.symbol, stock.price) : generateCandles(stock.symbol, days, stock.price);
+  }, [live, stock.symbol, stock.price, days, isIntraday]);
+
 
   const chartData = useMemo(() => {
     const closes = candles.map((c) => c.c);

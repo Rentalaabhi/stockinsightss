@@ -29,6 +29,12 @@ import { Route as AuthenticatedCompareRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedAlertsRouteImport } from './routes/_authenticated/alerts'
 import { Route as AuthenticatedAiChatRouteImport } from './routes/_authenticated/ai-chat'
 import { Route as AuthenticatedAiAnalysisRouteImport } from './routes/_authenticated/ai-analysis'
+import { Route as ApiPublicSymbolsRouteImport } from './routes/api/public/symbols'
+import { Route as ApiPublicSearchRouteImport } from './routes/api/public/search'
+import { Route as ApiPublicQuoteRouteImport } from './routes/api/public/quote'
+import { Route as ApiPublicOptionsRouteImport } from './routes/api/public/options'
+import { Route as ApiPublicFlowsRouteImport } from './routes/api/public/flows'
+import { Route as ApiPublicChartRouteImport } from './routes/api/public/chart'
 import { Route as AuthenticatedStockSymbolRouteImport } from './routes/_authenticated/stock.$symbol'
 
 const AuthRoute = AuthRouteImport.update({
@@ -132,6 +138,36 @@ const AuthenticatedAiAnalysisRoute = AuthenticatedAiAnalysisRouteImport.update({
   path: '/ai-analysis',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicSymbolsRoute = ApiPublicSymbolsRouteImport.update({
+  id: '/api/public/symbols',
+  path: '/api/public/symbols',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicSearchRoute = ApiPublicSearchRouteImport.update({
+  id: '/api/public/search',
+  path: '/api/public/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicQuoteRoute = ApiPublicQuoteRouteImport.update({
+  id: '/api/public/quote',
+  path: '/api/public/quote',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicOptionsRoute = ApiPublicOptionsRouteImport.update({
+  id: '/api/public/options',
+  path: '/api/public/options',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicFlowsRoute = ApiPublicFlowsRouteImport.update({
+  id: '/api/public/flows',
+  path: '/api/public/flows',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicChartRoute = ApiPublicChartRouteImport.update({
+  id: '/api/public/chart',
+  path: '/api/public/chart',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedStockSymbolRoute =
   AuthenticatedStockSymbolRouteImport.update({
     id: '/stock/$symbol',
@@ -160,6 +196,12 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthenticatedSettingsRoute
   '/watchlists': typeof AuthenticatedWatchlistsRoute
   '/stock/$symbol': typeof AuthenticatedStockSymbolRoute
+  '/api/public/chart': typeof ApiPublicChartRoute
+  '/api/public/flows': typeof ApiPublicFlowsRoute
+  '/api/public/options': typeof ApiPublicOptionsRoute
+  '/api/public/quote': typeof ApiPublicQuoteRoute
+  '/api/public/search': typeof ApiPublicSearchRoute
+  '/api/public/symbols': typeof ApiPublicSymbolsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -182,6 +224,12 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/watchlists': typeof AuthenticatedWatchlistsRoute
   '/stock/$symbol': typeof AuthenticatedStockSymbolRoute
+  '/api/public/chart': typeof ApiPublicChartRoute
+  '/api/public/flows': typeof ApiPublicFlowsRoute
+  '/api/public/options': typeof ApiPublicOptionsRoute
+  '/api/public/quote': typeof ApiPublicQuoteRoute
+  '/api/public/search': typeof ApiPublicSearchRoute
+  '/api/public/symbols': typeof ApiPublicSymbolsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -206,6 +254,12 @@ export interface FileRoutesById {
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/watchlists': typeof AuthenticatedWatchlistsRoute
   '/_authenticated/stock/$symbol': typeof AuthenticatedStockSymbolRoute
+  '/api/public/chart': typeof ApiPublicChartRoute
+  '/api/public/flows': typeof ApiPublicFlowsRoute
+  '/api/public/options': typeof ApiPublicOptionsRoute
+  '/api/public/quote': typeof ApiPublicQuoteRoute
+  '/api/public/search': typeof ApiPublicSearchRoute
+  '/api/public/symbols': typeof ApiPublicSymbolsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -230,6 +284,12 @@ export interface FileRouteTypes {
     | '/settings'
     | '/watchlists'
     | '/stock/$symbol'
+    | '/api/public/chart'
+    | '/api/public/flows'
+    | '/api/public/options'
+    | '/api/public/quote'
+    | '/api/public/search'
+    | '/api/public/symbols'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -252,6 +312,12 @@ export interface FileRouteTypes {
     | '/settings'
     | '/watchlists'
     | '/stock/$symbol'
+    | '/api/public/chart'
+    | '/api/public/flows'
+    | '/api/public/options'
+    | '/api/public/quote'
+    | '/api/public/search'
+    | '/api/public/symbols'
   id:
     | '__root__'
     | '/'
@@ -275,12 +341,24 @@ export interface FileRouteTypes {
     | '/_authenticated/settings'
     | '/_authenticated/watchlists'
     | '/_authenticated/stock/$symbol'
+    | '/api/public/chart'
+    | '/api/public/flows'
+    | '/api/public/options'
+    | '/api/public/quote'
+    | '/api/public/search'
+    | '/api/public/symbols'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ApiPublicChartRoute: typeof ApiPublicChartRoute
+  ApiPublicFlowsRoute: typeof ApiPublicFlowsRoute
+  ApiPublicOptionsRoute: typeof ApiPublicOptionsRoute
+  ApiPublicQuoteRoute: typeof ApiPublicQuoteRoute
+  ApiPublicSearchRoute: typeof ApiPublicSearchRoute
+  ApiPublicSymbolsRoute: typeof ApiPublicSymbolsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -425,6 +503,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAiAnalysisRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/symbols': {
+      id: '/api/public/symbols'
+      path: '/api/public/symbols'
+      fullPath: '/api/public/symbols'
+      preLoaderRoute: typeof ApiPublicSymbolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/search': {
+      id: '/api/public/search'
+      path: '/api/public/search'
+      fullPath: '/api/public/search'
+      preLoaderRoute: typeof ApiPublicSearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/quote': {
+      id: '/api/public/quote'
+      path: '/api/public/quote'
+      fullPath: '/api/public/quote'
+      preLoaderRoute: typeof ApiPublicQuoteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/options': {
+      id: '/api/public/options'
+      path: '/api/public/options'
+      fullPath: '/api/public/options'
+      preLoaderRoute: typeof ApiPublicOptionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/flows': {
+      id: '/api/public/flows'
+      path: '/api/public/flows'
+      fullPath: '/api/public/flows'
+      preLoaderRoute: typeof ApiPublicFlowsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/chart': {
+      id: '/api/public/chart'
+      path: '/api/public/chart'
+      fullPath: '/api/public/chart'
+      preLoaderRoute: typeof ApiPublicChartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/stock/$symbol': {
       id: '/_authenticated/stock/$symbol'
       path: '/stock/$symbol'
@@ -484,17 +604,13 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  ApiPublicChartRoute: ApiPublicChartRoute,
+  ApiPublicFlowsRoute: ApiPublicFlowsRoute,
+  ApiPublicOptionsRoute: ApiPublicOptionsRoute,
+  ApiPublicQuoteRoute: ApiPublicQuoteRoute,
+  ApiPublicSearchRoute: ApiPublicSearchRoute,
+  ApiPublicSymbolsRoute: ApiPublicSymbolsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
