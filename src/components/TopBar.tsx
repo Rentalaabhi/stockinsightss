@@ -156,20 +156,12 @@ export function TopBar() {
                   <div className="text-xs text-muted-foreground">{s.name}</div>
                 </div>
                 <div className="text-right">
-                  {s.price !== undefined ? (
-                    <>
-                      <div className="font-mono text-sm">₹{s.price.toFixed(2)}</div>
-                      <div className={`text-xs font-mono ${(s.changePct ?? 0) >= 0 ? "text-bull" : "text-bear"}`}>
-                        {(s.changePct ?? 0) >= 0 ? "+" : ""}{(s.changePct ?? 0).toFixed(2)}%
-                      </div>
-                    </>
-                  ) : (
-                    <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Open</div>
-                  )}
+                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Open →</div>
                 </div>
               </button>
             ))}
           </div>
+
         )}
       </div>
 
