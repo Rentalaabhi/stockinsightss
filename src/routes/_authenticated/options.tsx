@@ -7,6 +7,8 @@ import {
 } from "recharts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import { Progress } from "@/components/ui/progress";
 
 export const Route = createFileRoute("/_authenticated/options")({
   head: () => ({ meta: [{ title: "Options Pain — Nova Insights" }] }),
@@ -44,6 +46,7 @@ function OptionsPage() {
   const [data, setData] = useState<ChainResp | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [drill, setDrill] = useState<Row | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -194,7 +197,7 @@ function OptionsPage() {
 
           {/* Chain table */}
           <div className="glass rounded-2xl p-5 overflow-x-auto">
-            <h2 className="font-display text-lg font-semibold mb-3">Option Chain · Expiry {data.expiry}</h2>
+            <h2 className="font-display text-lg font-semibold mb-3">Option Chain · Expiry {data.expiry} <span className="text-xs font-normal text-muted-foreground ml-2">Click any strike to drill down</span></h2>
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border/40 text-xs uppercase tracking-wider text-muted-foreground">
@@ -214,7 +217,7 @@ function OptionsPage() {
                   const step = spot > 20000 ? 100 : spot > 5000 ? 50 : spot > 1000 ? 25 : 10;
                   const atm = Math.abs(r.strike - spot) < step;
                   return (
-                    <tr key={r.strike} className={`border-b border-border/20 ${atm ? "bg-primary/5" : ""} hover:bg-card/40`}>
+                    <tr key={r.strike} onClick={() => setDrill(r)} className={`border-b border-border/20 ${atm ? "bg-primary/5" : ""} hover:bg-primary/10 cursor-pointer transition-colors`}>
                       <td className="py-2 pr-3 text-right font-mono text-bear/90">{r.callOI.toLocaleString("en-IN")}</td>
                       <td className={`py-2 pr-3 text-right font-mono ${r.callChgOI >= 0 ? "text-bull/80" : "text-bear/80"}`}>{r.callChgOI.toLocaleString("en-IN")}</td>
                       <td className="py-2 pr-3 text-right font-mono text-muted-foreground">{r.callIV.toFixed(2)}%</td>
@@ -232,6 +235,81 @@ function OptionsPage() {
           </div>
         </>
       )}
+
+      <StrikeDrawer row={drill} spot={spot} rows={rows} onClose={() => setDrill(null)} />
+    </div>
+  );
+}
+
+function StrikeDrawer({ row, spot, rows, onClose }: { row: Row | null; spot: number; rows: Row[]; onClose: () => void }) {
+  const totalCallOI = rows.reduce((s, r) => s + r.callOI, 0);
+  const totalPutOI = rows.reduce((s, r) => s + r.putOI, 0);
+  if (!row) return (
+    <Sheet open={false} onOpenChange={() => onClose()}><SheetContent /></Sheet>
+  );
+  const strikePCR = row.callOI ? +(row.putOI / row.callOI).toFixed(2) : 0;
+  const callShare = totalCallOI ? (row.callOI / totalCallOI) * 100 : 0;
+  const putShare = totalPutOI ? (row.putOI / totalPutOI) * 100 : 0;
+  const moneyness = row.strike < spot ? "ITM Call · OTM Put" : row.strike > spot ? "OTM Call · ITM Put" : "ATM";
+  const distPct = spot ? (((row.strike - spot) / spot) * 100).toFixed(2) : "0";
+  // Max-pain contribution if this strike were the expiry settlement.
+  const pain = rows.reduce((sum, r) => sum + Math.max(0, row.strike - r.strike) * r.callOI + Math.max(0, r.strike - row.strike) * r.putOI, 0);
+  const bias = row.callChgOI > row.putChgOI ? "Call writing dominant — bearish" : row.putChgOI > row.callChgOI ? "Put writing dominant — bullish" : "Balanced positioning";
+
+  return (
+    <Sheet open onOpenChange={() => onClose()}>
+      <SheetContent side="right" className="w-full sm:max-w-lg overflow-y-auto">
+        <SheetHeader>
+          <SheetTitle className="font-display text-2xl">Strike {row.strike.toLocaleString("en-IN")}</SheetTitle>
+          <SheetDescription>{moneyness} · {distPct}% from spot ₹{spot.toLocaleString("en-IN")}</SheetDescription>
+        </SheetHeader>
+
+        <div className="mt-6 space-y-5">
+          <div className="grid grid-cols-2 gap-3">
+            <Stat label="Strike PCR" value={strikePCR.toString()} tone={strikePCR > 1 ? "bull" : "bear"} />
+            <Stat label="Pain @ Strike" value={(pain / 1e5).toFixed(1) + "L"} />
+            <Stat label="Call LTP" value={"₹" + row.callLtp.toFixed(2)} tone="bear" />
+            <Stat label="Put LTP" value={"₹" + row.putLtp.toFixed(2)} tone="bull" />
+          </div>
+
+          <div>
+            <div className="text-xs uppercase tracking-[0.15em] text-muted-foreground mb-2">Open Interest Share</div>
+            <div className="space-y-3">
+              <div>
+                <div className="flex justify-between text-xs mb-1"><span className="text-bear">Call OI · {row.callOI.toLocaleString("en-IN")}</span><span className="font-mono">{callShare.toFixed(1)}%</span></div>
+                <Progress value={callShare} className="h-2 [&>div]:bg-bear" />
+              </div>
+              <div>
+                <div className="flex justify-between text-xs mb-1"><span className="text-bull">Put OI · {row.putOI.toLocaleString("en-IN")}</span><span className="font-mono">{putShare.toFixed(1)}%</span></div>
+                <Progress value={putShare} className="h-2 [&>div]:bg-bull" />
+              </div>
+            </div>
+          </div>
+
+          <div className="glass rounded-xl p-4 space-y-2 text-sm">
+            <div className="flex justify-between"><span className="text-muted-foreground">Call Chg OI</span><span className={`font-mono ${row.callChgOI >= 0 ? "text-bull" : "text-bear"}`}>{row.callChgOI.toLocaleString("en-IN")}</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">Put Chg OI</span><span className={`font-mono ${row.putChgOI >= 0 ? "text-bull" : "text-bear"}`}>{row.putChgOI.toLocaleString("en-IN")}</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">Call IV</span><span className="font-mono">{row.callIV.toFixed(2)}%</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">Put IV</span><span className="font-mono">{row.putIV.toFixed(2)}%</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">IV Skew</span><span className={`font-mono ${row.putIV > row.callIV ? "text-bull" : "text-bear"}`}>{(row.putIV - row.callIV).toFixed(2)}%</span></div>
+          </div>
+
+          <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
+            <div className="text-[10px] uppercase tracking-[0.15em] text-primary mb-1">AI Read</div>
+            <div className="text-sm">{bias}. Strike sits {Math.abs(+distPct).toFixed(2)}% {row.strike > spot ? "above" : "below"} spot with a strike PCR of <b>{strikePCR}</b>.</div>
+          </div>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+function Stat({ label, value, tone }: { label: string; value: string; tone?: "bull" | "bear" }) {
+  const color = tone === "bull" ? "text-bull" : tone === "bear" ? "text-bear" : "text-foreground";
+  return (
+    <div className="glass rounded-xl p-3">
+      <div className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{label}</div>
+      <div className={`font-mono text-lg font-bold mt-1 ${color}`}>{value}</div>
     </div>
   );
 }
