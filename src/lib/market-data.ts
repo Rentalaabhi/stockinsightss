@@ -1,6 +1,9 @@
 // Realistic mock data for the Indian markets platform.
 // Deterministic-ish via seeded PRNG so charts stay stable across renders.
 
+import { NSE_DIRECTORY_UNIQUE } from "./nse-directory";
+
+
 export type Index = {
   symbol: string;
   name: string;
