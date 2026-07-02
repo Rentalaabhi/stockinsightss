@@ -7,6 +7,8 @@ import {
 } from "recharts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import { Progress } from "@/components/ui/progress";
 
 export const Route = createFileRoute("/_authenticated/options")({
   head: () => ({ meta: [{ title: "Options Pain — Nova Insights" }] }),
