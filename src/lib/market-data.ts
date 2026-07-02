@@ -1,6 +1,9 @@
 // Realistic mock data for the Indian markets platform.
 // Deterministic-ish via seeded PRNG so charts stay stable across renders.
 
+import { NSE_DIRECTORY_UNIQUE } from "./nse-directory";
+
+
 export type Index = {
   symbol: string;
   name: string;
@@ -237,11 +240,10 @@ export function findStock(symbol: string): Stock | undefined {
   const sym = symbol.toUpperCase();
   const existing = STOCKS.find((s) => s.symbol.toUpperCase() === sym);
   if (existing) return existing;
-  // Synthesize a stable record from the directory so unknown symbols still render.
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { NSE_DIRECTORY_UNIQUE } = require("./nse-directory") as typeof import("./nse-directory");
+  // Synthesize a stable record so any NSE/BSE symbol still renders — never 404.
   const dir = NSE_DIRECTORY_UNIQUE.find((d) => d.symbol.toUpperCase() === sym);
-  if (!dir) return undefined;
+  const name = dir?.name ?? sym;
+  const sector = dir?.sector ?? "Diversified";
   const rnd = mulberry32(hashSeed(sym));
   const price = Number((50 + rnd() * 3950).toFixed(2));
   const changePct = Number(((rnd() - 0.5) * 4).toFixed(2));
@@ -252,10 +254,10 @@ export function findStock(symbol: string): Stock | undefined {
   const rating: Stock["aiRating"] =
     buyProb > 70 ? "Strong Buy" : buyProb > 55 ? "Buy" : buyProb < 35 ? "Sell" : "Hold";
   return {
-    symbol: dir.symbol,
-    name: dir.name,
-    sector: dir.sector,
-    industry: dir.sector,
+    symbol: sym,
+    name,
+    sector,
+    industry: sector,
     price, change, changePct,
     marketCap: Math.round(5000 + rnd() * 400000),
     volume: Math.round(100_000 + rnd() * 9_000_000),
