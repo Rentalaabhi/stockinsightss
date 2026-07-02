@@ -166,17 +166,21 @@ function FlowsPage() {
       </div>
 
       <div className="grid lg:grid-cols-2 gap-5">
-        <DealTable title="Bulk Deals" icon={<Building2 className="size-4 text-primary" />} deals={bulk} />
-        <DealTable title="Block Deals" icon={<Building2 className="size-4 text-accent" />} deals={block} />
+        <DealTable title="Bulk Deals" icon={<Building2 className="size-4 text-primary" />} deals={bulk} onSelect={setDrill} />
+        <DealTable title="Block Deals" icon={<Building2 className="size-4 text-accent" />} deals={block} onSelect={setDrill} />
       </div>
+
+      <DealDrawer deal={drill} onClose={() => setDrill(null)} />
     </div>
   );
 }
 
-function DealTable({ title, icon, deals }: { title: string; icon: React.ReactNode; deals: Deal[] }) {
+function DealTable({ title, icon, deals, onSelect }: { title: string; icon: React.ReactNode; deals: Deal[]; onSelect: (d: Deal) => void }) {
   return (
     <div className="glass rounded-2xl p-5 overflow-x-auto">
-      <h3 className="font-display text-lg font-semibold mb-3 flex items-center gap-2">{icon} {title}</h3>
+      <h3 className="font-display text-lg font-semibold mb-3 flex items-center gap-2">{icon} {title}
+        <span className="text-xs font-normal text-muted-foreground ml-auto">Click a row to drill down</span>
+      </h3>
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-border/40 text-left text-xs uppercase tracking-wider text-muted-foreground">
@@ -185,7 +189,7 @@ function DealTable({ title, icon, deals }: { title: string; icon: React.ReactNod
         </thead>
         <tbody>
           {deals.map((d, i) => (
-            <tr key={i} className="border-b border-border/20 hover:bg-card/30">
+            <tr key={i} onClick={() => onSelect(d)} className="border-b border-border/20 hover:bg-primary/10 cursor-pointer transition-colors">
               <td className="py-2 text-xs text-muted-foreground">{d.date}</td>
               <td className="font-mono font-semibold">{d.symbol}</td>
               <td className="text-xs text-muted-foreground truncate max-w-[160px]">{d.client}</td>
@@ -201,6 +205,67 @@ function DealTable({ title, icon, deals }: { title: string; icon: React.ReactNod
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+function DealDrawer({ deal, onClose }: { deal: Deal | null; onClose: () => void }) {
+  if (!deal) return <Sheet open={false} onOpenChange={() => onClose()}><SheetContent /></Sheet>;
+  const stock = STOCKS.find((s) => s.symbol === deal.symbol);
+  const ltp = stock?.price ?? deal.price;
+  const vsLtp = ((deal.price - ltp) / ltp) * 100;
+  const notional = deal.value;
+  return (
+    <Sheet open onOpenChange={() => onClose()}>
+      <SheetContent side="right" className="w-full sm:max-w-lg overflow-y-auto">
+        <SheetHeader>
+          <SheetTitle className="font-display text-2xl flex items-center gap-2">
+            {deal.symbol}
+            <Badge variant="outline" className={deal.side === "BUY" ? "border-bull/40 text-bull" : "border-bear/40 text-bear"}>{deal.side}</Badge>
+          </SheetTitle>
+          <SheetDescription>{deal.name} · {deal.date}</SheetDescription>
+        </SheetHeader>
+        <div className="mt-6 space-y-5">
+          <div className="glass rounded-xl p-4">
+            <div className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground">Counterparty</div>
+            <div className="text-base font-semibold mt-1">{deal.client}</div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <MiniStat label="Quantity" value={deal.qty.toLocaleString("en-IN")} />
+            <MiniStat label="Trade Price" value={fmtINR(deal.price)} />
+            <MiniStat label="Notional Value" value={fmtCr(notional / 1e7)} tone="accent" />
+            <MiniStat label="vs. LTP" value={(vsLtp >= 0 ? "+" : "") + vsLtp.toFixed(2) + "%"} tone={vsLtp >= 0 ? "bull" : "bear"} />
+          </div>
+          {stock && (
+            <div className="glass rounded-xl p-4 space-y-1.5 text-sm">
+              <div className="flex justify-between"><span className="text-muted-foreground">Current LTP</span><span className="font-mono">{fmtINR(ltp)}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Day Change</span><span className={`font-mono ${stock.changePct >= 0 ? "text-bull" : "text-bear"}`}>{stock.changePct.toFixed(2)}%</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Market Cap</span><span className="font-mono">{fmtCr(stock.marketCap)}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Sector</span><span>{stock.sector}</span></div>
+            </div>
+          )}
+          <div className="rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm">
+            <div className="text-[10px] uppercase tracking-[0.15em] text-primary mb-1">Signal</div>
+            {deal.side === "BUY"
+              ? <>Accumulation by <b>{deal.client}</b>{vsLtp < 0 ? " at a discount to LTP" : " at a premium"} — often precedes an institutional re-rating window over 2–6 weeks.</>
+              : <>Distribution by <b>{deal.client}</b>{vsLtp > 0 ? " at a premium" : " at a discount"} — watch for follow-through supply and volume expansion.</>}
+          </div>
+          <Link to="/stock/$symbol" params={{ symbol: deal.symbol }} onClick={onClose}
+            className="block text-center rounded-xl bg-primary text-primary-foreground font-semibold py-2.5 hover:opacity-90 transition">
+            Open Research Terminal →
+          </Link>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+function MiniStat({ label, value, tone }: { label: string; value: string; tone?: "bull" | "bear" | "accent" }) {
+  const color = tone === "bull" ? "text-bull" : tone === "bear" ? "text-bear" : tone === "accent" ? "text-accent" : "text-foreground";
+  return (
+    <div className="glass rounded-xl p-3">
+      <div className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{label}</div>
+      <div className={`font-mono text-lg font-bold mt-1 ${color}`}>{value}</div>
     </div>
   );
 }
