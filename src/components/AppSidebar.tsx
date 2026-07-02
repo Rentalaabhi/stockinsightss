@@ -2,7 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import {
   LayoutDashboard, LineChart, Brain, Briefcase, ListChecks, Filter, GitCompare,
   Newspaper, CalendarClock, Shield, MessageSquare, Bell, Settings, Sparkles,
-  Layers, Users, Mic2,
+  Layers, Users, Mic2, Beaker,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
