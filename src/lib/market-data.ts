@@ -254,10 +254,10 @@ export function findStock(symbol: string): Stock | undefined {
   const rating: Stock["aiRating"] =
     buyProb > 70 ? "Strong Buy" : buyProb > 55 ? "Buy" : buyProb < 35 ? "Sell" : "Hold";
   return {
-    symbol: dir.symbol,
-    name: dir.name,
-    sector: dir.sector,
-    industry: dir.sector,
+    symbol: sym,
+    name,
+    sector,
+    industry: sector,
     price, change, changePct,
     marketCap: Math.round(5000 + rnd() * 400000),
     volume: Math.round(100_000 + rnd() * 9_000_000),
