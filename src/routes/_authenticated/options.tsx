@@ -197,7 +197,7 @@ function OptionsPage() {
 
           {/* Chain table */}
           <div className="glass rounded-2xl p-5 overflow-x-auto">
-            <h2 className="font-display text-lg font-semibold mb-3">Option Chain · Expiry {data.expiry}</h2>
+            <h2 className="font-display text-lg font-semibold mb-3">Option Chain · Expiry {data.expiry} <span className="text-xs font-normal text-muted-foreground ml-2">Click any strike to drill down</span></h2>
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border/40 text-xs uppercase tracking-wider text-muted-foreground">
