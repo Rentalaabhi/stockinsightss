@@ -217,7 +217,7 @@ function OptionsPage() {
                   const step = spot > 20000 ? 100 : spot > 5000 ? 50 : spot > 1000 ? 25 : 10;
                   const atm = Math.abs(r.strike - spot) < step;
                   return (
-                    <tr key={r.strike} className={`border-b border-border/20 ${atm ? "bg-primary/5" : ""} hover:bg-card/40`}>
+                    <tr key={r.strike} onClick={() => setDrill(r)} className={`border-b border-border/20 ${atm ? "bg-primary/5" : ""} hover:bg-primary/10 cursor-pointer transition-colors`}>
                       <td className="py-2 pr-3 text-right font-mono text-bear/90">{r.callOI.toLocaleString("en-IN")}</td>
                       <td className={`py-2 pr-3 text-right font-mono ${r.callChgOI >= 0 ? "text-bull/80" : "text-bear/80"}`}>{r.callChgOI.toLocaleString("en-IN")}</td>
                       <td className="py-2 pr-3 text-right font-mono text-muted-foreground">{r.callIV.toFixed(2)}%</td>
