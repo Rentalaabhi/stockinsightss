@@ -4,8 +4,10 @@ import { AlertTriangle, ArrowDownRight, ArrowUpRight, Building2, Loader2, Users 
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, Legend,
 } from "recharts";
-import { STOCKS, fmtCr } from "@/lib/market-data";
+import { STOCKS, fmtCr, fmtINR } from "@/lib/market-data";
 import { Badge } from "@/components/ui/badge";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_authenticated/flows")({
   head: () => ({ meta: [{ title: "Smart Money Flow — Nova Insights" }] }),
