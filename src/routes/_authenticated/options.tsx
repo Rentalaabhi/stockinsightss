@@ -46,6 +46,7 @@ function OptionsPage() {
   const [data, setData] = useState<ChainResp | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [drill, setDrill] = useState<Row | null>(null);
 
   useEffect(() => {
     let cancelled = false;
