@@ -240,11 +240,10 @@ export function findStock(symbol: string): Stock | undefined {
   const sym = symbol.toUpperCase();
   const existing = STOCKS.find((s) => s.symbol.toUpperCase() === sym);
   if (existing) return existing;
-  // Synthesize a stable record from the directory so unknown symbols still render.
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { NSE_DIRECTORY_UNIQUE } = require("./nse-directory") as typeof import("./nse-directory");
+  // Synthesize a stable record so any NSE/BSE symbol still renders — never 404.
   const dir = NSE_DIRECTORY_UNIQUE.find((d) => d.symbol.toUpperCase() === sym);
-  if (!dir) return undefined;
+  const name = dir?.name ?? sym;
+  const sector = dir?.sector ?? "Diversified";
   const rnd = mulberry32(hashSeed(sym));
   const price = Number((50 + rnd() * 3950).toFixed(2));
   const changePct = Number(((rnd() - 0.5) * 4).toFixed(2));
