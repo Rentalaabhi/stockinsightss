@@ -69,6 +69,7 @@ function FlowsPage() {
   const [live, setLive] = useState<LiveRow[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [drill, setDrill] = useState<Deal | null>(null);
 
   useEffect(() => {
     const load = async () => {
