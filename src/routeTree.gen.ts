@@ -26,6 +26,7 @@ import { Route as AuthenticatedEarningsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCorporateActionsRouteImport } from './routes/_authenticated/corporate-actions'
 import { Route as AuthenticatedCompareRouteImport } from './routes/_authenticated/compare'
+import { Route as AuthenticatedBacktestRouteImport } from './routes/_authenticated/backtest'
 import { Route as AuthenticatedAlertsRouteImport } from './routes/_authenticated/alerts'
 import { Route as AuthenticatedAiChatRouteImport } from './routes/_authenticated/ai-chat'
 import { Route as AuthenticatedAiAnalysisRouteImport } from './routes/_authenticated/ai-analysis'
@@ -123,6 +124,11 @@ const AuthenticatedCompareRoute = AuthenticatedCompareRouteImport.update({
   path: '/compare',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedBacktestRoute = AuthenticatedBacktestRouteImport.update({
+  id: '/backtest',
+  path: '/backtest',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedAlertsRoute = AuthenticatedAlertsRouteImport.update({
   id: '/alerts',
   path: '/alerts',
@@ -181,6 +187,7 @@ export interface FileRoutesByFullPath {
   '/ai-analysis': typeof AuthenticatedAiAnalysisRoute
   '/ai-chat': typeof AuthenticatedAiChatRoute
   '/alerts': typeof AuthenticatedAlertsRoute
+  '/backtest': typeof AuthenticatedBacktestRoute
   '/compare': typeof AuthenticatedCompareRoute
   '/corporate-actions': typeof AuthenticatedCorporateActionsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -209,6 +216,7 @@ export interface FileRoutesByTo {
   '/ai-analysis': typeof AuthenticatedAiAnalysisRoute
   '/ai-chat': typeof AuthenticatedAiChatRoute
   '/alerts': typeof AuthenticatedAlertsRoute
+  '/backtest': typeof AuthenticatedBacktestRoute
   '/compare': typeof AuthenticatedCompareRoute
   '/corporate-actions': typeof AuthenticatedCorporateActionsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -239,6 +247,7 @@ export interface FileRoutesById {
   '/_authenticated/ai-analysis': typeof AuthenticatedAiAnalysisRoute
   '/_authenticated/ai-chat': typeof AuthenticatedAiChatRoute
   '/_authenticated/alerts': typeof AuthenticatedAlertsRoute
+  '/_authenticated/backtest': typeof AuthenticatedBacktestRoute
   '/_authenticated/compare': typeof AuthenticatedCompareRoute
   '/_authenticated/corporate-actions': typeof AuthenticatedCorporateActionsRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
@@ -269,6 +278,7 @@ export interface FileRouteTypes {
     | '/ai-analysis'
     | '/ai-chat'
     | '/alerts'
+    | '/backtest'
     | '/compare'
     | '/corporate-actions'
     | '/dashboard'
@@ -297,6 +307,7 @@ export interface FileRouteTypes {
     | '/ai-analysis'
     | '/ai-chat'
     | '/alerts'
+    | '/backtest'
     | '/compare'
     | '/corporate-actions'
     | '/dashboard'
@@ -326,6 +337,7 @@ export interface FileRouteTypes {
     | '/_authenticated/ai-analysis'
     | '/_authenticated/ai-chat'
     | '/_authenticated/alerts'
+    | '/_authenticated/backtest'
     | '/_authenticated/compare'
     | '/_authenticated/corporate-actions'
     | '/_authenticated/dashboard'
@@ -482,6 +494,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCompareRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/backtest': {
+      id: '/_authenticated/backtest'
+      path: '/backtest'
+      fullPath: '/backtest'
+      preLoaderRoute: typeof AuthenticatedBacktestRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/alerts': {
       id: '/_authenticated/alerts'
       path: '/alerts'
@@ -559,6 +578,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAiAnalysisRoute: typeof AuthenticatedAiAnalysisRoute
   AuthenticatedAiChatRoute: typeof AuthenticatedAiChatRoute
   AuthenticatedAlertsRoute: typeof AuthenticatedAlertsRoute
+  AuthenticatedBacktestRoute: typeof AuthenticatedBacktestRoute
   AuthenticatedCompareRoute: typeof AuthenticatedCompareRoute
   AuthenticatedCorporateActionsRoute: typeof AuthenticatedCorporateActionsRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
@@ -580,6 +600,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAiAnalysisRoute: AuthenticatedAiAnalysisRoute,
   AuthenticatedAiChatRoute: AuthenticatedAiChatRoute,
   AuthenticatedAlertsRoute: AuthenticatedAlertsRoute,
+  AuthenticatedBacktestRoute: AuthenticatedBacktestRoute,
   AuthenticatedCompareRoute: AuthenticatedCompareRoute,
   AuthenticatedCorporateActionsRoute: AuthenticatedCorporateActionsRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
