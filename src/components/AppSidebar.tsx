@@ -28,6 +28,7 @@ const research = [
   { title: "SEBI Updates", url: "/sebi", icon: Shield },
 ];
 const tools = [
+  { title: "Backtester", url: "/backtest", icon: Beaker },
   { title: "AI Chat", url: "/ai-chat", icon: MessageSquare },
   { title: "Alerts", url: "/alerts", icon: Bell },
   { title: "Settings", url: "/settings", icon: Settings },
