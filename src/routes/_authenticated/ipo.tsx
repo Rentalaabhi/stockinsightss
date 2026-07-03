@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { CalendarCheck2, Rocket, TrendingUp, TrendingDown, Building2, Loader2, AlertTriangle, ExternalLink } from "lucide-react";
+import { CalendarCheck2, Rocket, Building2, Loader2, AlertTriangle, ExternalLink } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
@@ -237,5 +237,3 @@ function MicroStat({ label, value }: { label: string; value: string }) {
   );
 }
 
-const _unused = TrendingUp && TrendingDown;
-void _unused;
