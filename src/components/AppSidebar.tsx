@@ -2,7 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import {
   LayoutDashboard, LineChart, Brain, Briefcase, ListChecks, Filter, GitCompare,
   Newspaper, CalendarClock, Shield, MessageSquare, Bell, Settings, Sparkles,
-  Layers, Users, Mic2, Beaker,
+  Layers, Users, Mic2, Beaker, Globe2, Grid3x3, Rocket,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
@@ -12,6 +12,8 @@ import {
 const main = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
   { title: "Markets", url: "/markets", icon: LineChart },
+  { title: "Sector Heatmap", url: "/heatmap", icon: Grid3x3 },
+  { title: "Global Markets", url: "/global", icon: Globe2 },
   { title: "AI Analysis", url: "/ai-analysis", icon: Brain },
   { title: "Compare", url: "/compare", icon: GitCompare },
   { title: "Portfolio", url: "/portfolio", icon: Briefcase },
@@ -20,6 +22,7 @@ const main = [
 ];
 const research = [
   { title: "News", url: "/news", icon: Newspaper },
+  { title: "IPO Center", url: "/ipo", icon: Rocket },
   { title: "Earnings Whisper", url: "/earnings", icon: Mic2 },
   { title: "Options Pain", url: "/options", icon: Layers },
   { title: "Smart Money Flow", url: "/flows", icon: Users },

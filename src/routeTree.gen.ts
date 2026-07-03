@@ -20,6 +20,9 @@ import { Route as AuthenticatedPortfolioRouteImport } from './routes/_authentica
 import { Route as AuthenticatedOptionsRouteImport } from './routes/_authenticated/options'
 import { Route as AuthenticatedNewsRouteImport } from './routes/_authenticated/news'
 import { Route as AuthenticatedMarketsRouteImport } from './routes/_authenticated/markets'
+import { Route as AuthenticatedIpoRouteImport } from './routes/_authenticated/ipo'
+import { Route as AuthenticatedHeatmapRouteImport } from './routes/_authenticated/heatmap'
+import { Route as AuthenticatedGlobalRouteImport } from './routes/_authenticated/global'
 import { Route as AuthenticatedFlowsRouteImport } from './routes/_authenticated/flows'
 import { Route as AuthenticatedEconomicCalendarRouteImport } from './routes/_authenticated/economic-calendar'
 import { Route as AuthenticatedEarningsRouteImport } from './routes/_authenticated/earnings'
@@ -90,6 +93,21 @@ const AuthenticatedNewsRoute = AuthenticatedNewsRouteImport.update({
 const AuthenticatedMarketsRoute = AuthenticatedMarketsRouteImport.update({
   id: '/markets',
   path: '/markets',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedIpoRoute = AuthenticatedIpoRouteImport.update({
+  id: '/ipo',
+  path: '/ipo',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedHeatmapRoute = AuthenticatedHeatmapRouteImport.update({
+  id: '/heatmap',
+  path: '/heatmap',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedGlobalRoute = AuthenticatedGlobalRouteImport.update({
+  id: '/global',
+  path: '/global',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedFlowsRoute = AuthenticatedFlowsRouteImport.update({
@@ -194,6 +212,9 @@ export interface FileRoutesByFullPath {
   '/earnings': typeof AuthenticatedEarningsRoute
   '/economic-calendar': typeof AuthenticatedEconomicCalendarRoute
   '/flows': typeof AuthenticatedFlowsRoute
+  '/global': typeof AuthenticatedGlobalRoute
+  '/heatmap': typeof AuthenticatedHeatmapRoute
+  '/ipo': typeof AuthenticatedIpoRoute
   '/markets': typeof AuthenticatedMarketsRoute
   '/news': typeof AuthenticatedNewsRoute
   '/options': typeof AuthenticatedOptionsRoute
@@ -223,6 +244,9 @@ export interface FileRoutesByTo {
   '/earnings': typeof AuthenticatedEarningsRoute
   '/economic-calendar': typeof AuthenticatedEconomicCalendarRoute
   '/flows': typeof AuthenticatedFlowsRoute
+  '/global': typeof AuthenticatedGlobalRoute
+  '/heatmap': typeof AuthenticatedHeatmapRoute
+  '/ipo': typeof AuthenticatedIpoRoute
   '/markets': typeof AuthenticatedMarketsRoute
   '/news': typeof AuthenticatedNewsRoute
   '/options': typeof AuthenticatedOptionsRoute
@@ -254,6 +278,9 @@ export interface FileRoutesById {
   '/_authenticated/earnings': typeof AuthenticatedEarningsRoute
   '/_authenticated/economic-calendar': typeof AuthenticatedEconomicCalendarRoute
   '/_authenticated/flows': typeof AuthenticatedFlowsRoute
+  '/_authenticated/global': typeof AuthenticatedGlobalRoute
+  '/_authenticated/heatmap': typeof AuthenticatedHeatmapRoute
+  '/_authenticated/ipo': typeof AuthenticatedIpoRoute
   '/_authenticated/markets': typeof AuthenticatedMarketsRoute
   '/_authenticated/news': typeof AuthenticatedNewsRoute
   '/_authenticated/options': typeof AuthenticatedOptionsRoute
@@ -285,6 +312,9 @@ export interface FileRouteTypes {
     | '/earnings'
     | '/economic-calendar'
     | '/flows'
+    | '/global'
+    | '/heatmap'
+    | '/ipo'
     | '/markets'
     | '/news'
     | '/options'
@@ -314,6 +344,9 @@ export interface FileRouteTypes {
     | '/earnings'
     | '/economic-calendar'
     | '/flows'
+    | '/global'
+    | '/heatmap'
+    | '/ipo'
     | '/markets'
     | '/news'
     | '/options'
@@ -344,6 +377,9 @@ export interface FileRouteTypes {
     | '/_authenticated/earnings'
     | '/_authenticated/economic-calendar'
     | '/_authenticated/flows'
+    | '/_authenticated/global'
+    | '/_authenticated/heatmap'
+    | '/_authenticated/ipo'
     | '/_authenticated/markets'
     | '/_authenticated/news'
     | '/_authenticated/options'
@@ -450,6 +486,27 @@ declare module '@tanstack/react-router' {
       path: '/markets'
       fullPath: '/markets'
       preLoaderRoute: typeof AuthenticatedMarketsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ipo': {
+      id: '/_authenticated/ipo'
+      path: '/ipo'
+      fullPath: '/ipo'
+      preLoaderRoute: typeof AuthenticatedIpoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/heatmap': {
+      id: '/_authenticated/heatmap'
+      path: '/heatmap'
+      fullPath: '/heatmap'
+      preLoaderRoute: typeof AuthenticatedHeatmapRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/global': {
+      id: '/_authenticated/global'
+      path: '/global'
+      fullPath: '/global'
+      preLoaderRoute: typeof AuthenticatedGlobalRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/flows': {
@@ -585,6 +642,9 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedEarningsRoute: typeof AuthenticatedEarningsRoute
   AuthenticatedEconomicCalendarRoute: typeof AuthenticatedEconomicCalendarRoute
   AuthenticatedFlowsRoute: typeof AuthenticatedFlowsRoute
+  AuthenticatedGlobalRoute: typeof AuthenticatedGlobalRoute
+  AuthenticatedHeatmapRoute: typeof AuthenticatedHeatmapRoute
+  AuthenticatedIpoRoute: typeof AuthenticatedIpoRoute
   AuthenticatedMarketsRoute: typeof AuthenticatedMarketsRoute
   AuthenticatedNewsRoute: typeof AuthenticatedNewsRoute
   AuthenticatedOptionsRoute: typeof AuthenticatedOptionsRoute
@@ -607,6 +667,9 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedEarningsRoute: AuthenticatedEarningsRoute,
   AuthenticatedEconomicCalendarRoute: AuthenticatedEconomicCalendarRoute,
   AuthenticatedFlowsRoute: AuthenticatedFlowsRoute,
+  AuthenticatedGlobalRoute: AuthenticatedGlobalRoute,
+  AuthenticatedHeatmapRoute: AuthenticatedHeatmapRoute,
+  AuthenticatedIpoRoute: AuthenticatedIpoRoute,
   AuthenticatedMarketsRoute: AuthenticatedMarketsRoute,
   AuthenticatedNewsRoute: AuthenticatedNewsRoute,
   AuthenticatedOptionsRoute: AuthenticatedOptionsRoute,
