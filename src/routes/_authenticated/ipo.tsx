@@ -128,7 +128,7 @@ function IPOPage() {
                 <div className="grid grid-cols-3 gap-2 text-xs">
                   <MicroStat label="Band" value={l.issuePrice ? `₹${l.issuePrice}` : "—"} />
                   <MicroStat label="Lot" value={l.lotSize ? String(l.lotSize) : "—"} />
-                  <MicroStat label="Size" value={l.issueSize ? `₹${l.issueSize} Cr` : "—"} />
+                  <MicroStat label="Shares" value={l.issueSize ? Number(l.issueSize).toLocaleString("en-IN") : "—"} />
                 </div>
                 <div className="grid grid-cols-3 gap-2 text-[11px] text-muted-foreground">
                   <div><span className="uppercase tracking-widest text-[9px]">Open</span><br /><span className="text-foreground font-mono">{fmtDate(l.issueStartDate ?? l.bidStartDate)}</span></div>
@@ -160,7 +160,7 @@ function IPOPage() {
                   <th>Close</th>
                   <th>Price Band</th>
                   <th>Lot</th>
-                  <th className="text-right pr-4">Size (₹ Cr)</th>
+                  <th className="text-right pr-4">Shares Offered</th>
                 </tr>
               </thead>
               <tbody>
@@ -175,7 +175,7 @@ function IPOPage() {
                     <td className="text-xs font-mono">{fmtDate(u.issueEndDate ?? u.bidEndDate)}</td>
                     <td className="font-mono text-xs">{u.issuePrice ? `₹${u.issuePrice}` : "—"}</td>
                     <td className="font-mono text-xs">{u.lotSize ?? "—"}</td>
-                    <td className="text-right pr-4 font-mono text-xs">{u.issueSize ?? "—"}</td>
+                    <td className="text-right pr-4 font-mono text-xs">{u.issueSize ? Number(u.issueSize).toLocaleString("en-IN") : "—"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -203,8 +203,8 @@ function IPOPage() {
                   <span className="font-mono">{r.issuePrice ? `₹${r.issuePrice}` : "—"}</span>
                 </div>
                 <div className="flex justify-between text-xs mt-1">
-                  <span className="text-muted-foreground">Size</span>
-                  <span className="font-mono">{r.issueSize ? `₹${r.issueSize} Cr` : "—"}</span>
+                  <span className="text-muted-foreground">Shares</span>
+                  <span className="font-mono">{r.issueSize ? Number(r.issueSize).toLocaleString("en-IN") : "—"}</span>
                 </div>
                 {r.symbol && (
                   <a
