@@ -117,3 +117,40 @@ export async function fetchFIIDII(): Promise<FIIDIIRow[]> {
     netValue: r.netValue,
   }));
 }
+
+// ---------------- IPO ----------------
+
+export type IpoRaw = {
+  symbol?: string;
+  companyName?: string;
+  series?: string;
+  status?: string;                 // "Active" | "Forthcoming" | etc (present on some feeds)
+  issueStartDate?: string;
+  issueEndDate?: string;
+  bidStartDate?: string;
+  bidEndDate?: string;
+  listingDate?: string;
+  isBse?: string;
+  isNse?: string;
+  issueSize?: string;              // Rs. Cr string
+  issuePrice?: string;             // band string "482 - 506"
+  lotSize?: number | string;
+  sr_no?: number | string;
+};
+
+export type IpoData = {
+  current: IpoRaw[];
+  upcoming: IpoRaw[];
+  past: IpoRaw[];
+  ts: number;
+};
+
+export async function fetchIPOs(): Promise<IpoData> {
+  const [current, upcoming, past] = await Promise.all([
+    nseJson<IpoRaw[]>("/api/ipo-current-issue").catch(() => [] as IpoRaw[]),
+    nseJson<IpoRaw[]>("/api/all-upcoming-issues?category=ipo").catch(() => [] as IpoRaw[]),
+    nseJson<IpoRaw[]>("/api/public-past-issues").catch(() => [] as IpoRaw[]),
+  ]);
+  return { current, upcoming, past, ts: Date.now() };
+}
+
