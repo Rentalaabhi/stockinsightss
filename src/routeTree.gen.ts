@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as AuthenticatedWatchlistsRouteImport } from './routes/_authenticated/watchlists'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedSebiRouteImport } from './routes/_authenticated/sebi'
@@ -37,6 +38,7 @@ import { Route as ApiPublicSymbolsRouteImport } from './routes/api/public/symbol
 import { Route as ApiPublicSearchRouteImport } from './routes/api/public/search'
 import { Route as ApiPublicQuoteRouteImport } from './routes/api/public/quote'
 import { Route as ApiPublicOptionsRouteImport } from './routes/api/public/options'
+import { Route as ApiPublicIpoRouteImport } from './routes/api/public/ipo'
 import { Route as ApiPublicFlowsRouteImport } from './routes/api/public/flows'
 import { Route as ApiPublicChartRouteImport } from './routes/api/public/chart'
 import { Route as AuthenticatedStockSymbolRouteImport } from './routes/_authenticated/stock.$symbol'
@@ -53,6 +55,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiChatRoute = ApiChatRouteImport.update({
+  id: '/api/chat',
+  path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedWatchlistsRoute = AuthenticatedWatchlistsRouteImport.update({
@@ -182,6 +189,11 @@ const ApiPublicOptionsRoute = ApiPublicOptionsRouteImport.update({
   path: '/api/public/options',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicIpoRoute = ApiPublicIpoRouteImport.update({
+  id: '/api/public/ipo',
+  path: '/api/public/ipo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicFlowsRoute = ApiPublicFlowsRouteImport.update({
   id: '/api/public/flows',
   path: '/api/public/flows',
@@ -223,9 +235,11 @@ export interface FileRoutesByFullPath {
   '/sebi': typeof AuthenticatedSebiRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/watchlists': typeof AuthenticatedWatchlistsRoute
+  '/api/chat': typeof ApiChatRoute
   '/stock/$symbol': typeof AuthenticatedStockSymbolRoute
   '/api/public/chart': typeof ApiPublicChartRoute
   '/api/public/flows': typeof ApiPublicFlowsRoute
+  '/api/public/ipo': typeof ApiPublicIpoRoute
   '/api/public/options': typeof ApiPublicOptionsRoute
   '/api/public/quote': typeof ApiPublicQuoteRoute
   '/api/public/search': typeof ApiPublicSearchRoute
@@ -255,9 +269,11 @@ export interface FileRoutesByTo {
   '/sebi': typeof AuthenticatedSebiRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/watchlists': typeof AuthenticatedWatchlistsRoute
+  '/api/chat': typeof ApiChatRoute
   '/stock/$symbol': typeof AuthenticatedStockSymbolRoute
   '/api/public/chart': typeof ApiPublicChartRoute
   '/api/public/flows': typeof ApiPublicFlowsRoute
+  '/api/public/ipo': typeof ApiPublicIpoRoute
   '/api/public/options': typeof ApiPublicOptionsRoute
   '/api/public/quote': typeof ApiPublicQuoteRoute
   '/api/public/search': typeof ApiPublicSearchRoute
@@ -289,9 +305,11 @@ export interface FileRoutesById {
   '/_authenticated/sebi': typeof AuthenticatedSebiRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/watchlists': typeof AuthenticatedWatchlistsRoute
+  '/api/chat': typeof ApiChatRoute
   '/_authenticated/stock/$symbol': typeof AuthenticatedStockSymbolRoute
   '/api/public/chart': typeof ApiPublicChartRoute
   '/api/public/flows': typeof ApiPublicFlowsRoute
+  '/api/public/ipo': typeof ApiPublicIpoRoute
   '/api/public/options': typeof ApiPublicOptionsRoute
   '/api/public/quote': typeof ApiPublicQuoteRoute
   '/api/public/search': typeof ApiPublicSearchRoute
@@ -323,9 +341,11 @@ export interface FileRouteTypes {
     | '/sebi'
     | '/settings'
     | '/watchlists'
+    | '/api/chat'
     | '/stock/$symbol'
     | '/api/public/chart'
     | '/api/public/flows'
+    | '/api/public/ipo'
     | '/api/public/options'
     | '/api/public/quote'
     | '/api/public/search'
@@ -355,9 +375,11 @@ export interface FileRouteTypes {
     | '/sebi'
     | '/settings'
     | '/watchlists'
+    | '/api/chat'
     | '/stock/$symbol'
     | '/api/public/chart'
     | '/api/public/flows'
+    | '/api/public/ipo'
     | '/api/public/options'
     | '/api/public/quote'
     | '/api/public/search'
@@ -388,9 +410,11 @@ export interface FileRouteTypes {
     | '/_authenticated/sebi'
     | '/_authenticated/settings'
     | '/_authenticated/watchlists'
+    | '/api/chat'
     | '/_authenticated/stock/$symbol'
     | '/api/public/chart'
     | '/api/public/flows'
+    | '/api/public/ipo'
     | '/api/public/options'
     | '/api/public/quote'
     | '/api/public/search'
@@ -401,8 +425,10 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ApiChatRoute: typeof ApiChatRoute
   ApiPublicChartRoute: typeof ApiPublicChartRoute
   ApiPublicFlowsRoute: typeof ApiPublicFlowsRoute
+  ApiPublicIpoRoute: typeof ApiPublicIpoRoute
   ApiPublicOptionsRoute: typeof ApiPublicOptionsRoute
   ApiPublicQuoteRoute: typeof ApiPublicQuoteRoute
   ApiPublicSearchRoute: typeof ApiPublicSearchRoute
@@ -430,6 +456,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/chat': {
+      id: '/api/chat'
+      path: '/api/chat'
+      fullPath: '/api/chat'
+      preLoaderRoute: typeof ApiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/watchlists': {
@@ -607,6 +640,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicOptionsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/ipo': {
+      id: '/api/public/ipo'
+      path: '/api/public/ipo'
+      fullPath: '/api/public/ipo'
+      preLoaderRoute: typeof ApiPublicIpoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/flows': {
       id: '/api/public/flows'
       path: '/api/public/flows'
@@ -688,8 +728,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  ApiChatRoute: ApiChatRoute,
   ApiPublicChartRoute: ApiPublicChartRoute,
   ApiPublicFlowsRoute: ApiPublicFlowsRoute,
+  ApiPublicIpoRoute: ApiPublicIpoRoute,
   ApiPublicOptionsRoute: ApiPublicOptionsRoute,
   ApiPublicQuoteRoute: ApiPublicQuoteRoute,
   ApiPublicSearchRoute: ApiPublicSearchRoute,

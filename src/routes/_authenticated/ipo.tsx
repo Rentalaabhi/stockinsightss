@@ -1,176 +1,229 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CalendarCheck2, Rocket, TrendingUp, TrendingDown, Building2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { CalendarCheck2, Rocket, TrendingUp, TrendingDown, Building2, Loader2, AlertTriangle, ExternalLink } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 
 export const Route = createFileRoute("/_authenticated/ipo")({
   head: () => ({
     meta: [
       { title: "IPO Center — Nova Insights" },
-      { name: "description", content: "Upcoming, live and recently listed IPOs on NSE and BSE with GMP and subscription tracker." },
+      { name: "description", content: "Live upcoming, current and recently listed IPOs on NSE and BSE." },
     ],
   }),
   component: IPOPage,
 });
 
-type Upcoming = {
-  name: string; symbol: string; exchange: "NSE" | "BSE" | "NSE+BSE";
-  open: string; close: string; listing: string;
-  priceBand: string; lotSize: number; issueSize: string;
-  gmp: number; subscription?: undefined;
-};
-type Live = {
-  name: string; symbol: string; exchange: "NSE" | "BSE" | "NSE+BSE";
-  open: string; close: string;
-  priceBand: string; lotSize: number; issueSize: string;
-  gmp: number;
-  subscription: { retail: number; nii: number; qib: number; overall: number };
-};
-type Recent = {
-  name: string; symbol: string; listedOn: string;
-  issuePrice: number; listPrice: number; ltp: number;
-  listGain: number; currentGain: number;
+type IpoRaw = {
+  symbol?: string;
+  companyName?: string;
+  series?: string;
+  status?: string;
+  issueStartDate?: string;
+  issueEndDate?: string;
+  bidStartDate?: string;
+  bidEndDate?: string;
+  listingDate?: string;
+  isBse?: string;
+  isNse?: string;
+  issueSize?: string;
+  issuePrice?: string;
+  lotSize?: number | string;
 };
 
-const UPCOMING: Upcoming[] = [
-  { name: "Aequs Precision", symbol: "AEQUS", exchange: "NSE+BSE", open: "08 Jul 2026", close: "10 Jul 2026", listing: "15 Jul 2026", priceBand: "₹482 - ₹506", lotSize: 29, issueSize: "₹920 Cr", gmp: 78 },
-  { name: "Sattva Realtors", symbol: "SATTVA", exchange: "NSE+BSE", open: "09 Jul 2026", close: "11 Jul 2026", listing: "16 Jul 2026", priceBand: "₹610 - ₹642", lotSize: 23, issueSize: "₹4,200 Cr", gmp: 122 },
-  { name: "Zeta Bharat Semiconductor", symbol: "ZBSEMI", exchange: "NSE", open: "14 Jul 2026", close: "16 Jul 2026", listing: "21 Jul 2026", priceBand: "₹1,180 - ₹1,240", lotSize: 12, issueSize: "₹6,800 Cr", gmp: 340 },
-  { name: "Fintellect Capital", symbol: "FNTLC", exchange: "NSE+BSE", open: "15 Jul 2026", close: "17 Jul 2026", listing: "22 Jul 2026", priceBand: "₹210 - ₹224", lotSize: 66, issueSize: "₹1,150 Cr", gmp: 12 },
-];
+type IpoResp = { current: IpoRaw[]; upcoming: IpoRaw[]; past: IpoRaw[]; ts?: number; error?: string };
 
-const LIVE: Live[] = [
-  { name: "Ola Krutrim AI", symbol: "KRUTRIM", exchange: "NSE+BSE", open: "01 Jul 2026", close: "03 Jul 2026", priceBand: "₹840 - ₹882", lotSize: 17, issueSize: "₹12,500 Cr", gmp: 214, subscription: { retail: 8.4, nii: 42.1, qib: 96.7, overall: 61.2 } },
-  { name: "Godrej Aerospace", symbol: "GODAERO", exchange: "NSE+BSE", open: "02 Jul 2026", close: "04 Jul 2026", priceBand: "₹1,410 - ₹1,485", lotSize: 10, issueSize: "₹3,800 Cr", gmp: 168, subscription: { retail: 3.2, nii: 14.8, qib: 22.3, overall: 15.6 } },
-];
+function fmtDate(s?: string) {
+  if (!s) return "—";
+  const d = new Date(s);
+  if (isNaN(d.getTime())) return s;
+  return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+}
 
-const RECENT: Recent[] = [
-  { name: "Bharat Quantum", symbol: "BQUANT", listedOn: "24 Jun 2026", issuePrice: 720, listPrice: 995, ltp: 1148, listGain: 38.19, currentGain: 59.44 },
-  { name: "Adani Green Hydrogen", symbol: "AGHYDRO", listedOn: "20 Jun 2026", issuePrice: 1450, listPrice: 1642, ltp: 1512, listGain: 13.24, currentGain: 4.28 },
-  { name: "Swiggy Instamart", symbol: "SWGYMART", listedOn: "17 Jun 2026", issuePrice: 512, listPrice: 481, ltp: 458, listGain: -6.05, currentGain: -10.55 },
-  { name: "Reliance Retail Digital", symbol: "RRDIGI", listedOn: "12 Jun 2026", issuePrice: 890, listPrice: 1120, ltp: 1345, listGain: 25.84, currentGain: 51.12 },
-];
+function exchange(r: IpoRaw) {
+  const nse = r.isNse === "Yes" || r.isNse === "yes" || r.isNse === "1";
+  const bse = r.isBse === "Yes" || r.isBse === "yes" || r.isBse === "1";
+  if (nse && bse) return "NSE + BSE";
+  if (nse) return "NSE";
+  if (bse) return "BSE";
+  return "—";
+}
 
 function IPOPage() {
+  const [data, setData] = useState<IpoResp | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    const load = async () => {
+      setLoading(true);
+      try {
+        const r = await fetch("/api/public/ipo");
+        const j = (await r.json()) as IpoResp;
+        setData(j);
+        setErr(j.error ?? null);
+      } catch (e) {
+        setErr((e as Error).message);
+      } finally {
+        setLoading(false);
+      }
+    };
+    load();
+    const t = setInterval(load, 10 * 60_000);
+    return () => clearInterval(t);
+  }, []);
+
+  const current = data?.current ?? [];
+  const upcoming = data?.upcoming ?? [];
+  const past = (data?.past ?? []).slice(0, 8);
+
   return (
     <div className="p-6 space-y-6 max-w-[1400px] mx-auto">
-      <header>
-        <h1 className="font-display text-3xl font-bold flex items-center gap-2">
-          <Rocket className="size-7 text-primary" /> IPO Center
-        </h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Track upcoming issues, live subscription and post-listing performance across NSE & BSE.
-        </p>
+      <header className="flex items-start justify-between gap-3 flex-wrap">
+        <div>
+          <h1 className="font-display text-3xl font-bold flex items-center gap-2">
+            <Rocket className="size-7 text-primary" /> IPO Center
+            {loading && <Loader2 className="size-4 animate-spin text-muted-foreground" />}
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Live data from NSE India — currently open, upcoming and recently concluded issues.
+          </p>
+        </div>
+        {data?.ts && (
+          <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
+            Updated {new Date(data.ts).toLocaleTimeString("en-IN")}
+          </span>
+        )}
       </header>
 
+      {err && (
+        <div className="glass rounded-xl p-3.5 border border-bear/40 text-sm flex items-center gap-2">
+          <AlertTriangle className="size-4 text-bear" /> NSE IPO feed error: <span className="font-mono">{err}</span>
+        </div>
+      )}
+
       <section>
         <h2 className="text-xs uppercase tracking-[0.18em] text-muted-foreground mb-3 flex items-center gap-2">
-          <span className="size-2 rounded-full bg-bull animate-pulse" /> Currently Open
+          <span className="size-2 rounded-full bg-bull animate-pulse" /> Currently Open ({current.length})
         </h2>
-        <div className="grid gap-4 md:grid-cols-2">
-          {LIVE.map((l) => (
-            <Card key={l.symbol} className="glass-panel p-5 space-y-4">
-              <div className="flex items-start justify-between">
-                <div>
-                  <div className="font-display text-lg font-bold flex items-center gap-2">
-                    <Building2 className="size-4 text-primary" /> {l.name}
-                  </div>
-                  <div className="text-xs text-muted-foreground font-mono">{l.symbol} · {l.exchange}</div>
-                </div>
-                <Badge className="bg-bull/20 text-bull border-bull/30">GMP ₹{l.gmp}</Badge>
-              </div>
-              <div className="grid grid-cols-3 gap-2 text-xs">
-                <MicroStat label="Band" value={l.priceBand} />
-                <MicroStat label="Lot" value={String(l.lotSize)} />
-                <MicroStat label="Size" value={l.issueSize} />
-              </div>
-              <div className="space-y-2">
-                {(["retail", "nii", "qib", "overall"] as const).map((k) => (
-                  <div key={k}>
-                    <div className="flex justify-between text-[11px] mb-1">
-                      <span className="uppercase tracking-wider text-muted-foreground">{k === "nii" ? "HNI/NII" : k}</span>
-                      <span className="font-mono font-semibold">{l.subscription[k].toFixed(2)}x</span>
+        {current.length === 0 && !loading ? (
+          <Card className="glass-panel p-6 text-sm text-muted-foreground text-center">
+            No mainboard IPO currently open for subscription on NSE.
+          </Card>
+        ) : (
+          <div className="grid gap-4 md:grid-cols-2">
+            {current.map((l, i) => (
+              <Card key={l.symbol ?? i} className="glass-panel p-5 space-y-3">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <div className="font-display text-lg font-bold flex items-center gap-2">
+                      <Building2 className="size-4 text-primary" /> {l.companyName ?? l.symbol}
                     </div>
-                    <Progress value={Math.min(100, l.subscription[k] * 5)} className="h-1.5" />
+                    <div className="text-xs text-muted-foreground font-mono">
+                      {l.symbol} · {exchange(l)}{l.series ? ` · ${l.series}` : ""}
+                    </div>
                   </div>
-                ))}
-              </div>
-              <div className="text-[11px] text-muted-foreground">Closes {l.close}</div>
-            </Card>
-          ))}
-        </div>
-      </section>
-
-      <section>
-        <h2 className="text-xs uppercase tracking-[0.18em] text-muted-foreground mb-3 flex items-center gap-2">
-          <CalendarCheck2 className="size-4" /> Upcoming
-        </h2>
-        <div className="glass-panel rounded-2xl overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-border/40 text-left text-xs uppercase tracking-wider text-muted-foreground">
-                <th className="p-3">Company</th>
-                <th>Dates</th>
-                <th>Price Band</th>
-                <th>Lot</th>
-                <th>Size</th>
-                <th className="text-right pr-4">GMP</th>
-              </tr>
-            </thead>
-            <tbody>
-              {UPCOMING.map((u) => (
-                <tr key={u.symbol} className="border-b border-border/20 hover:bg-muted/20">
-                  <td className="p-3">
-                    <div className="font-semibold">{u.name}</div>
-                    <div className="text-xs text-muted-foreground font-mono">{u.symbol} · {u.exchange}</div>
-                  </td>
-                  <td className="text-xs">
-                    <div>Open {u.open}</div>
-                    <div className="text-muted-foreground">Close {u.close}</div>
-                    <div className="text-muted-foreground">List {u.listing}</div>
-                  </td>
-                  <td className="font-mono text-xs">{u.priceBand}</td>
-                  <td className="font-mono text-xs">{u.lotSize}</td>
-                  <td className="font-mono text-xs">{u.issueSize}</td>
-                  <td className="text-right pr-4 font-mono font-semibold text-bull">₹{u.gmp}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section>
-        <h2 className="text-xs uppercase tracking-[0.18em] text-muted-foreground mb-3">Recently Listed</h2>
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
-          {RECENT.map((r) => {
-            const upCur = r.currentGain >= 0;
-            return (
-              <Card key={r.symbol} className="glass-panel p-4">
-                <div className="font-semibold truncate">{r.name}</div>
-                <div className="text-xs text-muted-foreground font-mono mb-3">{r.symbol} · {r.listedOn}</div>
-                <div className="flex justify-between text-xs">
-                  <span className="text-muted-foreground">Issue → List</span>
-                  <span className={`font-mono ${r.listGain >= 0 ? "text-bull" : "text-bear"}`}>{r.listGain >= 0 ? "+" : ""}{r.listGain.toFixed(2)}%</span>
+                  <Badge className="bg-bull/20 text-bull border-bull/30">LIVE</Badge>
                 </div>
-                <div className="flex justify-between text-xs mt-1">
-                  <span className="text-muted-foreground">Issue → LTP</span>
-                  <span className={`font-mono font-bold ${upCur ? "text-bull" : "text-bear"} flex items-center gap-1`}>
-                    {upCur ? <TrendingUp className="size-3" /> : <TrendingDown className="size-3" />}
-                    {upCur ? "+" : ""}{r.currentGain.toFixed(2)}%
-                  </span>
+                <div className="grid grid-cols-3 gap-2 text-xs">
+                  <MicroStat label="Band" value={l.issuePrice ? `₹${l.issuePrice}` : "—"} />
+                  <MicroStat label="Lot" value={l.lotSize ? String(l.lotSize) : "—"} />
+                  <MicroStat label="Size" value={l.issueSize ? `₹${l.issueSize} Cr` : "—"} />
                 </div>
-                <div className="mt-3 text-[11px] font-mono text-muted-foreground flex justify-between">
-                  <span>₹{r.issuePrice}</span>
-                  <span>→ ₹{r.listPrice}</span>
-                  <span>→ <b className="text-foreground">₹{r.ltp}</b></span>
+                <div className="grid grid-cols-3 gap-2 text-[11px] text-muted-foreground">
+                  <div><span className="uppercase tracking-widest text-[9px]">Open</span><br /><span className="text-foreground font-mono">{fmtDate(l.issueStartDate ?? l.bidStartDate)}</span></div>
+                  <div><span className="uppercase tracking-widest text-[9px]">Close</span><br /><span className="text-foreground font-mono">{fmtDate(l.issueEndDate ?? l.bidEndDate)}</span></div>
+                  <div><span className="uppercase tracking-widest text-[9px]">List</span><br /><span className="text-foreground font-mono">{fmtDate(l.listingDate)}</span></div>
                 </div>
               </Card>
-            );
-          })}
-        </div>
+            ))}
+          </div>
+        )}
       </section>
+
+      <section>
+        <h2 className="text-xs uppercase tracking-[0.18em] text-muted-foreground mb-3 flex items-center gap-2">
+          <CalendarCheck2 className="size-4" /> Upcoming ({upcoming.length})
+        </h2>
+        {upcoming.length === 0 && !loading ? (
+          <Card className="glass-panel p-6 text-sm text-muted-foreground text-center">
+            No upcoming mainboard IPO announcements on NSE right now.
+          </Card>
+        ) : (
+          <div className="glass-panel rounded-2xl overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border/40 text-left text-xs uppercase tracking-wider text-muted-foreground">
+                  <th className="p-3">Company</th>
+                  <th>Exchange</th>
+                  <th>Open</th>
+                  <th>Close</th>
+                  <th>Price Band</th>
+                  <th>Lot</th>
+                  <th className="text-right pr-4">Size (₹ Cr)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {upcoming.map((u, i) => (
+                  <tr key={u.symbol ?? i} className="border-b border-border/20 hover:bg-muted/20">
+                    <td className="p-3">
+                      <div className="font-semibold">{u.companyName ?? u.symbol}</div>
+                      <div className="text-xs text-muted-foreground font-mono">{u.symbol}</div>
+                    </td>
+                    <td className="text-xs">{exchange(u)}</td>
+                    <td className="text-xs font-mono">{fmtDate(u.issueStartDate ?? u.bidStartDate)}</td>
+                    <td className="text-xs font-mono">{fmtDate(u.issueEndDate ?? u.bidEndDate)}</td>
+                    <td className="font-mono text-xs">{u.issuePrice ? `₹${u.issuePrice}` : "—"}</td>
+                    <td className="font-mono text-xs">{u.lotSize ?? "—"}</td>
+                    <td className="text-right pr-4 font-mono text-xs">{u.issueSize ?? "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section>
+        <h2 className="text-xs uppercase tracking-[0.18em] text-muted-foreground mb-3">Recently Concluded</h2>
+        {past.length === 0 && !loading ? (
+          <Card className="glass-panel p-6 text-sm text-muted-foreground text-center">
+            No recent listings data available.
+          </Card>
+        ) : (
+          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+            {past.map((r, i) => (
+              <Card key={r.symbol ?? i} className="glass-panel p-4">
+                <div className="font-semibold truncate">{r.companyName ?? r.symbol}</div>
+                <div className="text-xs text-muted-foreground font-mono mb-3">
+                  {r.symbol} · Listed {fmtDate(r.listingDate)}
+                </div>
+                <div className="flex justify-between text-xs">
+                  <span className="text-muted-foreground">Issue Price</span>
+                  <span className="font-mono">{r.issuePrice ? `₹${r.issuePrice}` : "—"}</span>
+                </div>
+                <div className="flex justify-between text-xs mt-1">
+                  <span className="text-muted-foreground">Size</span>
+                  <span className="font-mono">{r.issueSize ? `₹${r.issueSize} Cr` : "—"}</span>
+                </div>
+                {r.symbol && (
+                  <a
+                    href={`https://www.nseindia.com/get-quotes/equity?symbol=${encodeURIComponent(r.symbol)}`}
+                    target="_blank" rel="noreferrer"
+                    className="mt-3 flex items-center gap-1 text-[11px] text-primary hover:underline"
+                  >
+                    View on NSE <ExternalLink className="size-3" />
+                  </a>
+                )}
+              </Card>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <p className="text-[11px] text-muted-foreground text-center">
+        Source: NSE India public IPO feed · Refreshes every 10 minutes.
+      </p>
     </div>
   );
 }
@@ -179,7 +232,10 @@ function MicroStat({ label, value }: { label: string; value: string }) {
   return (
     <div className="glass rounded-lg p-2">
       <div className="text-[9px] uppercase tracking-widest text-muted-foreground">{label}</div>
-      <div className="font-mono text-xs font-semibold mt-0.5">{value}</div>
+      <div className="font-mono text-xs font-semibold mt-0.5 truncate">{value}</div>
     </div>
   );
 }
+
+const _unused = TrendingUp && TrendingDown;
+void _unused;
