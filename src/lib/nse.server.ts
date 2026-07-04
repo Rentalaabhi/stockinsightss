@@ -124,7 +124,7 @@ export type IpoRaw = {
   symbol?: string;
   companyName?: string;
   series?: string;
-  status?: string;                 // "Active" | "Forthcoming" | etc (present on some feeds)
+  status?: string;
   issueStartDate?: string;
   issueEndDate?: string;
   bidStartDate?: string;
@@ -132,10 +132,15 @@ export type IpoRaw = {
   listingDate?: string;
   isBse?: string;
   isNse?: string;
-  issueSize?: string;              // Rs. Cr string
-  issuePrice?: string;             // band string "482 - 506"
+  issueSize?: string;
+  issuePrice?: string;         // band, e.g. "Rs.161 to Rs.170"
   lotSize?: number | string;
   sr_no?: number | string;
+  // enrichment fields carried through from other feeds
+  sharesOffered?: string;      // shares offered (from current-issue: noOfSharesOffered)
+  sharesBid?: string;          // shares bid so far
+  subscribedTimes?: string;    // noOfTime — "6.57" means 6.57x subscribed
+  category?: "MAINBOARD" | "SME";
 };
 
 export type IpoData = {
@@ -145,12 +150,81 @@ export type IpoData = {
   ts: number;
 };
 
-export async function fetchIPOs(): Promise<IpoData> {
-  const [current, upcoming, past] = await Promise.all([
-    nseJson<IpoRaw[]>("/api/ipo-current-issue").catch(() => [] as IpoRaw[]),
-    nseJson<IpoRaw[]>("/api/all-upcoming-issues?category=ipo").catch(() => [] as IpoRaw[]),
-    nseJson<IpoRaw[]>("/api/public-past-issues").catch(() => [] as IpoRaw[]),
-  ]);
-  return { current, upcoming, past, ts: Date.now() };
+// Raw field names differ across NSE feeds — normalize to a single shape.
+type AnyRow = Record<string, unknown>;
+function pick(r: AnyRow, ...keys: string[]): string | undefined {
+  for (const k of keys) {
+    const v = r[k];
+    if (v !== undefined && v !== null && String(v).trim() !== "" && String(v).trim() !== "-") return String(v).trim();
+  }
+  return undefined;
 }
+function normalize(r: AnyRow): IpoRaw {
+  const symbol = pick(r, "symbol", "htmSym")?.toUpperCase();
+  const isSme = (pick(r, "series", "securityType") ?? "").toUpperCase() === "SME";
+  return {
+    symbol,
+    companyName: pick(r, "companyName", "company"),
+    series: pick(r, "series", "securityType"),
+    status: pick(r, "status"),
+    issueStartDate: pick(r, "issueStartDate", "bidStartDate", "ipoStartDate"),
+    issueEndDate: pick(r, "issueEndDate", "bidEndDate", "ipoEndDate"),
+    listingDate: pick(r, "listingDate"),
+    isBse: pick(r, "isBse"),
+    isNse: pick(r, "isNse"),
+    issueSize: pick(r, "issueSize"),
+    issuePrice: pick(r, "issuePrice", "priceRange"),
+    lotSize: pick(r, "lotSize", "marketLot"),
+    sharesOffered: pick(r, "noOfSharesOffered", "sharesOffered"),
+    sharesBid: pick(r, "noOfsharesBid", "noOfSharesBid", "sharesBid"),
+    subscribedTimes: pick(r, "noOfTime", "timesSubscribed"),
+    category: isSme ? "SME" : "MAINBOARD",
+  };
+}
+
+function merge(primary: IpoRaw, extra?: IpoRaw): IpoRaw {
+  if (!extra) return primary;
+  const out: IpoRaw = { ...primary };
+  for (const k of Object.keys(extra) as (keyof IpoRaw)[]) {
+    if (out[k] === undefined || out[k] === null || out[k] === "" || out[k] === "-") {
+      // @ts-expect-error index assignment across union
+      out[k] = extra[k];
+    }
+  }
+  return out;
+}
+
+export async function fetchIPOs(): Promise<IpoData> {
+  const [currentRaw, upcomingRaw, pastRaw] = await Promise.all([
+    nseJson<AnyRow[]>("/api/ipo-current-issue").catch(() => [] as AnyRow[]),
+    nseJson<AnyRow[]>("/api/all-upcoming-issues?category=ipo").catch(() => [] as AnyRow[]),
+    nseJson<AnyRow[]>("/api/public-past-issues").catch(() => [] as AnyRow[]),
+  ]);
+
+  const current = (currentRaw ?? []).map(normalize);
+  const upcoming = (upcomingRaw ?? []).map(normalize);
+  const past = (pastRaw ?? []).map(normalize);
+
+  // Build a symbol -> record lookup across all feeds so a "current" issue with
+  // only subscription data can pick up its price band / lot / issue size from
+  // whichever feed originally published them.
+  const detailIndex = new Map<string, IpoRaw>();
+  for (const list of [upcoming, past, current]) {
+    for (const r of list) {
+      if (!r.symbol) continue;
+      const existing = detailIndex.get(r.symbol);
+      detailIndex.set(r.symbol, merge(existing ?? r, r));
+    }
+  }
+
+  const enrich = (r: IpoRaw): IpoRaw => (r.symbol ? merge(r, detailIndex.get(r.symbol)) : r);
+
+  return {
+    current: current.map(enrich),
+    upcoming: upcoming.map(enrich),
+    past: past.map(enrich),
+    ts: Date.now(),
+  };
+}
+
 
