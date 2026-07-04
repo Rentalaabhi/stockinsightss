@@ -130,39 +130,54 @@ function IPOPage() {
         </h2>
         {current.length === 0 && !loading ? (
           <Card className="glass-panel p-6 text-sm text-muted-foreground text-center">
-            No mainboard IPO currently open for subscription on NSE.
+            No IPO currently open for subscription.
           </Card>
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {current.map((l, i) => {
-              const bandParts = (l.issuePrice ?? "").split(/[-–]/).map((x) => parseFloat(x.replace(/[^\d.]/g, ""))).filter((n) => !isNaN(n));
-              const upper = bandParts.length ? Math.max(...bandParts) : 0;
+              const { hi: upper } = parseBand(l.issuePrice);
               const lot = typeof l.lotSize === "string" ? parseFloat(l.lotSize) : (l.lotSize ?? 0);
               const minInv = upper && lot ? Math.round(upper * lot) : 0;
+              const subs = l.subscribedTimes ? `${Number(l.subscribedTimes).toFixed(2)}x` : null;
               return (
               <Card key={l.symbol ?? i} className="glass-panel p-5 space-y-3">
-                <div className="flex items-start justify-between">
-                  <div>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
                     <div className="font-display text-lg font-bold flex items-center gap-2">
-                      <Building2 className="size-4 text-primary" /> {l.companyName ?? l.symbol}
+                      <Building2 className="size-4 text-primary shrink-0" />
+                      <span className="truncate">{l.companyName ?? l.symbol}</span>
                     </div>
                     <div className="text-xs text-muted-foreground font-mono">
                       {l.symbol} · {exchange(l)}{l.series ? ` · ${l.series}` : ""}{l.status ? ` · ${l.status}` : ""}
                     </div>
                   </div>
-                  <Badge className="bg-bull/20 text-bull border-bull/30">LIVE</Badge>
+                  <div className="flex flex-col items-end gap-1 shrink-0">
+                    <Badge className="bg-bull/20 text-bull border-bull/30">LIVE</Badge>
+                    {subs && <span className="text-[10px] font-mono text-bull">{subs} subscribed</span>}
+                  </div>
                 </div>
                 <div className="grid grid-cols-4 gap-2 text-xs">
-                  <MicroStat label="Price Band" value={l.issuePrice ? `₹${l.issuePrice}` : "—"} />
-                  <MicroStat label="Lot Size" value={lot ? String(lot) : "—"} />
-                  <MicroStat label="Min Invest" value={minInv ? `₹${minInv.toLocaleString("en-IN")}` : "—"} />
-                  <MicroStat label="Issue Size" value={l.issueSize ? `${Number(l.issueSize).toLocaleString("en-IN")} sh` : "—"} />
+                  <MicroStat label="Price Band" value={l.issuePrice ? l.issuePrice.replace(/Rs\.?/gi, "₹") : "TBA"} />
+                  <MicroStat label="Lot Size" value={lot ? String(lot) : "TBA"} />
+                  <MicroStat label="Min Invest" value={minInv ? `₹${minInv.toLocaleString("en-IN")}` : "TBA"} />
+                  <MicroStat label="Issue Size" value={fmtCr(l.issueSize, upper)} />
                 </div>
+                {(l.sharesOffered || l.sharesBid) && (
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    <MicroStat label="Shares Offered" value={l.sharesOffered ? Number(l.sharesOffered).toLocaleString("en-IN") : "—"} />
+                    <MicroStat label="Shares Bid" value={l.sharesBid ? Number(l.sharesBid).toLocaleString("en-IN") : "—"} />
+                  </div>
+                )}
                 <div className="grid grid-cols-3 gap-2 text-[11px] text-muted-foreground">
                   <div><span className="uppercase tracking-widest text-[9px]">Opens</span><br /><span className="text-foreground font-mono">{fmtDate(l.issueStartDate ?? l.bidStartDate)}</span></div>
                   <div><span className="uppercase tracking-widest text-[9px]">Closes</span><br /><span className="text-foreground font-mono">{fmtDate(l.issueEndDate ?? l.bidEndDate)}</span></div>
                   <div><span className="uppercase tracking-widest text-[9px]">Lists</span><br /><span className="text-foreground font-mono">{fmtDate(l.listingDate)}</span></div>
                 </div>
+                {!l.issuePrice && (
+                  <div className="text-[10px] text-muted-foreground italic">
+                    Band / lot not published in NSE JSON feed for this {l.category === "SME" ? "SME " : ""}issue — see NSE page for full RHP.
+                  </div>
+                )}
                 {l.symbol && (
                   <a
                     href={`https://www.nseindia.com/market-data/all-upcoming-issues-ipo`}
@@ -177,6 +192,7 @@ function IPOPage() {
             })}
           </div>
         )}
+
       </section>
 
       <section>
