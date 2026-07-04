@@ -22,6 +22,9 @@ function Dashboard() {
   }));
   const advances = 1612, declines = 1184, unchanged = 84;
   const total = advances + declines + unchanged;
+  const topPick = topGainers(1)[0];
+  const topPickSym = topPick?.symbol ?? "RELIANCE";
+  const topPickName = topPick?.name ?? "Reliance Industries";
 
   return (
     <div className="flex flex-col">
@@ -114,9 +117,9 @@ function Dashboard() {
                   </div>
                 ))}
               </div>
-              <Link to="/stock/$symbol" params={{ symbol: "RELIANCE" }}
+              <Link to="/stock/$symbol" params={{ symbol: topPickSym }}
                 className="mt-4 flex items-center justify-center gap-1.5 w-full h-10 rounded-lg bg-accent text-accent-foreground hover:bg-accent/90 font-medium text-sm glow-emerald">
-                Explore top AI pick <ArrowRight className="size-4" />
+                Explore top AI pick · {topPickName} <ArrowRight className="size-4" />
               </Link>
             </div>
           </div>
