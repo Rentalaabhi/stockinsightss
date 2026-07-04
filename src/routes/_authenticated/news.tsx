@@ -1,37 +1,86 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
-import { NEWS } from "@/lib/market-data";
+import { useEffect, useMemo, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Newspaper, Sparkles, Search } from "lucide-react";
+import { Newspaper, Sparkles, Search, Loader2, ExternalLink, RefreshCw } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/news")({
+  head: () => ({
+    meta: [
+      { title: "News Intelligence — Nova Insights" },
+      { name: "description", content: "Live Indian market news from Google News with AI impact classification." },
+    ],
+  }),
   component: NewsPage,
 });
 
-const EXTRA = [
-  { id: 8, title: "GST collections cross ₹1.85L cr in November, up 8.5% YoY", source: "Ministry of Finance", category: "Macro", time: "6 hr ago", impact: "bullish" as const, ai: "Improving tax buoyancy supports fiscal math; positive for consumption and capex themes." },
-  { id: 9, title: "Auto sales: SUV segment grows 18% in October", source: "SIAM", category: "Auto", time: "8 hr ago", impact: "bullish" as const, ai: "Sustained premiumisation aids margin mix at M&M, TATAMOTORS and MARUTI." },
-  { id: 10, title: "Crude oil slips below $72/bbl on demand concerns", source: "Reuters", category: "Commodities", time: "9 hr ago", impact: "bullish" as const, ai: "Tailwind for OMCs (BPCL/HPCL/IOC) and paints; mild headwind for upstream ONGC." },
-];
+type NewsItem = {
+  id: string;
+  title: string;
+  link: string;
+  source: string;
+  category: string;
+  time: string;
+  pubDate: number;
+  impact: "bullish" | "neutral" | "bearish";
+  ai: string;
+};
 
 function NewsPage() {
-  const all = useMemo(() => [...NEWS, ...EXTRA], []);
+  const [items, setItems] = useState<NewsItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [ts, setTs] = useState<number | null>(null);
+  const [err, setErr] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("All");
-  const cats = useMemo(() => ["All", ...Array.from(new Set(all.map((n) => n.category)))], [all]);
-  const filtered = all.filter((n) =>
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const r = await fetch("/api/public/news?kind=market");
+      const j = (await r.json()) as { items: NewsItem[]; ts?: number; error?: string };
+      setItems(j.items ?? []);
+      setTs(j.ts ?? Date.now());
+      setErr(j.error ?? null);
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    load();
+    const t = setInterval(load, 5 * 60_000);
+    return () => clearInterval(t);
+  }, []);
+
+  const cats = useMemo(() => ["All", ...Array.from(new Set(items.map((n) => n.category)))], [items]);
+  const filtered = items.filter((n) =>
     (cat === "All" || n.category === cat) &&
     (!q || n.title.toLowerCase().includes(q.toLowerCase()))
   );
 
   return (
     <div className="space-y-6 p-6">
-      <header>
-        <h1 className="font-display text-3xl font-bold flex items-center gap-2"><Newspaper className="size-7 text-primary" /> News Intelligence</h1>
-        <p className="text-sm text-muted-foreground">AI-classified market news with impact tags and sector implications.</p>
+      <header className="flex items-start justify-between gap-3 flex-wrap">
+        <div>
+          <h1 className="font-display text-3xl font-bold flex items-center gap-2">
+            <Newspaper className="size-7 text-primary" /> News Intelligence
+            {loading && <Loader2 className="size-4 animate-spin text-muted-foreground" />}
+          </h1>
+          <p className="text-sm text-muted-foreground">Live headlines from Google News India · AI-classified impact & sector.</p>
+        </div>
+        <div className="flex items-center gap-2">
+          {ts && <span className="text-[10px] uppercase tracking-widest text-muted-foreground">Updated {new Date(ts).toLocaleTimeString("en-IN")}</span>}
+          <button onClick={load} className="inline-flex items-center gap-1 rounded-md border border-border/40 px-2 py-1 text-xs hover:border-primary/50">
+            <RefreshCw className="size-3" /> Refresh
+          </button>
+        </div>
       </header>
+
+      {err && <div className="glass rounded-xl p-3 border border-bear/40 text-xs text-bear">Feed error: {err}</div>}
 
       <div className="flex flex-wrap gap-3">
         <div className="relative flex-1 min-w-[240px]">
@@ -53,14 +102,19 @@ function NewsPage() {
               <span className="text-muted-foreground">{n.source} · {n.time}</span>
               <Badge className={n.impact === "bullish" ? "bg-emerald-500/20 text-emerald-300" : n.impact === "neutral" ? "bg-slate-500/20 text-slate-300" : "bg-rose-500/20 text-rose-300"}>{n.impact}</Badge>
             </div>
-            <h3 className="font-display text-base font-semibold leading-snug">{n.title}</h3>
+            <a href={n.link} target="_blank" rel="noreferrer" className="group">
+              <h3 className="font-display text-base font-semibold leading-snug group-hover:text-primary flex items-start gap-2">
+                <span>{n.title}</span>
+                <ExternalLink className="size-3.5 mt-1 shrink-0 text-muted-foreground group-hover:text-primary" />
+              </h3>
+            </a>
             <div className="mt-3 flex items-start gap-2 rounded-lg border border-primary/20 bg-primary/5 p-3">
               <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" />
               <p className="text-xs text-muted-foreground"><span className="font-semibold text-foreground">AI Insight: </span>{n.ai}</p>
             </div>
           </Card>
         ))}
-        {!filtered.length && <p className="py-8 text-center text-sm text-muted-foreground">No matching news.</p>}
+        {!filtered.length && !loading && <p className="py-8 text-center text-sm text-muted-foreground">No matching news.</p>}
       </div>
     </div>
   );

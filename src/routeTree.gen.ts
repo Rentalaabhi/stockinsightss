@@ -38,6 +38,7 @@ import { Route as ApiPublicSymbolsRouteImport } from './routes/api/public/symbol
 import { Route as ApiPublicSearchRouteImport } from './routes/api/public/search'
 import { Route as ApiPublicQuoteRouteImport } from './routes/api/public/quote'
 import { Route as ApiPublicOptionsRouteImport } from './routes/api/public/options'
+import { Route as ApiPublicNewsRouteImport } from './routes/api/public/news'
 import { Route as ApiPublicIpoRouteImport } from './routes/api/public/ipo'
 import { Route as ApiPublicFlowsRouteImport } from './routes/api/public/flows'
 import { Route as ApiPublicChartRouteImport } from './routes/api/public/chart'
@@ -189,6 +190,11 @@ const ApiPublicOptionsRoute = ApiPublicOptionsRouteImport.update({
   path: '/api/public/options',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicNewsRoute = ApiPublicNewsRouteImport.update({
+  id: '/api/public/news',
+  path: '/api/public/news',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicIpoRoute = ApiPublicIpoRouteImport.update({
   id: '/api/public/ipo',
   path: '/api/public/ipo',
@@ -240,6 +246,7 @@ export interface FileRoutesByFullPath {
   '/api/public/chart': typeof ApiPublicChartRoute
   '/api/public/flows': typeof ApiPublicFlowsRoute
   '/api/public/ipo': typeof ApiPublicIpoRoute
+  '/api/public/news': typeof ApiPublicNewsRoute
   '/api/public/options': typeof ApiPublicOptionsRoute
   '/api/public/quote': typeof ApiPublicQuoteRoute
   '/api/public/search': typeof ApiPublicSearchRoute
@@ -274,6 +281,7 @@ export interface FileRoutesByTo {
   '/api/public/chart': typeof ApiPublicChartRoute
   '/api/public/flows': typeof ApiPublicFlowsRoute
   '/api/public/ipo': typeof ApiPublicIpoRoute
+  '/api/public/news': typeof ApiPublicNewsRoute
   '/api/public/options': typeof ApiPublicOptionsRoute
   '/api/public/quote': typeof ApiPublicQuoteRoute
   '/api/public/search': typeof ApiPublicSearchRoute
@@ -310,6 +318,7 @@ export interface FileRoutesById {
   '/api/public/chart': typeof ApiPublicChartRoute
   '/api/public/flows': typeof ApiPublicFlowsRoute
   '/api/public/ipo': typeof ApiPublicIpoRoute
+  '/api/public/news': typeof ApiPublicNewsRoute
   '/api/public/options': typeof ApiPublicOptionsRoute
   '/api/public/quote': typeof ApiPublicQuoteRoute
   '/api/public/search': typeof ApiPublicSearchRoute
@@ -346,6 +355,7 @@ export interface FileRouteTypes {
     | '/api/public/chart'
     | '/api/public/flows'
     | '/api/public/ipo'
+    | '/api/public/news'
     | '/api/public/options'
     | '/api/public/quote'
     | '/api/public/search'
@@ -380,6 +390,7 @@ export interface FileRouteTypes {
     | '/api/public/chart'
     | '/api/public/flows'
     | '/api/public/ipo'
+    | '/api/public/news'
     | '/api/public/options'
     | '/api/public/quote'
     | '/api/public/search'
@@ -415,6 +426,7 @@ export interface FileRouteTypes {
     | '/api/public/chart'
     | '/api/public/flows'
     | '/api/public/ipo'
+    | '/api/public/news'
     | '/api/public/options'
     | '/api/public/quote'
     | '/api/public/search'
@@ -429,6 +441,7 @@ export interface RootRouteChildren {
   ApiPublicChartRoute: typeof ApiPublicChartRoute
   ApiPublicFlowsRoute: typeof ApiPublicFlowsRoute
   ApiPublicIpoRoute: typeof ApiPublicIpoRoute
+  ApiPublicNewsRoute: typeof ApiPublicNewsRoute
   ApiPublicOptionsRoute: typeof ApiPublicOptionsRoute
   ApiPublicQuoteRoute: typeof ApiPublicQuoteRoute
   ApiPublicSearchRoute: typeof ApiPublicSearchRoute
@@ -640,6 +653,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicOptionsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/news': {
+      id: '/api/public/news'
+      path: '/api/public/news'
+      fullPath: '/api/public/news'
+      preLoaderRoute: typeof ApiPublicNewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/ipo': {
       id: '/api/public/ipo'
       path: '/api/public/ipo'
@@ -732,6 +752,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicChartRoute: ApiPublicChartRoute,
   ApiPublicFlowsRoute: ApiPublicFlowsRoute,
   ApiPublicIpoRoute: ApiPublicIpoRoute,
+  ApiPublicNewsRoute: ApiPublicNewsRoute,
   ApiPublicOptionsRoute: ApiPublicOptionsRoute,
   ApiPublicQuoteRoute: ApiPublicQuoteRoute,
   ApiPublicSearchRoute: ApiPublicSearchRoute,
