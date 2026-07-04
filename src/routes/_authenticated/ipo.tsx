@@ -112,7 +112,12 @@ function IPOPage() {
           </Card>
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
-            {current.map((l, i) => (
+            {current.map((l, i) => {
+              const bandParts = (l.issuePrice ?? "").split(/[-–]/).map((x) => parseFloat(x.replace(/[^\d.]/g, ""))).filter((n) => !isNaN(n));
+              const upper = bandParts.length ? Math.max(...bandParts) : 0;
+              const lot = typeof l.lotSize === "string" ? parseFloat(l.lotSize) : (l.lotSize ?? 0);
+              const minInv = upper && lot ? Math.round(upper * lot) : 0;
+              return (
               <Card key={l.symbol ?? i} className="glass-panel p-5 space-y-3">
                 <div className="flex items-start justify-between">
                   <div>
@@ -120,23 +125,34 @@ function IPOPage() {
                       <Building2 className="size-4 text-primary" /> {l.companyName ?? l.symbol}
                     </div>
                     <div className="text-xs text-muted-foreground font-mono">
-                      {l.symbol} · {exchange(l)}{l.series ? ` · ${l.series}` : ""}
+                      {l.symbol} · {exchange(l)}{l.series ? ` · ${l.series}` : ""}{l.status ? ` · ${l.status}` : ""}
                     </div>
                   </div>
                   <Badge className="bg-bull/20 text-bull border-bull/30">LIVE</Badge>
                 </div>
-                <div className="grid grid-cols-3 gap-2 text-xs">
-                  <MicroStat label="Band" value={l.issuePrice ? `₹${l.issuePrice}` : "—"} />
-                  <MicroStat label="Lot" value={l.lotSize ? String(l.lotSize) : "—"} />
-                  <MicroStat label="Shares" value={l.issueSize ? Number(l.issueSize).toLocaleString("en-IN") : "—"} />
+                <div className="grid grid-cols-4 gap-2 text-xs">
+                  <MicroStat label="Price Band" value={l.issuePrice ? `₹${l.issuePrice}` : "—"} />
+                  <MicroStat label="Lot Size" value={lot ? String(lot) : "—"} />
+                  <MicroStat label="Min Invest" value={minInv ? `₹${minInv.toLocaleString("en-IN")}` : "—"} />
+                  <MicroStat label="Issue Size" value={l.issueSize ? `${Number(l.issueSize).toLocaleString("en-IN")} sh` : "—"} />
                 </div>
                 <div className="grid grid-cols-3 gap-2 text-[11px] text-muted-foreground">
-                  <div><span className="uppercase tracking-widest text-[9px]">Open</span><br /><span className="text-foreground font-mono">{fmtDate(l.issueStartDate ?? l.bidStartDate)}</span></div>
-                  <div><span className="uppercase tracking-widest text-[9px]">Close</span><br /><span className="text-foreground font-mono">{fmtDate(l.issueEndDate ?? l.bidEndDate)}</span></div>
-                  <div><span className="uppercase tracking-widest text-[9px]">List</span><br /><span className="text-foreground font-mono">{fmtDate(l.listingDate)}</span></div>
+                  <div><span className="uppercase tracking-widest text-[9px]">Opens</span><br /><span className="text-foreground font-mono">{fmtDate(l.issueStartDate ?? l.bidStartDate)}</span></div>
+                  <div><span className="uppercase tracking-widest text-[9px]">Closes</span><br /><span className="text-foreground font-mono">{fmtDate(l.issueEndDate ?? l.bidEndDate)}</span></div>
+                  <div><span className="uppercase tracking-widest text-[9px]">Lists</span><br /><span className="text-foreground font-mono">{fmtDate(l.listingDate)}</span></div>
                 </div>
+                {l.symbol && (
+                  <a
+                    href={`https://www.nseindia.com/market-data/all-upcoming-issues-ipo`}
+                    target="_blank" rel="noreferrer"
+                    className="flex items-center gap-1 text-[11px] text-primary hover:underline pt-1"
+                  >
+                    Apply / details on NSE <ExternalLink className="size-3" />
+                  </a>
+                )}
               </Card>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>
