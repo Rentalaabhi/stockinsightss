@@ -53,7 +53,10 @@ export const Route = createFileRoute("/api/public/chart")({
             { headers: { ...CORS, "Content-Type": "application/json" } },
           );
         } catch (e) {
-          return Response.json({ error: (e as Error).message }, { status: 502, headers: CORS });
+          return Response.json(
+            { candles: [], meta: null, ts: Date.now(), error: (e as Error).message, fallback: true },
+            { headers: CORS },
+          );
         }
       },
     },
