@@ -22,6 +22,9 @@ function Dashboard() {
   }));
   const advances = 1612, declines = 1184, unchanged = 84;
   const total = advances + declines + unchanged;
+  const topPick = topGainers(1)[0];
+  const topPickSym = topPick?.symbol ?? "RELIANCE";
+  const topPickName = topPick?.name ?? "Reliance Industries";
 
   return (
     <div className="flex flex-col">
