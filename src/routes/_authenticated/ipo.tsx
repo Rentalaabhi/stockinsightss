@@ -29,15 +29,26 @@ type IpoRaw = {
   issueSize?: string;
   issuePrice?: string;
   lotSize?: number | string;
+  sharesOffered?: string;
+  sharesBid?: string;
+  subscribedTimes?: string;
+  category?: "MAINBOARD" | "SME";
 };
 
 type IpoResp = { current: IpoRaw[]; upcoming: IpoRaw[]; past: IpoRaw[]; ts?: number; error?: string };
 
 function fmtDate(s?: string) {
-  if (!s) return "—";
+  if (!s || s === "-") return "—";
   const d = new Date(s);
   if (isNaN(d.getTime())) return s;
   return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+}
+
+function parseBand(s?: string): { lo: number; hi: number } {
+  if (!s) return { lo: 0, hi: 0 };
+  const nums = (s.match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
+  if (!nums.length) return { lo: 0, hi: 0 };
+  return { lo: Math.min(...nums), hi: Math.max(...nums) };
 }
 
 function exchange(r: IpoRaw) {
@@ -46,8 +57,19 @@ function exchange(r: IpoRaw) {
   if (nse && bse) return "NSE + BSE";
   if (nse) return "NSE";
   if (bse) return "BSE";
-  return "—";
+  return r.category === "SME" ? "SME" : "—";
 }
+
+function fmtCr(sharesStr?: string, priceHi?: number) {
+  const sh = sharesStr ? Number(sharesStr) : 0;
+  if (!sh) return "—";
+  if (priceHi) {
+    const cr = (sh * priceHi) / 1e7;
+    return `₹${cr.toFixed(1)} Cr`;
+  }
+  return `${sh.toLocaleString("en-IN")} sh`;
+}
+
 
 function IPOPage() {
   const [data, setData] = useState<IpoResp | null>(null);
