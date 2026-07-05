@@ -115,10 +115,13 @@ function OptionsPage() {
       </div>
 
       {error && (
-        <div className="glass rounded-xl p-4 border border-bear/40 text-sm flex items-center gap-2">
+        <div className="glass rounded-xl p-4 border border-bear/40 text-sm flex items-center gap-2 flex-wrap">
           <AlertTriangle className="size-4 text-bear" />
           NSE option-chain fetch failed: <span className="font-mono">{error}</span>
-          <span className="text-muted-foreground ml-auto">NSE occasionally blocks proxies; retry in a minute.</span>
+          <span className="text-muted-foreground">NSE occasionally rate-limits proxies.</span>
+          <Button size="sm" variant="outline" className="ml-auto" onClick={() => setReloadKey((k) => k + 1)}>
+            <Loader2 className={`size-3.5 mr-1 ${loading ? "animate-spin" : ""}`} /> Retry now
+          </Button>
         </div>
       )}
 
