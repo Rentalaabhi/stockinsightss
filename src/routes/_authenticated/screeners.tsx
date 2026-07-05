@@ -37,12 +37,24 @@ function ScreenersPage() {
   };
   const reset = () => applyPreset({});
 
-  const results = useMemo(() => STOCKS.filter((s) =>
+  const universe = useMemo(() => {
+    const seen = new Set<string>();
+    const list: NonNullable<ReturnType<typeof findStock>>[] = [];
+    for (const s of STOCKS) { seen.add(s.symbol); list.push(s); }
+    for (const d of NSE_DIRECTORY_UNIQUE) {
+      if (seen.has(d.symbol)) continue;
+      const s = findStock(d.symbol);
+      if (s) { seen.add(d.symbol); list.push(s); }
+    }
+    return list;
+  }, []);
+
+  const results = useMemo(() => universe.filter((s) =>
     s.pe <= peMax && s.roe >= roeMin &&
     s.scores.quality >= qualityMin && s.scores.risk <= riskMax &&
     s.scores.growth >= growthMin && s.scores.momentum >= momentumMin &&
     s.changePct >= chgMin
-  ), [peMax, roeMin, qualityMin, riskMax, growthMin, momentumMin, chgMin]);
+  ), [universe, peMax, roeMin, qualityMin, riskMax, growthMin, momentumMin, chgMin]);
 
   const Slide = ({ label, val, set, min = 0, max = 100, step = 1, suffix = "" }: { label: string; val: number; set: (v: number) => void; min?: number; max?: number; step?: number; suffix?: string }) => (
     <div>
