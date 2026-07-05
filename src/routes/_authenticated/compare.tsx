@@ -124,9 +124,9 @@ function ComparePage() {
               {suggestions.length > 0 && (
                 <div className="absolute top-10 left-0 right-0 z-10 glass-strong rounded-lg border border-border/60 overflow-hidden">
                   {suggestions.map((s) => (
-                    <button key={s.symbol} onClick={() => addSymbol(s.symbol)}
+                    <button key={`${s.exchange}-${s.symbol}`} onClick={() => addSymbol(s.symbol, s.name)}
                       className="w-full flex items-center justify-between px-3 py-2 hover:bg-primary/10 text-left text-sm">
-                      <span className="font-mono font-semibold">{s.symbol}</span>
+                      <span className="font-mono font-semibold">{normalizeSymbol(s.symbol)}</span>
                       <span className="text-xs text-muted-foreground truncate ml-2">{s.name}</span>
                     </button>
                   ))}
