@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { findStock, fmtINR } from "@/lib/market-data";
+import { NSE_DIRECTORY_UNIQUE } from "@/lib/nse-directory";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -20,20 +21,24 @@ function load(): WL[] {
 }
 
 function WatchlistsPage() {
-  const [lists, setLists] = useState<WL[]>(() => {
-    const s = load();
-    return s.length ? s : [
-      { name: "Core Largecaps", symbols: ["RELIANCE", "TCS", "HDFCBANK", "INFY", "ICICIBANK"] },
-      { name: "High Beta", symbols: ["TATAMOTORS", "ZOMATO", "ADANIENT"] },
-    ];
-  });
+  const [lists, setLists] = useState<WL[]>(() => load());
   const [active, setActive] = useState(0);
   const [newSym, setNewSym] = useState("");
   const [newList, setNewList] = useState("");
 
+  const suggestions = useMemo(() => {
+    const q = newSym.trim().toLowerCase();
+    if (!q) return [];
+    const taken = new Set(lists[active]?.symbols ?? []);
+    return NSE_DIRECTORY_UNIQUE
+      .filter((d) => !taken.has(d.symbol))
+      .filter((d) => d.symbol.toLowerCase().includes(q) || d.name.toLowerCase().includes(q))
+      .slice(0, 8);
+  }, [newSym, lists, active]);
+
   const save = (l: WL[]) => { setLists(l); if (typeof window !== "undefined") localStorage.setItem(KEY, JSON.stringify(l)); };
-  const add = () => {
-    const s = newSym.trim().toUpperCase();
+  const addSym = (raw: string) => {
+    const s = raw.trim().toUpperCase();
     if (!s || !lists[active]) return;
     const next = [...lists];
     if (!next[active].symbols.includes(s)) next[active].symbols.push(s);
@@ -46,8 +51,8 @@ function WatchlistsPage() {
   };
   const createList = () => {
     if (!newList.trim()) return;
-    save([...lists, { name: newList.trim(), symbols: [] }]);
-    setNewList(""); setActive(lists.length);
+    const next = [...lists, { name: newList.trim(), symbols: [] }];
+    save(next); setNewList(""); setActive(next.length - 1);
   };
 
   const current = lists[active];
@@ -56,7 +61,7 @@ function WatchlistsPage() {
     <div className="space-y-6 p-6">
       <header>
         <h1 className="font-display text-3xl font-bold flex items-center gap-2"><ListChecks className="size-7 text-primary" /> Watchlists</h1>
-        <p className="text-sm text-muted-foreground">Track curated baskets in real time.</p>
+        <p className="text-sm text-muted-foreground">Track curated baskets from the live NSE / BSE universe.</p>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
@@ -69,6 +74,7 @@ function WatchlistsPage() {
                 <Badge variant="outline" className="text-[10px]">{l.symbols.length}</Badge>
               </button>
             ))}
+            {!lists.length && <div className="px-3 py-2 text-xs text-muted-foreground">Create your first watchlist below.</div>}
           </div>
           <div className="mt-4 flex gap-2">
             <Input value={newList} onChange={(e) => setNewList(e.target.value)} placeholder="New list" className="h-9 text-sm" />
@@ -81,9 +87,29 @@ function WatchlistsPage() {
             <>
               <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
                 <h2 className="font-display text-lg font-semibold">{current.name}</h2>
-                <div className="flex gap-2">
-                  <Input value={newSym} onChange={(e) => setNewSym(e.target.value)} placeholder="Add symbol" className="h-9 w-40 text-sm" />
-                  <Button size="sm" onClick={add}>Add</Button>
+                <div className="relative flex gap-2">
+                  <Input
+                    value={newSym}
+                    onChange={(e) => setNewSym(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === "Enter") addSym(newSym); }}
+                    placeholder="Search NSE / BSE symbol or name…"
+                    className="h-9 w-64 text-sm"
+                  />
+                  <Button size="sm" onClick={() => addSym(newSym)}>Add</Button>
+                  {suggestions.length > 0 && (
+                    <div className="absolute top-10 left-0 z-20 w-64 overflow-hidden rounded-lg border border-border/60 bg-card shadow-lg">
+                      {suggestions.map((s) => (
+                        <button
+                          key={s.symbol}
+                          onClick={() => addSym(s.symbol)}
+                          className="flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-primary/10"
+                        >
+                          <span className="font-mono font-semibold">{s.symbol}</span>
+                          <span className="ml-2 truncate text-xs text-muted-foreground">{s.name}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
               <div className="overflow-x-auto">
@@ -104,7 +130,7 @@ function WatchlistsPage() {
                         </tr>
                       );
                     })}
-                    {!current.symbols.length && <tr><td colSpan={6} className="py-8 text-center text-sm text-muted-foreground">Empty list — add a symbol above.</td></tr>}
+                    {!current.symbols.length && <tr><td colSpan={6} className="py-8 text-center text-sm text-muted-foreground">Empty list — search a symbol above to add.</td></tr>}
                   </tbody>
                 </table>
               </div>

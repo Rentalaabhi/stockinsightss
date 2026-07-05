@@ -48,13 +48,15 @@ function OptionsPage() {
   const [error, setError] = useState<string | null>(null);
   const [drill, setDrill] = useState<Row | null>(null);
 
+  const [reloadKey, setReloadKey] = useState(0);
+
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
       setLoading(true);
       setError(null);
       try {
-        const r = await fetch(`/api/public/options?symbol=${symbol}`);
+        const r = await fetch(`/api/public/options?symbol=${symbol}&_=${Date.now()}`);
         const j = (await r.json()) as ChainResp;
         if (cancelled) return;
         if (j.error || !j.rows) { setError(j.error || "No data"); setData(null); }
@@ -68,7 +70,7 @@ function OptionsPage() {
     load();
     const t = setInterval(load, 60_000);
     return () => { cancelled = true; clearInterval(t); };
-  }, [symbol]);
+  }, [symbol, reloadKey]);
 
   const rows = data?.rows ?? [];
   const spot = data?.underlying ?? 0;
@@ -113,10 +115,13 @@ function OptionsPage() {
       </div>
 
       {error && (
-        <div className="glass rounded-xl p-4 border border-bear/40 text-sm flex items-center gap-2">
+        <div className="glass rounded-xl p-4 border border-bear/40 text-sm flex items-center gap-2 flex-wrap">
           <AlertTriangle className="size-4 text-bear" />
           NSE option-chain fetch failed: <span className="font-mono">{error}</span>
-          <span className="text-muted-foreground ml-auto">NSE occasionally blocks proxies; retry in a minute.</span>
+          <span className="text-muted-foreground">NSE occasionally rate-limits proxies.</span>
+          <Button size="sm" variant="outline" className="ml-auto" onClick={() => setReloadKey((k) => k + 1)}>
+            <Loader2 className={`size-3.5 mr-1 ${loading ? "animate-spin" : ""}`} /> Retry now
+          </Button>
         </div>
       )}
 

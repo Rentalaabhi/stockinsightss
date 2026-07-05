@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { STOCKS, fmtINR, fmtCr } from "@/lib/market-data";
+import { STOCKS, findStock, fmtINR, fmtCr } from "@/lib/market-data";
+import { NSE_DIRECTORY_UNIQUE } from "@/lib/nse-directory";
 import { Card } from "@/components/ui/card";
 import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
@@ -36,12 +37,24 @@ function ScreenersPage() {
   };
   const reset = () => applyPreset({});
 
-  const results = useMemo(() => STOCKS.filter((s) =>
+  const universe = useMemo(() => {
+    const seen = new Set<string>();
+    const list: NonNullable<ReturnType<typeof findStock>>[] = [];
+    for (const s of STOCKS) { seen.add(s.symbol); list.push(s); }
+    for (const d of NSE_DIRECTORY_UNIQUE) {
+      if (seen.has(d.symbol)) continue;
+      const s = findStock(d.symbol);
+      if (s) { seen.add(d.symbol); list.push(s); }
+    }
+    return list;
+  }, []);
+
+  const results = useMemo(() => universe.filter((s) =>
     s.pe <= peMax && s.roe >= roeMin &&
     s.scores.quality >= qualityMin && s.scores.risk <= riskMax &&
     s.scores.growth >= growthMin && s.scores.momentum >= momentumMin &&
     s.changePct >= chgMin
-  ), [peMax, roeMin, qualityMin, riskMax, growthMin, momentumMin, chgMin]);
+  ), [universe, peMax, roeMin, qualityMin, riskMax, growthMin, momentumMin, chgMin]);
 
   const Slide = ({ label, val, set, min = 0, max = 100, step = 1, suffix = "" }: { label: string; val: number; set: (v: number) => void; min?: number; max?: number; step?: number; suffix?: string }) => (
     <div>
@@ -83,7 +96,7 @@ function ScreenersPage() {
             <table className="w-full text-sm">
               <thead><tr className="border-b text-left text-xs uppercase text-muted-foreground"><th className="py-2">Symbol</th><th>Sector</th><th className="text-right">Price</th><th className="text-right">P/E</th><th className="text-right">ROE</th><th className="text-right">Mkt Cap</th><th className="text-right">AI</th></tr></thead>
               <tbody>
-                {results.map((s) => (
+                {results.slice(0, 250).map((s) => (
                   <tr key={s.symbol} className="border-b border-border/40">
                     <td className="py-2.5"><Link to="/stock/$symbol" params={{ symbol: s.symbol }} className="font-mono font-semibold hover:text-primary">{s.symbol}</Link><div className="text-xs text-muted-foreground">{s.name}</div></td>
                     <td><Badge variant="outline" className="text-[10px]">{s.sector}</Badge></td>
