@@ -96,7 +96,7 @@ function ScreenersPage() {
             <table className="w-full text-sm">
               <thead><tr className="border-b text-left text-xs uppercase text-muted-foreground"><th className="py-2">Symbol</th><th>Sector</th><th className="text-right">Price</th><th className="text-right">P/E</th><th className="text-right">ROE</th><th className="text-right">Mkt Cap</th><th className="text-right">AI</th></tr></thead>
               <tbody>
-                {results.map((s) => (
+                {results.slice(0, 250).map((s) => (
                   <tr key={s.symbol} className="border-b border-border/40">
                     <td className="py-2.5"><Link to="/stock/$symbol" params={{ symbol: s.symbol }} className="font-mono font-semibold hover:text-primary">{s.symbol}</Link><div className="text-xs text-muted-foreground">{s.name}</div></td>
                     <td><Badge variant="outline" className="text-[10px]">{s.sector}</Badge></td>
