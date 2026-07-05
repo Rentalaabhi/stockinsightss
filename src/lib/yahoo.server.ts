@@ -112,7 +112,7 @@ export async function yfQuotes(symbols: string[]): Promise<Quote[]> {
 export type SearchHit = { symbol: string; name: string; exchange: string; type: string };
 
 export async function yfSearch(q: string): Promise<SearchHit[]> {
-  const url = `https://query2.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(
+  const url = `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(
     q,
   )}&quotesCount=15&newsCount=0&lang=en-IN&region=IN`;
   const r = await yfetch(url);

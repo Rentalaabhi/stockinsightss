@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { yfSearch } from "@/lib/yahoo.server";
+import { NSE_DIRECTORY_UNIQUE } from "@/lib/nse-directory";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -16,11 +17,22 @@ export const Route = createFileRoute("/api/public/search")({
         const url = new URL(request.url);
         const q = (url.searchParams.get("q") ?? "").trim();
         if (q.length < 1) return Response.json({ hits: [] }, { headers: CORS });
+        const localHits = NSE_DIRECTORY_UNIQUE
+          .filter((s) => s.symbol.toLowerCase().includes(q.toLowerCase()) || s.name.toLowerCase().includes(q.toLowerCase()))
+          .slice(0, 8)
+          .map((s) => ({ symbol: `${s.symbol}.NS`, name: s.name, exchange: "NSI", type: "EQUITY" }));
         try {
-          const hits = await yfSearch(q);
+          const liveHits = await yfSearch(q);
+          const seen = new Set<string>();
+          const hits = [...liveHits, ...localHits].filter((h) => {
+            const key = `${h.symbol}-${h.exchange}`;
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+          });
           return Response.json({ hits }, { headers: { ...CORS, "Content-Type": "application/json" } });
         } catch (e) {
-          return Response.json({ hits: [], error: (e as Error).message }, { status: 502, headers: CORS });
+          return Response.json({ hits: localHits, error: (e as Error).message }, { status: 200, headers: CORS });
         }
       },
     },
