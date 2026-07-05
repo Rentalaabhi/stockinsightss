@@ -1,9 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { X, Plus, GitCompare } from "lucide-react";
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from "recharts";
 import { findStock, generateCandles, STOCKS, fmtCr } from "@/lib/market-data";
-import { NSE_DIRECTORY_UNIQUE } from "@/lib/nse-directory";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -14,12 +13,22 @@ export const Route = createFileRoute("/_authenticated/compare")({
 });
 
 const COLORS = ["#38bdf8", "#34d399", "#f59e0b", "#f472b6"];
+type SearchHit = { symbol: string; name: string; exchange: string; type: string };
+
+function normalizeSymbol(symbol: string) {
+  return symbol.toUpperCase().replace(/\.(NS|BO)$/, "");
+}
 
 function ComparePage() {
   const [symbols, setSymbols] = useState<string[]>(["RELIANCE", "TCS", "HDFCBANK"]);
+  const [names, setNames] = useState<Record<string, string>>({});
   const [q, setQ] = useState("");
+  const [suggestions, setSuggestions] = useState<SearchHit[]>([]);
 
-  const stocks = useMemo(() => symbols.map((s) => findStock(s)).filter(Boolean) as NonNullable<ReturnType<typeof findStock>>[], [symbols]);
+  const stocks = useMemo(() => symbols.map((s) => {
+    const stock = findStock(s);
+    return stock && names[s] ? { ...stock, name: names[s] } : stock;
+  }).filter(Boolean) as NonNullable<ReturnType<typeof findStock>>[], [symbols, names]);
 
   // Normalized (rebased to 100) 180-day series
   const chartData = useMemo(() => {
@@ -39,18 +48,28 @@ function ComparePage() {
     return rows;
   }, [stocks]);
 
-  const suggestions = useMemo(() => {
+  useEffect(() => {
     const t = q.trim().toLowerCase();
-    if (!t) return [];
-    return NSE_DIRECTORY_UNIQUE
-      .filter((s) => !symbols.includes(s.symbol))
-      .filter((s) => s.symbol.toLowerCase().includes(t) || s.name.toLowerCase().includes(t))
-      .slice(0, 6);
+    if (!t) { setSuggestions([]); return; }
+    let cancelled = false;
+    fetch(`/api/public/search?q=${encodeURIComponent(t)}`)
+      .then((r) => r.json())
+      .then((j: { hits?: SearchHit[] }) => {
+        if (cancelled) return;
+        const hits = (j.hits ?? [])
+          .filter((s) => !symbols.includes(normalizeSymbol(s.symbol)))
+          .slice(0, 8);
+        setSuggestions(hits);
+      })
+      .catch(() => { if (!cancelled) setSuggestions([]); });
+    return () => { cancelled = true; };
   }, [q, symbols]);
 
-  const addSymbol = (sym: string) => {
-    if (symbols.includes(sym) || symbols.length >= 4) return;
-    setSymbols([...symbols, sym]);
+  const addSymbol = (sym: string, name?: string) => {
+    const clean = normalizeSymbol(sym);
+    if (symbols.includes(clean) || symbols.length >= 4) return;
+    if (name) setNames((prev) => ({ ...prev, [clean]: name }));
+    setSymbols([...symbols, clean]);
     setQ("");
   };
   const removeSymbol = (sym: string) => setSymbols(symbols.filter((s) => s !== sym));
@@ -105,9 +124,9 @@ function ComparePage() {
               {suggestions.length > 0 && (
                 <div className="absolute top-10 left-0 right-0 z-10 glass-strong rounded-lg border border-border/60 overflow-hidden">
                   {suggestions.map((s) => (
-                    <button key={s.symbol} onClick={() => addSymbol(s.symbol)}
+                    <button key={`${s.exchange}-${s.symbol}`} onClick={() => addSymbol(s.symbol, s.name)}
                       className="w-full flex items-center justify-between px-3 py-2 hover:bg-primary/10 text-left text-sm">
-                      <span className="font-mono font-semibold">{s.symbol}</span>
+                      <span className="font-mono font-semibold">{normalizeSymbol(s.symbol)}</span>
                       <span className="text-xs text-muted-foreground truncate ml-2">{s.name}</span>
                     </button>
                   ))}

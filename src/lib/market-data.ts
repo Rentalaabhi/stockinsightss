@@ -237,7 +237,7 @@ export function generateForecast(symbol: string, currentPrice: number) {
 }
 
 export function findStock(symbol: string): Stock | undefined {
-  const sym = symbol.toUpperCase();
+  const sym = symbol.toUpperCase().replace(/\.(NS|BO)$/, "");
   const existing = STOCKS.find((s) => s.symbol.toUpperCase() === sym);
   if (existing) return existing;
   // Synthesize a stable record so any NSE/BSE symbol still renders — never 404.
