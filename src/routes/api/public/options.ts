@@ -19,7 +19,10 @@ export const Route = createFileRoute("/api/public/options")({
           const oc = await fetchOptionChain(symbol);
           return Response.json({ ...oc, ts: Date.now() }, { headers: { ...CORS, "Content-Type": "application/json" } });
         } catch (e) {
-          return Response.json({ error: (e as Error).message }, { status: 502, headers: CORS });
+          return Response.json(
+            { symbol, underlying: 0, expiry: "", expiries: [], rows: [], ts: Date.now(), error: (e as Error).message, fallback: true },
+            { status: 200, headers: { ...CORS, "Content-Type": "application/json" } },
+          );
         }
       },
     },
