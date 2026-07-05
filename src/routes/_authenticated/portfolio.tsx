@@ -21,15 +21,7 @@ function loadHoldings(): Holding[] {
 }
 
 function PortfolioPage() {
-  const [holdings, setHoldings] = useState<Holding[]>(() => {
-    const stored = loadHoldings();
-    return stored.length ? stored : [
-      { symbol: "RELIANCE", qty: 20, avg: 2680 },
-      { symbol: "HDFCBANK", qty: 35, avg: 1620 },
-      { symbol: "INFY", qty: 18, avg: 1540 },
-      { symbol: "TATAMOTORS", qty: 50, avg: 642 },
-    ];
-  });
+  const [holdings, setHoldings] = useState<Holding[]>(() => loadHoldings());
   const [sym, setSym] = useState("");
   const [qty, setQty] = useState("");
   const [avg, setAvg] = useState("");
