@@ -33,21 +33,22 @@ async function getCookies(): Promise<string> {
 }
 
 async function nseJson<T>(path: string): Promise<T> {
-  const cookie = await getCookies();
-  const r = await fetch(`https://www.nseindia.com${path}`, {
-    headers: { ...BASE_HEADERS, Cookie: cookie },
-  });
-  if (!r.ok) {
-    // one retry with fresh cookies
-    cookieCache = null;
-    const cookie2 = await getCookies();
-    const r2 = await fetch(`https://www.nseindia.com${path}`, {
-      headers: { ...BASE_HEADERS, Cookie: cookie2 },
-    });
-    if (!r2.ok) throw new Error(`NSE ${path} ${r2.status}`);
-    return (await r2.json()) as T;
+  let lastErr: unknown = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      if (attempt > 0) cookieCache = null;
+      const cookie = await getCookies();
+      const r = await fetch(`https://www.nseindia.com${path}`, {
+        headers: { ...BASE_HEADERS, Cookie: cookie },
+      });
+      if (r.ok) return (await r.json()) as T;
+      lastErr = new Error(`NSE ${path} ${r.status}`);
+    } catch (e) {
+      lastErr = e;
+    }
+    await new Promise((res) => setTimeout(res, 400 * (attempt + 1)));
   }
-  return (await r.json()) as T;
+  throw lastErr instanceof Error ? lastErr : new Error(`NSE ${path} failed`);
 }
 
 // ---------------- Option Chain ----------------
