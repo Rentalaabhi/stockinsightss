@@ -21,10 +21,13 @@ export const Route = createFileRoute("/api/public/search")({
           .filter((s) => s.symbol.toLowerCase().includes(q.toLowerCase()) || s.name.toLowerCase().includes(q.toLowerCase()))
           .slice(0, 8)
           .map((s) => ({ symbol: `${s.symbol}.NS`, name: s.name, exchange: "NSI", type: "EQUITY" }));
+        const directHit = /^[A-Za-z0-9&-]{2,20}$/.test(q)
+          ? [{ symbol: `${q.toUpperCase().replace(/\.(NS|BO)$/, "")}.NS`, name: `${q.toUpperCase().replace(/\.(NS|BO)$/, "")} NSE/BSE equity`, exchange: "NSI", type: "EQUITY" }]
+          : [];
         try {
           const liveHits = await yfSearch(q);
           const seen = new Set<string>();
-          const hits = [...liveHits, ...localHits].filter((h) => {
+          const hits = [...liveHits, ...localHits, ...directHit].filter((h) => {
             const key = `${h.symbol}-${h.exchange}`;
             if (seen.has(key)) return false;
             seen.add(key);
@@ -32,7 +35,7 @@ export const Route = createFileRoute("/api/public/search")({
           });
           return Response.json({ hits }, { headers: { ...CORS, "Content-Type": "application/json" } });
         } catch (e) {
-          return Response.json({ hits: localHits, error: (e as Error).message }, { status: 200, headers: CORS });
+          return Response.json({ hits: [...localHits, ...directHit], error: (e as Error).message }, { status: 200, headers: CORS });
         }
       },
     },
