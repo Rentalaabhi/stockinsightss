@@ -54,11 +54,12 @@ async function nseJson<T>(path: string): Promise<T> {
 // ---------------- Option Chain ----------------
 
 type OCLeg = { openInterest?: number; changeinOpenInterest?: number; totalTradedVolume?: number; impliedVolatility?: number; lastPrice?: number };
-type OCRecord = { strikePrice: number; expiryDate: string; CE?: OCLeg; PE?: OCLeg };
+type OCRecord = { strikePrice: number; expiryDate?: string; expiryDates?: string; CE?: OCLeg & { underlyingValue?: number; expiryDate?: string }; PE?: OCLeg & { underlyingValue?: number; expiryDate?: string } };
 type OCResponse = {
-  records: { expiryDates: string[]; data: OCRecord[]; underlyingValue: number; timestamp: string };
+  records?: { expiryDates?: string[]; strikePrices?: number[]; data?: OCRecord[]; underlyingValue?: number; timestamp?: string };
   filtered?: { data: OCRecord[] };
 };
+type OCContractInfo = { expiryDates?: string[]; strikePrice?: string[] };
 
 const INDEX_SET = new Set(["NIFTY", "BANKNIFTY", "FINNIFTY", "MIDCPNIFTY", "NIFTYNXT50"]);
 
@@ -73,30 +74,36 @@ export type ParsedOC = {
 export async function fetchOptionChain(symbol: string): Promise<ParsedOC> {
   const upper = symbol.toUpperCase();
   const isIdx = INDEX_SET.has(upper);
+  const contract = await nseJson<OCContractInfo>(`/api/option-chain-contract-info?symbol=${encodeURIComponent(upper)}`);
+  const expiries = contract.expiryDates ?? [];
+  const expiry = expiries[0];
+  if (!expiry) throw new Error(`NSE option-chain expiry unavailable for ${upper}`);
+  const expiryParam = `&expiry=${encodeURIComponent(expiry)}`;
   const paths = isIdx
     ? [
-        `/api/option-chain-v3?type=Indices&symbol=${upper}`,
-        `/api/option-chain-indices?symbol=${upper}`,
+        `/api/option-chain-v3?type=Indices&symbol=${encodeURIComponent(upper)}${expiryParam}`,
+        `/api/option-chain-indices?symbol=${encodeURIComponent(upper)}${expiryParam}`,
       ]
     : [
-        `/api/option-chain-v3?type=Equity&symbol=${encodeURIComponent(upper)}`,
-        `/api/option-chain-equities?symbol=${encodeURIComponent(upper)}`,
+        `/api/option-chain-v3?type=Equity&symbol=${encodeURIComponent(upper)}${expiryParam}`,
+        `/api/option-chain-equities?symbol=${encodeURIComponent(upper)}${expiryParam}`,
       ];
   let j: OCResponse | null = null;
   let lastErr: unknown = null;
   for (const p of paths) {
     try { j = await nseJson<OCResponse>(p); break; } catch (e) { lastErr = e; }
   }
-  if (!j) throw lastErr instanceof Error ? lastErr : new Error("NSE option-chain unavailable");
-  const expiry = j.records.expiryDates[0];
-  const data = (j.filtered?.data ?? j.records.data).filter((d) => d.expiryDate === expiry);
-  const strikes = [...new Set(data.map((d) => d.strikePrice))].sort((a, b) => a - b);
+  if (!j?.records?.data?.length) throw lastErr instanceof Error ? lastErr : new Error("NSE option-chain returned no rows");
+  const allData = j.filtered?.data?.length ? j.filtered.data : j.records.data;
+  const data = allData.filter((d) => (d.expiryDates ?? d.expiryDate ?? d.CE?.expiryDate ?? d.PE?.expiryDate) === expiry);
+  const chainRows = data.length ? data : allData;
+  const strikes = [...new Set(chainRows.map((d) => d.strikePrice))].sort((a, b) => a - b);
   // Trim to ±15 strikes around ATM
-  const spot = j.records.underlyingValue;
+  const spot = j.records.underlyingValue ?? chainRows.find((d) => d.CE?.underlyingValue || d.PE?.underlyingValue)?.CE?.underlyingValue ?? chainRows.find((d) => d.PE?.underlyingValue)?.PE?.underlyingValue ?? 0;
   const idx = strikes.reduce((best, s, i) => (Math.abs(s - spot) < Math.abs(strikes[best] - spot) ? i : best), 0);
   const win = strikes.slice(Math.max(0, idx - 15), idx + 16);
   const rows = win.map((s) => {
-    const rec = data.find((d) => d.strikePrice === s);
+    const rec = chainRows.find((d) => d.strikePrice === s);
     const ce = rec?.CE ?? {};
     const pe = rec?.PE ?? {};
     return {
@@ -111,7 +118,7 @@ export async function fetchOptionChain(symbol: string): Promise<ParsedOC> {
       putLtp: pe.lastPrice ?? 0,
     };
   });
-  return { symbol: upper, underlying: spot, expiry, expiries: j.records.expiryDates, rows };
+  return { symbol: upper, underlying: spot, expiry, expiries: j.records.expiryDates ?? expiries, rows };
 }
 
 // ---------------- FII / DII ----------------
