@@ -72,10 +72,22 @@ export type ParsedOC = {
 
 export async function fetchOptionChain(symbol: string): Promise<ParsedOC> {
   const upper = symbol.toUpperCase();
-  const path = INDEX_SET.has(upper)
-    ? `/api/option-chain-indices?symbol=${upper}`
-    : `/api/option-chain-equities?symbol=${encodeURIComponent(upper)}`;
-  const j = await nseJson<OCResponse>(path);
+  const isIdx = INDEX_SET.has(upper);
+  const paths = isIdx
+    ? [
+        `/api/option-chain-v3?type=Indices&symbol=${upper}`,
+        `/api/option-chain-indices?symbol=${upper}`,
+      ]
+    : [
+        `/api/option-chain-v3?type=Equity&symbol=${encodeURIComponent(upper)}`,
+        `/api/option-chain-equities?symbol=${encodeURIComponent(upper)}`,
+      ];
+  let j: OCResponse | null = null;
+  let lastErr: unknown = null;
+  for (const p of paths) {
+    try { j = await nseJson<OCResponse>(p); break; } catch (e) { lastErr = e; }
+  }
+  if (!j) throw lastErr instanceof Error ? lastErr : new Error("NSE option-chain unavailable");
   const expiry = j.records.expiryDates[0];
   const data = (j.filtered?.data ?? j.records.data).filter((d) => d.expiryDate === expiry);
   const strikes = [...new Set(data.map((d) => d.strikePrice))].sort((a, b) => a - b);
