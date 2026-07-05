@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { STOCKS, fmtINR, fmtCr } from "@/lib/market-data";
+import { STOCKS, findStock, fmtINR, fmtCr } from "@/lib/market-data";
+import { NSE_DIRECTORY_UNIQUE } from "@/lib/nse-directory";
 import { Card } from "@/components/ui/card";
 import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
