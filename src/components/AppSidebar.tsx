@@ -2,7 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import {
   LayoutDashboard, LineChart, Brain, Briefcase, ListChecks, Filter, GitCompare,
   Newspaper, CalendarClock, Shield, MessageSquare, Bell, Settings, Sparkles,
-  Layers, Users, Mic2, Beaker, Globe2, Grid3x3, Rocket,
+  Layers, Users, Mic2, Beaker, Globe2, Grid3x3, Rocket, Radar,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
@@ -19,6 +19,7 @@ const main = [
   { title: "Portfolio", url: "/portfolio", icon: Briefcase },
   { title: "Watchlists", url: "/watchlists", icon: ListChecks },
   { title: "Screeners", url: "/screeners", icon: Filter },
+  { title: "Technical Scanner", url: "/scanner", icon: Radar },
 ];
 const research = [
   { title: "News", url: "/news", icon: Newspaper },
