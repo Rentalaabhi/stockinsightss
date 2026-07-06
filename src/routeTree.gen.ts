@@ -17,6 +17,7 @@ import { Route as AuthenticatedWatchlistsRouteImport } from './routes/_authentic
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedSebiRouteImport } from './routes/_authenticated/sebi'
 import { Route as AuthenticatedScreenersRouteImport } from './routes/_authenticated/screeners'
+import { Route as AuthenticatedScannerRouteImport } from './routes/_authenticated/scanner'
 import { Route as AuthenticatedPortfolioRouteImport } from './routes/_authenticated/portfolio'
 import { Route as AuthenticatedOptionsRouteImport } from './routes/_authenticated/options'
 import { Route as AuthenticatedNewsRouteImport } from './routes/_authenticated/news'
@@ -36,6 +37,7 @@ import { Route as AuthenticatedAiChatRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedAiAnalysisRouteImport } from './routes/_authenticated/ai-analysis'
 import { Route as ApiPublicSymbolsRouteImport } from './routes/api/public/symbols'
 import { Route as ApiPublicSearchRouteImport } from './routes/api/public/search'
+import { Route as ApiPublicScannerRouteImport } from './routes/api/public/scanner'
 import { Route as ApiPublicQuoteRouteImport } from './routes/api/public/quote'
 import { Route as ApiPublicOptionsRouteImport } from './routes/api/public/options'
 import { Route as ApiPublicNewsRouteImport } from './routes/api/public/news'
@@ -81,6 +83,11 @@ const AuthenticatedSebiRoute = AuthenticatedSebiRouteImport.update({
 const AuthenticatedScreenersRoute = AuthenticatedScreenersRouteImport.update({
   id: '/screeners',
   path: '/screeners',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedScannerRoute = AuthenticatedScannerRouteImport.update({
+  id: '/scanner',
+  path: '/scanner',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedPortfolioRoute = AuthenticatedPortfolioRouteImport.update({
@@ -180,6 +187,11 @@ const ApiPublicSearchRoute = ApiPublicSearchRouteImport.update({
   path: '/api/public/search',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicScannerRoute = ApiPublicScannerRouteImport.update({
+  id: '/api/public/scanner',
+  path: '/api/public/scanner',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicQuoteRoute = ApiPublicQuoteRouteImport.update({
   id: '/api/public/quote',
   path: '/api/public/quote',
@@ -237,6 +249,7 @@ export interface FileRoutesByFullPath {
   '/news': typeof AuthenticatedNewsRoute
   '/options': typeof AuthenticatedOptionsRoute
   '/portfolio': typeof AuthenticatedPortfolioRoute
+  '/scanner': typeof AuthenticatedScannerRoute
   '/screeners': typeof AuthenticatedScreenersRoute
   '/sebi': typeof AuthenticatedSebiRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -249,6 +262,7 @@ export interface FileRoutesByFullPath {
   '/api/public/news': typeof ApiPublicNewsRoute
   '/api/public/options': typeof ApiPublicOptionsRoute
   '/api/public/quote': typeof ApiPublicQuoteRoute
+  '/api/public/scanner': typeof ApiPublicScannerRoute
   '/api/public/search': typeof ApiPublicSearchRoute
   '/api/public/symbols': typeof ApiPublicSymbolsRoute
 }
@@ -272,6 +286,7 @@ export interface FileRoutesByTo {
   '/news': typeof AuthenticatedNewsRoute
   '/options': typeof AuthenticatedOptionsRoute
   '/portfolio': typeof AuthenticatedPortfolioRoute
+  '/scanner': typeof AuthenticatedScannerRoute
   '/screeners': typeof AuthenticatedScreenersRoute
   '/sebi': typeof AuthenticatedSebiRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -284,6 +299,7 @@ export interface FileRoutesByTo {
   '/api/public/news': typeof ApiPublicNewsRoute
   '/api/public/options': typeof ApiPublicOptionsRoute
   '/api/public/quote': typeof ApiPublicQuoteRoute
+  '/api/public/scanner': typeof ApiPublicScannerRoute
   '/api/public/search': typeof ApiPublicSearchRoute
   '/api/public/symbols': typeof ApiPublicSymbolsRoute
 }
@@ -309,6 +325,7 @@ export interface FileRoutesById {
   '/_authenticated/news': typeof AuthenticatedNewsRoute
   '/_authenticated/options': typeof AuthenticatedOptionsRoute
   '/_authenticated/portfolio': typeof AuthenticatedPortfolioRoute
+  '/_authenticated/scanner': typeof AuthenticatedScannerRoute
   '/_authenticated/screeners': typeof AuthenticatedScreenersRoute
   '/_authenticated/sebi': typeof AuthenticatedSebiRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
@@ -321,6 +338,7 @@ export interface FileRoutesById {
   '/api/public/news': typeof ApiPublicNewsRoute
   '/api/public/options': typeof ApiPublicOptionsRoute
   '/api/public/quote': typeof ApiPublicQuoteRoute
+  '/api/public/scanner': typeof ApiPublicScannerRoute
   '/api/public/search': typeof ApiPublicSearchRoute
   '/api/public/symbols': typeof ApiPublicSymbolsRoute
 }
@@ -346,6 +364,7 @@ export interface FileRouteTypes {
     | '/news'
     | '/options'
     | '/portfolio'
+    | '/scanner'
     | '/screeners'
     | '/sebi'
     | '/settings'
@@ -358,6 +377,7 @@ export interface FileRouteTypes {
     | '/api/public/news'
     | '/api/public/options'
     | '/api/public/quote'
+    | '/api/public/scanner'
     | '/api/public/search'
     | '/api/public/symbols'
   fileRoutesByTo: FileRoutesByTo
@@ -381,6 +401,7 @@ export interface FileRouteTypes {
     | '/news'
     | '/options'
     | '/portfolio'
+    | '/scanner'
     | '/screeners'
     | '/sebi'
     | '/settings'
@@ -393,6 +414,7 @@ export interface FileRouteTypes {
     | '/api/public/news'
     | '/api/public/options'
     | '/api/public/quote'
+    | '/api/public/scanner'
     | '/api/public/search'
     | '/api/public/symbols'
   id:
@@ -417,6 +439,7 @@ export interface FileRouteTypes {
     | '/_authenticated/news'
     | '/_authenticated/options'
     | '/_authenticated/portfolio'
+    | '/_authenticated/scanner'
     | '/_authenticated/screeners'
     | '/_authenticated/sebi'
     | '/_authenticated/settings'
@@ -429,6 +452,7 @@ export interface FileRouteTypes {
     | '/api/public/news'
     | '/api/public/options'
     | '/api/public/quote'
+    | '/api/public/scanner'
     | '/api/public/search'
     | '/api/public/symbols'
   fileRoutesById: FileRoutesById
@@ -444,6 +468,7 @@ export interface RootRouteChildren {
   ApiPublicNewsRoute: typeof ApiPublicNewsRoute
   ApiPublicOptionsRoute: typeof ApiPublicOptionsRoute
   ApiPublicQuoteRoute: typeof ApiPublicQuoteRoute
+  ApiPublicScannerRoute: typeof ApiPublicScannerRoute
   ApiPublicSearchRoute: typeof ApiPublicSearchRoute
   ApiPublicSymbolsRoute: typeof ApiPublicSymbolsRoute
 }
@@ -504,6 +529,13 @@ declare module '@tanstack/react-router' {
       path: '/screeners'
       fullPath: '/screeners'
       preLoaderRoute: typeof AuthenticatedScreenersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/scanner': {
+      id: '/_authenticated/scanner'
+      path: '/scanner'
+      fullPath: '/scanner'
+      preLoaderRoute: typeof AuthenticatedScannerRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/portfolio': {
@@ -639,6 +671,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicSearchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/scanner': {
+      id: '/api/public/scanner'
+      path: '/api/public/scanner'
+      fullPath: '/api/public/scanner'
+      preLoaderRoute: typeof ApiPublicScannerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/quote': {
       id: '/api/public/quote'
       path: '/api/public/quote'
@@ -709,6 +748,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedNewsRoute: typeof AuthenticatedNewsRoute
   AuthenticatedOptionsRoute: typeof AuthenticatedOptionsRoute
   AuthenticatedPortfolioRoute: typeof AuthenticatedPortfolioRoute
+  AuthenticatedScannerRoute: typeof AuthenticatedScannerRoute
   AuthenticatedScreenersRoute: typeof AuthenticatedScreenersRoute
   AuthenticatedSebiRoute: typeof AuthenticatedSebiRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
@@ -734,6 +774,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedNewsRoute: AuthenticatedNewsRoute,
   AuthenticatedOptionsRoute: AuthenticatedOptionsRoute,
   AuthenticatedPortfolioRoute: AuthenticatedPortfolioRoute,
+  AuthenticatedScannerRoute: AuthenticatedScannerRoute,
   AuthenticatedScreenersRoute: AuthenticatedScreenersRoute,
   AuthenticatedSebiRoute: AuthenticatedSebiRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
@@ -755,19 +796,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicNewsRoute: ApiPublicNewsRoute,
   ApiPublicOptionsRoute: ApiPublicOptionsRoute,
   ApiPublicQuoteRoute: ApiPublicQuoteRoute,
+  ApiPublicScannerRoute: ApiPublicScannerRoute,
   ApiPublicSearchRoute: ApiPublicSearchRoute,
   ApiPublicSymbolsRoute: ApiPublicSymbolsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
