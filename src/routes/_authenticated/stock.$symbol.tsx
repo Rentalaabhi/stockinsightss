@@ -1,5 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { markOnboardingStep } from "@/hooks/use-ui-prefs";
+import { useNavigate } from "@tanstack/react-router";
 import {
   Activity, ArrowLeft, ArrowRight, Bell, Brain, ChartCandlestick, Download, Plus, Sparkles,
   TrendingDown, TrendingUp,
@@ -194,6 +196,15 @@ function StockPage() {
     rsi: false, macd: false, adx: false, atr: false, obv: false,
   });
 
+  const nav = useNavigate();
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    markOnboardingStep("search");
+    const onScroll = () => setScrolled(window.scrollY > 220);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   const isIntraday = tf === "1D";
   const days = { "1D": 1, "1W": 7, "1M": 30, "3M": 90, "6M": 180, "1Y": 365, "5Y": 1825 }[tf];
 
@@ -334,14 +345,53 @@ function StockPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-5">
+      {/* sticky compact header */}
+      <div
+        className={`fixed inset-x-0 top-0 z-40 border-b border-border/50 bg-background/90 backdrop-blur-xl transition-transform duration-200 print:hidden ${
+          scrolled ? "translate-y-0" : "-translate-y-full"
+        }`}
+      >
+        <div className="mx-auto flex max-w-[1600px] items-center gap-3 px-4 py-2">
+          <div className="grid size-8 shrink-0 place-items-center rounded-lg border border-primary/30 bg-gradient-to-br from-primary/30 to-accent/30 font-display text-xs font-bold">
+            {stock.symbol.slice(0, 2)}
+          </div>
+          <div className="min-w-0">
+            <div className="truncate text-sm font-semibold leading-tight">{stock.name}</div>
+            <div className="font-mono text-[11px] text-muted-foreground">{stock.symbol} • NSE</div>
+          </div>
+          <div className="ml-3 flex items-baseline gap-2">
+            <span className="font-mono text-base font-bold">{fmtINR(stock.price)}</span>
+            <span className={`font-mono text-xs ${up ? "text-bull" : "text-bear"}`}>
+              {up ? "+" : ""}{stock.changePct.toFixed(2)}%
+            </span>
+          </div>
+          <div className="ml-auto flex gap-2">
+            <Button variant="outline" size="sm" className="h-8 border-border/60 bg-card/40"
+              onClick={() => { markOnboardingStep("alert"); nav({ to: "/alerts" }); }}>
+              <Bell className="size-3.5 sm:mr-1.5" /><span className="hidden sm:inline">Alert</span>
+            </Button>
+            <Button size="sm" className="h-8 bg-primary text-primary-foreground hover:bg-primary/90"
+              onClick={() => { markOnboardingStep("watchlist"); nav({ to: "/watchlists" }); }}>
+              <Plus className="size-3.5 sm:mr-1.5" /><span className="hidden sm:inline">Watchlist</span>
+            </Button>
+          </div>
+        </div>
+      </div>
+
       {/* breadcrumb / back */}
       <div className="flex items-center justify-between">
         <Link to="/dashboard" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="size-4" /> Back to dashboard
         </Link>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" className="border-border/60 bg-card/40"><Bell className="size-4 mr-1.5" /> Alert</Button>
-          <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90 glow-primary"><Plus className="size-4 mr-1.5" /> Watchlist</Button>
+          <Button variant="outline" size="sm" className="border-border/60 bg-card/40"
+            onClick={() => { markOnboardingStep("alert"); nav({ to: "/alerts" }); }}>
+            <Bell className="size-4 mr-1.5" /> Alert
+          </Button>
+          <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90 glow-primary"
+            onClick={() => { markOnboardingStep("watchlist"); nav({ to: "/watchlists" }); }}>
+            <Plus className="size-4 mr-1.5" /> Watchlist
+          </Button>
         </div>
       </div>
 
