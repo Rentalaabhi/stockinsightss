@@ -44,6 +44,17 @@ function SettingsPage() {
       </Card>
 
       <Card className="glass-panel space-y-4 p-5">
+        <h2 className="font-display text-lg font-semibold">Appearance</h2>
+        <div className="flex items-center justify-between rounded-lg border border-border/40 p-3">
+          <div>
+            <div className="font-medium">Compact density</div>
+            <div className="text-xs text-muted-foreground">Tighter padding and smaller type — more rows on screen for data-heavy views.</div>
+          </div>
+          <Switch checked={density === "compact"} onCheckedChange={(v) => setDensity(v ? "compact" : "comfortable")} />
+        </div>
+      </Card>
+
+      <Card className="glass-panel space-y-4 p-5">
         <h2 className="font-display text-lg font-semibold">Preferences</h2>
         {[
           { label: "Dark Mode", val: dark, set: setDark, hint: "Premium dark theme optimised for long sessions." },
