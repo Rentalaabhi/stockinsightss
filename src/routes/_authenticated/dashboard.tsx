@@ -3,6 +3,9 @@ import {
   Activity, ArrowRight, Brain, Newspaper, TrendingDown, TrendingUp, Zap, Calendar, Shield,
 } from "lucide-react";
 import { MarketTicker } from "@/components/MarketTicker";
+import { OnboardingChecklist } from "@/components/OnboardingChecklist";
+import { DashboardCustomizer } from "@/components/DashboardCustomizer";
+import { useDashboardLayout } from "@/hooks/use-ui-prefs";
 import {
   INDICES, SECTORS, NEWS, ECON_EVENTS, CORPORATE_ACTIONS, SEBI_NOTICES,
   topGainers, topLosers, trending, generateCandles, fmtINR, fmtCr,
@@ -17,6 +20,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 });
 
 function Dashboard() {
+  const { visible, toggle, reset, ready } = useDashboardLayout();
   const niftyCandles = generateCandles("NIFTY", 90, 24600).map((c) => ({
     t: c.t, price: c.c,
   }));
@@ -30,7 +34,15 @@ function Dashboard() {
     <div className="flex flex-col">
       <MarketTicker />
       <div className="p-4 md:p-6 space-y-5">
+        <div className="flex items-center justify-between">
+          <h1 className="font-display text-xl font-bold">Market Dashboard</h1>
+          <DashboardCustomizer visible={visible} toggle={toggle} reset={reset} />
+        </div>
+
+        <OnboardingChecklist />
+
         {/* indices */}
+        {ready && visible.indices && (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
           {INDICES.map((i) => {
             const up = i.changePct >= 0;
@@ -46,10 +58,13 @@ function Dashboard() {
             );
           })}
         </div>
+        )}
 
         {/* main grid */}
+        {ready && (visible.chart || visible.pulse) && (
         <div className="grid lg:grid-cols-3 gap-5">
           {/* NIFTY chart */}
+          {visible.chart && (
           <div className="lg:col-span-2 glass rounded-2xl p-5">
             <div className="flex items-center justify-between">
               <div>
@@ -89,8 +104,10 @@ function Dashboard() {
               </ResponsiveContainer>
             </div>
           </div>
+          )}
 
           {/* AI summary */}
+          {visible.pulse && (
           <div className="glass-strong rounded-2xl p-5 border-primary/30 relative overflow-hidden">
             <div className="absolute -top-12 -right-12 size-40 rounded-full bg-primary/15 blur-3xl" />
             <div className="relative">
@@ -123,9 +140,12 @@ function Dashboard() {
               </Link>
             </div>
           </div>
+          )}
         </div>
+        )}
 
         {/* movers, breadth */}
+        {ready && visible.movers && (
         <div className="grid lg:grid-cols-4 gap-5">
           <MoversList title="Top Gainers" icon={<TrendingUp className="size-4 text-bull" />} rows={topGainers(5)} />
           <MoversList title="Top Losers" icon={<TrendingDown className="size-4 text-bear" />} rows={topLosers(5)} />
@@ -148,9 +168,12 @@ function Dashboard() {
             </div>
           </div>
         </div>
+        )}
 
         {/* sectors heatmap + news */}
+        {ready && (visible.sectors || visible.news) && (
         <div className="grid lg:grid-cols-3 gap-5">
+          {visible.sectors && (
           <div className="lg:col-span-2 glass rounded-2xl p-5">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-semibold">Sector Heatmap</h3>
@@ -171,7 +194,9 @@ function Dashboard() {
               </ResponsiveContainer>
             </div>
           </div>
+          )}
 
+          {visible.news && (
           <div className="glass rounded-2xl p-5">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2"><Newspaper className="size-4 text-primary" /><h3 className="font-semibold">Live News</h3></div>
@@ -192,9 +217,12 @@ function Dashboard() {
               ))}
             </ul>
           </div>
+          )}
         </div>
+        )}
 
         {/* corporate + economic + sebi */}
+        {ready && visible.calendars && (
         <div className="grid md:grid-cols-3 gap-5">
           <Panel title="Corporate Actions" icon={<Calendar className="size-4 text-accent" />}>
             <ul className="divide-y divide-border/30">
@@ -245,6 +273,7 @@ function Dashboard() {
             </ul>
           </Panel>
         </div>
+        )}
       </div>
     </div>
   );
