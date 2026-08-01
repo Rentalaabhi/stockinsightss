@@ -180,3 +180,12 @@
   50% { transform: translateY(-6px); }
 }
 @utility animate-float { animation: float-y 5s ease-in-out infinite; }
+
+/* ---------- density (compact / comfortable) ---------- */
+html[data-density="compact"] {
+  font-size: 14px;
+}
+html[data-density="compact"] table :is(th, td) {
+  padding-top: 0.3rem;
+  padding-bottom: 0.3rem;
+}
