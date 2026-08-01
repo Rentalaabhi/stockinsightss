@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { markOnboardingStep } from "@/hooks/use-ui-prefs";
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -33,6 +34,7 @@ function AlertsPage() {
 
   const persist = (a: Alert[]) => { setAlerts(a); if (typeof window !== "undefined") localStorage.setItem(KEY, JSON.stringify(a)); };
   const add = () => {
+    markOnboardingStep("alert");
     const s = sym.trim().toUpperCase(); const p = Number(price);
     if (!s || !p) return;
     persist([{ id: Date.now(), symbol: s, condition: cond, price: p, created: "just now" }, ...alerts]);

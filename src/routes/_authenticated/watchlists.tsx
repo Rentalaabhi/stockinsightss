@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { markOnboardingStep } from "@/hooks/use-ui-prefs";
 import { useMemo, useState } from "react";
 import { findStock, fmtINR } from "@/lib/market-data";
 import { NSE_DIRECTORY_UNIQUE } from "@/lib/nse-directory";
@@ -38,6 +39,7 @@ function WatchlistsPage() {
 
   const save = (l: WL[]) => { setLists(l); if (typeof window !== "undefined") localStorage.setItem(KEY, JSON.stringify(l)); };
   const addSym = (raw: string) => {
+    markOnboardingStep("watchlist");
     const s = raw.trim().toUpperCase();
     if (!s || !lists[active]) return;
     const next = [...lists];
