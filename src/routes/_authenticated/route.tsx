@@ -4,6 +4,8 @@ import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { TopBar } from "@/components/TopBar";
 import { CommandPalette } from "@/components/CommandPalette";
+import { MobileBottomNav } from "@/components/MobileBottomNav";
+import { useDensity } from "@/hooks/use-ui-prefs";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -16,18 +18,20 @@ export const Route = createFileRoute("/_authenticated")({
 });
 
 function AuthedShell() {
+  useDensity();
   return (
     <SidebarProvider>
       <div className="flex min-h-screen w-full">
         <AppSidebar />
         <SidebarInset className="flex flex-col">
           <TopBar />
-          <main className="flex-1">
+          <main className="flex-1 pb-16 md:pb-0">
             <Outlet />
           </main>
         </SidebarInset>
       </div>
       <CommandPalette />
+      <MobileBottomNav />
     </SidebarProvider>
   );
 }

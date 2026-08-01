@@ -8,6 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { Settings as SettingsIcon, LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useDensity } from "@/hooks/use-ui-prefs";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   component: SettingsPage,
@@ -19,6 +20,7 @@ function SettingsPage() {
   const [dark, setDark] = useState(true);
   const [alerts, setAlerts] = useState(true);
   const [news, setNews] = useState(true);
+  const { density, setDensity } = useDensity();
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? ""));
@@ -41,6 +43,17 @@ function SettingsPage() {
         <h2 className="font-display text-lg font-semibold">Account</h2>
         <div className="space-y-2"><Label>Email</Label><Input value={email} disabled /></div>
         <Button variant="destructive" onClick={signOut} className="gap-2"><LogOut className="size-4" /> Sign Out</Button>
+      </Card>
+
+      <Card className="glass-panel space-y-4 p-5">
+        <h2 className="font-display text-lg font-semibold">Appearance</h2>
+        <div className="flex items-center justify-between rounded-lg border border-border/40 p-3">
+          <div>
+            <div className="font-medium">Compact density</div>
+            <div className="text-xs text-muted-foreground">Tighter padding and smaller type — more rows on screen for data-heavy views.</div>
+          </div>
+          <Switch checked={density === "compact"} onCheckedChange={(v) => setDensity(v ? "compact" : "comfortable")} />
+        </div>
       </Card>
 
       <Card className="glass-panel space-y-4 p-5">
