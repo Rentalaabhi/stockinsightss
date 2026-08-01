@@ -8,6 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { Settings as SettingsIcon, LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useDensity } from "@/hooks/use-ui-prefs";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   component: SettingsPage,
@@ -19,6 +20,7 @@ function SettingsPage() {
   const [dark, setDark] = useState(true);
   const [alerts, setAlerts] = useState(true);
   const [news, setNews] = useState(true);
+  const { density, setDensity } = useDensity();
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? ""));
