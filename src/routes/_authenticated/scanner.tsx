@@ -28,7 +28,7 @@ type Row = {
   symbol: string; name?: string; price: number; changePct: number;
   rsi: number; volume: number; avgVolume: number; signals: Signal[]; score: number;
 };
-type Resp = { rows: Row[]; universe: string; count: number; ts: number; error?: string };
+type Resp = { rows: Row[]; universe: string; count: number; ts: number; error?: string; live?: number; modeled?: number };
 
 const SIGNAL_META: Record<Signal["type"], { label: string; className: string; bullish: boolean }> = {
   breakout:         { label: "Breakout",       className: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30", bullish: true },
@@ -109,6 +109,20 @@ function ScannerPage() {
           <p className="text-sm text-muted-foreground">
             Breakouts · RSI divergences · MACD crossovers · Volume spikes — ranked by signal strength.
           </p>
+          {data && !loading && (
+            <div className="mt-1.5 flex items-center gap-2 text-[11px]">
+              {(data.live ?? 0) > 0 && (
+                <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
+                  {data.live} live quotes
+                </Badge>
+              )}
+              {(data.modeled ?? 0) > 0 && (
+                <Badge variant="outline" className="border-amber-500/30 bg-amber-500/10 text-amber-400" title="Upstream rate-limited; these use Nova's market model">
+                  {data.modeled} modeled (feed throttled)
+                </Badge>
+              )}
+            </div>
+          )}
         </div>
         <div className="flex items-center gap-2">
           <Select value={universe} onValueChange={(v) => setUniverse(v as "nifty50" | "all")}>
