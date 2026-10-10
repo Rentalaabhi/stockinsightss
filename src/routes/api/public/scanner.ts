@@ -13,7 +13,7 @@ const CORS = {
   "Cache-Control": "public, max-age=300",
 };
 
-type CacheEntry = { at: number; rows: ScanRow[] };
+type CacheEntry = { at: number; rows: { rows: ScanRow[]; live: number; modeled: number } };
 const CACHE = new Map<string, CacheEntry>();
 const TTL_MS = 10 * 60 * 1000;
 
@@ -94,9 +94,9 @@ export const Route = createFileRoute("/api/public/scanner")({
         const url = new URL(request.url);
         const universe = url.searchParams.get("universe") ?? "nifty50";
         try {
-          const rows = await scan(universe);
+          const { rows, live, modeled } = await scan(universe);
           return Response.json(
-            { rows, universe, count: rows.length, ts: Date.now() },
+            { rows, universe, count: rows.length, live, modeled, ts: Date.now() },
             { headers: { ...CORS, "Content-Type": "application/json" } },
           );
         } catch (e) {
