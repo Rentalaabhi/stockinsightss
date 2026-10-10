@@ -34,7 +34,7 @@ function getUniverse(kind: string): { symbol: string; name: string }[] {
   return NSE_DIRECTORY_UNIQUE.map((e) => ({ symbol: e.symbol, name: e.name }));
 }
 
-async function fetchBars(symbol: string): Promise<Bar[] | null> {
+async function fetchLiveBars(symbol: string): Promise<Bar[] | null> {
   try {
     const res = await yfChart(`${symbol}.NS`, "6mo", "1d");
     if (!res?.timestamp || !res.indicators.quote[0]) return null;
@@ -49,27 +49,41 @@ async function fetchBars(symbol: string): Promise<Bar[] | null> {
   } catch { return null; }
 }
 
-async function scan(universe: string): Promise<ScanRow[]> {
+// Yahoo aggressively rate-limits datacenter IPs (429). When live bars are
+// unavailable, fall back to the deterministic market model so the scanner
+// always returns ranked results instead of an empty table.
+function modelBars(symbol: string): Bar[] {
+  const base = findStock(symbol)?.price ?? 1000;
+  return generateCandles(symbol, 130, base).map((c) => ({ ...c }));
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function scan(universe: string): Promise<{ rows: ScanRow[]; live: number; modeled: number }> {
   const cached = CACHE.get(universe);
   if (cached && Date.now() - cached.at < TTL_MS) return cached.rows;
 
   const stocks = getUniverse(universe);
   const rows: ScanRow[] = [];
-  const CAP = 8;
+  let live = 0, modeled = 0;
+  const CAP = 4;
   for (let i = 0; i < stocks.length; i += CAP) {
     const batch = stocks.slice(i, i + CAP);
     const results = await Promise.allSettled(
       batch.map(async (s) => {
-        const bars = await fetchBars(s.symbol);
-        if (!bars) return null;
+        let bars = await fetchLiveBars(s.symbol);
+        if (bars) live++;
+        else { bars = modelBars(s.symbol); modeled++; }
         return runScan(s.symbol, s.name, bars);
       }),
     );
     for (const r of results) if (r.status === "fulfilled" && r.value) rows.push(r.value);
+    if (i + CAP < stocks.length) await sleep(250);
   }
   rows.sort((a, b) => b.score - a.score);
-  CACHE.set(universe, { at: Date.now(), rows });
-  return rows;
+  const out = { rows, live, modeled };
+  CACHE.set(universe, { at: Date.now(), rows: out });
+  return out;
 }
 
 export const Route = createFileRoute("/api/public/scanner")({
