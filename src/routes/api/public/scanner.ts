@@ -4,6 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { yfChart } from "@/lib/yahoo.server";
 import { runScan, type ScanRow, type Bar } from "@/lib/indicators.server";
 import { NSE_DIRECTORY_UNIQUE } from "@/lib/nse-directory";
+import { generateCandles, findStock } from "@/lib/market-data";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
