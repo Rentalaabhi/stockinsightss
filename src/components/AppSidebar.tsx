@@ -59,7 +59,13 @@ export function AppSidebar() {
                     ? "bg-gradient-to-r from-primary/20 to-accent/10 text-foreground border border-primary/30 [&>svg]:text-primary"
                     : "hover:bg-sidebar-accent/50"}
                 >
-                  <Link to={item.url as string} className="flex items-center gap-3">
+                  <Link
+                    to={item.url as string}
+                    className="flex items-center gap-3"
+                    onClick={() => {
+                      if (isMobile) setOpenMobile(false);
+                    }}
+                  >
                     <item.icon className="size-4" />
                     {!collapsed && <span className="font-medium">{item.title}</span>}
                   </Link>
