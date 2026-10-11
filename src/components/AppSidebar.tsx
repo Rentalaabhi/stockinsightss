@@ -81,7 +81,7 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border/60">
       <SidebarHeader className="border-b border-sidebar-border/50 px-4 py-4">
-        <Link to="/" className="flex items-center gap-2.5">
+        <Link to="/" className="flex items-center gap-2.5" onClick={() => { if (isMobile) setOpenMobile(false); }}>
           <div className="relative grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary to-accent glow-primary">
             <Sparkles className="size-4 text-primary-foreground" />
           </div>
