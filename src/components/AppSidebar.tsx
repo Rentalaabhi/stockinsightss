@@ -39,7 +39,7 @@ const tools = [
 ];
 
 export function AppSidebar() {
-  const { state } = useSidebar();
+  const { state, isMobile, setOpenMobile } = useSidebar();
   const collapsed = state === "collapsed";
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
@@ -59,7 +59,13 @@ export function AppSidebar() {
                     ? "bg-gradient-to-r from-primary/20 to-accent/10 text-foreground border border-primary/30 [&>svg]:text-primary"
                     : "hover:bg-sidebar-accent/50"}
                 >
-                  <Link to={item.url as string} className="flex items-center gap-3">
+                  <Link
+                    to={item.url as string}
+                    className="flex items-center gap-3"
+                    onClick={() => {
+                      if (isMobile) setOpenMobile(false);
+                    }}
+                  >
                     <item.icon className="size-4" />
                     {!collapsed && <span className="font-medium">{item.title}</span>}
                   </Link>
@@ -75,7 +81,7 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border/60">
       <SidebarHeader className="border-b border-sidebar-border/50 px-4 py-4">
-        <Link to="/" className="flex items-center gap-2.5">
+        <Link to="/" className="flex items-center gap-2.5" onClick={() => { if (isMobile) setOpenMobile(false); }}>
           <div className="relative grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary to-accent glow-primary">
             <Sparkles className="size-4 text-primary-foreground" />
           </div>
