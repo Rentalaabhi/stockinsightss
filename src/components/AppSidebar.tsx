@@ -2,7 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import {
   LayoutDashboard, LineChart, Brain, Briefcase, ListChecks, Filter, GitCompare,
   Newspaper, CalendarClock, Shield, MessageSquare, Bell, Settings, Sparkles,
-  Layers, Users, Mic2, Beaker, Globe2, Grid3x3, Rocket, Radar,
+  Layers, Users, Mic2, Beaker, Globe2, Grid3x3, Rocket, Radar, ChartNoAxesCombined,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
@@ -20,6 +20,7 @@ const main = [
   { title: "Watchlists", url: "/watchlists", icon: ListChecks },
   { title: "Screeners", url: "/screeners", icon: Filter },
   { title: "Technical Scanner", url: "/scanner", icon: Radar },
+  { title: "Developer analytics", url: "/developer-analytics", icon: ChartNoAxesCombined },
 ];
 const research = [
   { title: "News", url: "/news", icon: Newspaper },
@@ -38,10 +39,13 @@ const tools = [
   { title: "Settings", url: "/settings", icon: Settings },
 ];
 
-export function AppSidebar() {
+export function AppSidebar({ userEmail }: { userEmail?: string }) {
   const { state, isMobile, setOpenMobile } = useSidebar();
   const collapsed = state === "collapsed";
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const visibleMain = main.filter((item) =>
+    item.title !== "Developer analytics" || userEmail?.toLowerCase() === "rentalaabhi@gmail.com",
+  );
 
   const renderGroup = (label: string, items: typeof main) => (
     <SidebarGroup>
@@ -94,7 +98,7 @@ export function AppSidebar() {
         </Link>
       </SidebarHeader>
       <SidebarContent>
-        {renderGroup("Workspace", main)}
+        {renderGroup("Workspace", visibleMain)}
         {renderGroup("Research", research)}
         {renderGroup("Tools", tools)}
       </SidebarContent>

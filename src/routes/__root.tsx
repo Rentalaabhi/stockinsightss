@@ -1,11 +1,12 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet, Link, createRootRouteWithContext, useRouter,
-  HeadContent, Scripts,
+  HeadContent, Scripts, useRouterState,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -86,6 +87,39 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const lastTrackedPath = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (lastTrackedPath.current === pathname) return;
+    lastTrackedPath.current = pathname;
+
+    try {
+      const storageKey = "nova-analytics-session";
+      let sessionId = window.sessionStorage.getItem(storageKey);
+      if (!sessionId) {
+        sessionId = window.crypto.randomUUID();
+        window.sessionStorage.setItem(storageKey, sessionId);
+      }
+
+      let referrerHost = "Direct";
+      if (document.referrer) {
+        const parsedReferrer = new URL(document.referrer);
+        if (parsedReferrer.hostname && parsedReferrer.hostname !== window.location.hostname) {
+          referrerHost = parsedReferrer.hostname.slice(0, 253);
+        }
+      }
+
+      void supabase.from("analytics_pageviews").insert({
+        session_id: sessionId,
+        path: pathname.slice(0, 256),
+        referrer_host: referrerHost,
+      });
+    } catch {
+      // Analytics is best-effort and must never interrupt navigation.
+    }
+  }, [pathname]);
+
   return (
     <QueryClientProvider client={queryClient}>
       <Outlet />
