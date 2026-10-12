@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Application analytics
+- Keep visitor tracking minimal and append-only; return aggregate reports only through a database function that verifies the caller's protected role, so raw events and reports cannot be read by visitors.
