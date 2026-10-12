@@ -19,10 +19,11 @@ export const Route = createFileRoute("/_authenticated")({
 
 function AuthedShell() {
   useDensity();
+  const { user } = Route.useRouteContext();
   return (
     <SidebarProvider>
       <div className="flex min-h-screen w-full">
-        <AppSidebar />
+        <AppSidebar userEmail={user.email} />
         <SidebarInset className="flex flex-col">
           <TopBar />
           <main className="flex-1 pb-16 md:pb-0">
