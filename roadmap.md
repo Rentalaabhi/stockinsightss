@@ -2,4 +2,4 @@
 - [x] Add protected role and private aggregate analytics storage.
 - [x] Add discreet Workspace navigation and first-party visitor tracking.
 - [x] Build date-filtered visits, source, and popular-pages report.
-- [ ] Verify admin-only visibility, page tracking, and app build.
+- [x] Verify admin-only visibility, page tracking, and app build.
