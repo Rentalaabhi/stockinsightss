@@ -9,103 +9,126 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AuthenticatedAiAnalysisRouteImport } from './routes/_authenticated/ai-analysis'
-import { Route as AuthenticatedAiChatRouteImport } from './routes/_authenticated/ai-chat'
-import { Route as AuthenticatedAlertsRouteImport } from './routes/_authenticated/alerts'
-import { Route as AuthenticatedBacktestRouteImport } from './routes/_authenticated/backtest'
-import { Route as AuthenticatedCompareRouteImport } from './routes/_authenticated/compare'
-import { Route as AuthenticatedCorporateActionsRouteImport } from './routes/_authenticated/corporate-actions'
-import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
-import { Route as AuthenticatedDeveloperAnalyticsRouteImport } from './routes/_authenticated/developer-analytics'
-import { Route as AuthenticatedEarningsRouteImport } from './routes/_authenticated/earnings'
-import { Route as AuthenticatedEconomicCalendarRouteImport } from './routes/_authenticated/economic-calendar'
-import { Route as AuthenticatedFlowsRouteImport } from './routes/_authenticated/flows'
-import { Route as AuthenticatedGlobalRouteImport } from './routes/_authenticated/global'
-import { Route as AuthenticatedHeatmapRouteImport } from './routes/_authenticated/heatmap'
-import { Route as AuthenticatedIpoRouteImport } from './routes/_authenticated/ipo'
-import { Route as AuthenticatedMarketsRouteImport } from './routes/_authenticated/markets'
-import { Route as AuthenticatedNewsRouteImport } from './routes/_authenticated/news'
-import { Route as AuthenticatedOptionsRouteImport } from './routes/_authenticated/options'
-import { Route as AuthenticatedPortfolioRouteImport } from './routes/_authenticated/portfolio'
-import { Route as AuthenticatedScannerRouteImport } from './routes/_authenticated/scanner'
-import { Route as AuthenticatedScreenersRouteImport } from './routes/_authenticated/screeners'
-import { Route as AuthenticatedSebiRouteImport } from './routes/_authenticated/sebi'
-import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
-import { Route as AuthenticatedWatchlistsRouteImport } from './routes/_authenticated/watchlists'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
-import { Route as AuthenticatedStockSymbolRouteImport } from './routes/_authenticated/stock.$symbol'
-import { Route as ApiPublicChartRouteImport } from './routes/api/public/chart'
-import { Route as ApiPublicFlowsRouteImport } from './routes/api/public/flows'
-import { Route as ApiPublicIpoRouteImport } from './routes/api/public/ipo'
-import { Route as ApiPublicNewsRouteImport } from './routes/api/public/news'
-import { Route as ApiPublicOptionsRouteImport } from './routes/api/public/options'
-import { Route as ApiPublicQuoteRouteImport } from './routes/api/public/quote'
-import { Route as ApiPublicScannerRouteImport } from './routes/api/public/scanner'
-import { Route as ApiPublicSearchRouteImport } from './routes/api/public/search'
+import { Route as AuthenticatedWatchlistsRouteImport } from './routes/_authenticated/watchlists'
+import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as AuthenticatedSebiRouteImport } from './routes/_authenticated/sebi'
+import { Route as AuthenticatedScreenersRouteImport } from './routes/_authenticated/screeners'
+import { Route as AuthenticatedScannerRouteImport } from './routes/_authenticated/scanner'
+import { Route as AuthenticatedPortfolioRouteImport } from './routes/_authenticated/portfolio'
+import { Route as AuthenticatedOptionsRouteImport } from './routes/_authenticated/options'
+import { Route as AuthenticatedNewsRouteImport } from './routes/_authenticated/news'
+import { Route as AuthenticatedMarketsRouteImport } from './routes/_authenticated/markets'
+import { Route as AuthenticatedIpoRouteImport } from './routes/_authenticated/ipo'
+import { Route as AuthenticatedHeatmapRouteImport } from './routes/_authenticated/heatmap'
+import { Route as AuthenticatedGlobalRouteImport } from './routes/_authenticated/global'
+import { Route as AuthenticatedFlowsRouteImport } from './routes/_authenticated/flows'
+import { Route as AuthenticatedEconomicCalendarRouteImport } from './routes/_authenticated/economic-calendar'
+import { Route as AuthenticatedEarningsRouteImport } from './routes/_authenticated/earnings'
+import { Route as AuthenticatedDeveloperAnalyticsRouteImport } from './routes/_authenticated/developer-analytics'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedCorporateActionsRouteImport } from './routes/_authenticated/corporate-actions'
+import { Route as AuthenticatedCompareRouteImport } from './routes/_authenticated/compare'
+import { Route as AuthenticatedBacktestRouteImport } from './routes/_authenticated/backtest'
+import { Route as AuthenticatedAlertsRouteImport } from './routes/_authenticated/alerts'
+import { Route as AuthenticatedAiChatRouteImport } from './routes/_authenticated/ai-chat'
+import { Route as AuthenticatedAiAnalysisRouteImport } from './routes/_authenticated/ai-analysis'
 import { Route as ApiPublicSymbolsRouteImport } from './routes/api/public/symbols'
+import { Route as ApiPublicSearchRouteImport } from './routes/api/public/search'
+import { Route as ApiPublicScannerRouteImport } from './routes/api/public/scanner'
+import { Route as ApiPublicQuoteRouteImport } from './routes/api/public/quote'
+import { Route as ApiPublicOptionsRouteImport } from './routes/api/public/options'
+import { Route as ApiPublicNewsRouteImport } from './routes/api/public/news'
+import { Route as ApiPublicIpoRouteImport } from './routes/api/public/ipo'
+import { Route as ApiPublicFlowsRouteImport } from './routes/api/public/flows'
+import { Route as ApiPublicChartRouteImport } from './routes/api/public/chart'
+import { Route as AuthenticatedStockSymbolRouteImport } from './routes/_authenticated/stock.$symbol'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAiAnalysisRoute = AuthenticatedAiAnalysisRouteImport.update({
-  id: '/ai-analysis',
-  path: '/ai-analysis',
+const ApiChatRoute = ApiChatRouteImport.update({
+  id: '/api/chat',
+  path: '/api/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedWatchlistsRoute = AuthenticatedWatchlistsRouteImport.update({
+  id: '/watchlists',
+  path: '/watchlists',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedAiChatRoute = AuthenticatedAiChatRouteImport.update({
-  id: '/ai-chat',
-  path: '/ai-chat',
+const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedAlertsRoute = AuthenticatedAlertsRouteImport.update({
-  id: '/alerts',
-  path: '/alerts',
+const AuthenticatedSebiRoute = AuthenticatedSebiRouteImport.update({
+  id: '/sebi',
+  path: '/sebi',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedBacktestRoute = AuthenticatedBacktestRouteImport.update({
-  id: '/backtest',
-  path: '/backtest',
+const AuthenticatedScreenersRoute = AuthenticatedScreenersRouteImport.update({
+  id: '/screeners',
+  path: '/screeners',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedCompareRoute = AuthenticatedCompareRouteImport.update({
-  id: '/compare',
-  path: '/compare',
+const AuthenticatedScannerRoute = AuthenticatedScannerRouteImport.update({
+  id: '/scanner',
+  path: '/scanner',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedCorporateActionsRoute =
-  AuthenticatedCorporateActionsRouteImport.update({
-    id: '/corporate-actions',
-    path: '/corporate-actions',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
+const AuthenticatedPortfolioRoute = AuthenticatedPortfolioRouteImport.update({
+  id: '/portfolio',
+  path: '/portfolio',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedDeveloperAnalyticsRoute =
-  AuthenticatedDeveloperAnalyticsRouteImport.update({
-    id: '/developer-analytics',
-    path: '/developer-analytics',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedEarningsRoute = AuthenticatedEarningsRouteImport.update({
-  id: '/earnings',
-  path: '/earnings',
+const AuthenticatedOptionsRoute = AuthenticatedOptionsRouteImport.update({
+  id: '/options',
+  path: '/options',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedNewsRoute = AuthenticatedNewsRouteImport.update({
+  id: '/news',
+  path: '/news',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMarketsRoute = AuthenticatedMarketsRouteImport.update({
+  id: '/markets',
+  path: '/markets',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedIpoRoute = AuthenticatedIpoRouteImport.update({
+  id: '/ipo',
+  path: '/ipo',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedHeatmapRoute = AuthenticatedHeatmapRouteImport.update({
+  id: '/heatmap',
+  path: '/heatmap',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedGlobalRoute = AuthenticatedGlobalRouteImport.update({
+  id: '/global',
+  path: '/global',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedFlowsRoute = AuthenticatedFlowsRouteImport.update({
+  id: '/flows',
+  path: '/flows',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedEconomicCalendarRoute =
@@ -114,74 +137,96 @@ const AuthenticatedEconomicCalendarRoute =
     path: '/economic-calendar',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedFlowsRoute = AuthenticatedFlowsRouteImport.update({
-  id: '/flows',
-  path: '/flows',
+const AuthenticatedEarningsRoute = AuthenticatedEarningsRouteImport.update({
+  id: '/earnings',
+  path: '/earnings',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedGlobalRoute = AuthenticatedGlobalRouteImport.update({
-  id: '/global',
-  path: '/global',
+const AuthenticatedDeveloperAnalyticsRoute =
+  AuthenticatedDeveloperAnalyticsRouteImport.update({
+    id: '/developer-analytics',
+    path: '/developer-analytics',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedHeatmapRoute = AuthenticatedHeatmapRouteImport.update({
-  id: '/heatmap',
-  path: '/heatmap',
+const AuthenticatedCorporateActionsRoute =
+  AuthenticatedCorporateActionsRouteImport.update({
+    id: '/corporate-actions',
+    path: '/corporate-actions',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCompareRoute = AuthenticatedCompareRouteImport.update({
+  id: '/compare',
+  path: '/compare',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedIpoRoute = AuthenticatedIpoRouteImport.update({
-  id: '/ipo',
-  path: '/ipo',
+const AuthenticatedBacktestRoute = AuthenticatedBacktestRouteImport.update({
+  id: '/backtest',
+  path: '/backtest',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedMarketsRoute = AuthenticatedMarketsRouteImport.update({
-  id: '/markets',
-  path: '/markets',
+const AuthenticatedAlertsRoute = AuthenticatedAlertsRouteImport.update({
+  id: '/alerts',
+  path: '/alerts',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedNewsRoute = AuthenticatedNewsRouteImport.update({
-  id: '/news',
-  path: '/news',
+const AuthenticatedAiChatRoute = AuthenticatedAiChatRouteImport.update({
+  id: '/ai-chat',
+  path: '/ai-chat',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedOptionsRoute = AuthenticatedOptionsRouteImport.update({
-  id: '/options',
-  path: '/options',
+const AuthenticatedAiAnalysisRoute = AuthenticatedAiAnalysisRouteImport.update({
+  id: '/ai-analysis',
+  path: '/ai-analysis',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedPortfolioRoute = AuthenticatedPortfolioRouteImport.update({
-  id: '/portfolio',
-  path: '/portfolio',
-  getParentRoute: () => AuthenticatedRouteRoute,
+const ApiPublicSymbolsRoute = ApiPublicSymbolsRouteImport.update({
+  id: '/api/public/symbols',
+  path: '/api/public/symbols',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedScannerRoute = AuthenticatedScannerRouteImport.update({
-  id: '/scanner',
-  path: '/scanner',
-  getParentRoute: () => AuthenticatedRouteRoute,
+const ApiPublicSearchRoute = ApiPublicSearchRouteImport.update({
+  id: '/api/public/search',
+  path: '/api/public/search',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedScreenersRoute = AuthenticatedScreenersRouteImport.update({
-  id: '/screeners',
-  path: '/screeners',
-  getParentRoute: () => AuthenticatedRouteRoute,
+const ApiPublicScannerRoute = ApiPublicScannerRouteImport.update({
+  id: '/api/public/scanner',
+  path: '/api/public/scanner',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedSebiRoute = AuthenticatedSebiRouteImport.update({
-  id: '/sebi',
-  path: '/sebi',
-  getParentRoute: () => AuthenticatedRouteRoute,
+const ApiPublicQuoteRoute = ApiPublicQuoteRouteImport.update({
+  id: '/api/public/quote',
+  path: '/api/public/quote',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => AuthenticatedRouteRoute,
+const ApiPublicOptionsRoute = ApiPublicOptionsRouteImport.update({
+  id: '/api/public/options',
+  path: '/api/public/options',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedWatchlistsRoute = AuthenticatedWatchlistsRouteImport.update({
-  id: '/watchlists',
-  path: '/watchlists',
-  getParentRoute: () => AuthenticatedRouteRoute,
+const ApiPublicNewsRoute = ApiPublicNewsRouteImport.update({
+  id: '/api/public/news',
+  path: '/api/public/news',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const ApiChatRoute = ApiChatRouteImport.update({
-  id: '/api/chat',
-  path: '/api/chat',
+const ApiPublicIpoRoute = ApiPublicIpoRouteImport.update({
+  id: '/api/public/ipo',
+  path: '/api/public/ipo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicFlowsRoute = ApiPublicFlowsRouteImport.update({
+  id: '/api/public/flows',
+  path: '/api/public/flows',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicChartRoute = ApiPublicChartRouteImport.update({
+  id: '/api/public/chart',
+  path: '/api/public/chart',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedStockSymbolRoute =
@@ -190,51 +235,6 @@ const AuthenticatedStockSymbolRoute =
     path: '/stock/$symbol',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const ApiPublicChartRoute = ApiPublicChartRouteImport.update({
-  id: '/api/public/chart',
-  path: '/api/public/chart',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicFlowsRoute = ApiPublicFlowsRouteImport.update({
-  id: '/api/public/flows',
-  path: '/api/public/flows',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicIpoRoute = ApiPublicIpoRouteImport.update({
-  id: '/api/public/ipo',
-  path: '/api/public/ipo',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicNewsRoute = ApiPublicNewsRouteImport.update({
-  id: '/api/public/news',
-  path: '/api/public/news',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicOptionsRoute = ApiPublicOptionsRouteImport.update({
-  id: '/api/public/options',
-  path: '/api/public/options',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicQuoteRoute = ApiPublicQuoteRouteImport.update({
-  id: '/api/public/quote',
-  path: '/api/public/quote',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicScannerRoute = ApiPublicScannerRouteImport.update({
-  id: '/api/public/scanner',
-  path: '/api/public/scanner',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicSearchRoute = ApiPublicSearchRouteImport.update({
-  id: '/api/public/search',
-  path: '/api/public/search',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicSymbolsRoute = ApiPublicSymbolsRouteImport.update({
-  id: '/api/public/symbols',
-  path: '/api/public/symbols',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -488,11 +488,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -502,158 +502,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/ai-analysis': {
-      id: '/_authenticated/ai-analysis'
-      path: '/ai-analysis'
-      fullPath: '/ai-analysis'
-      preLoaderRoute: typeof AuthenticatedAiAnalysisRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/api/chat': {
+      id: '/api/chat'
+      path: '/api/chat'
+      fullPath: '/api/chat'
+      preLoaderRoute: typeof ApiChatRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/ai-chat': {
-      id: '/_authenticated/ai-chat'
-      path: '/ai-chat'
-      fullPath: '/ai-chat'
-      preLoaderRoute: typeof AuthenticatedAiChatRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/alerts': {
-      id: '/_authenticated/alerts'
-      path: '/alerts'
-      fullPath: '/alerts'
-      preLoaderRoute: typeof AuthenticatedAlertsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/backtest': {
-      id: '/_authenticated/backtest'
-      path: '/backtest'
-      fullPath: '/backtest'
-      preLoaderRoute: typeof AuthenticatedBacktestRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/compare': {
-      id: '/_authenticated/compare'
-      path: '/compare'
-      fullPath: '/compare'
-      preLoaderRoute: typeof AuthenticatedCompareRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/corporate-actions': {
-      id: '/_authenticated/corporate-actions'
-      path: '/corporate-actions'
-      fullPath: '/corporate-actions'
-      preLoaderRoute: typeof AuthenticatedCorporateActionsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/dashboard': {
-      id: '/_authenticated/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/developer-analytics': {
-      id: '/_authenticated/developer-analytics'
-      path: '/developer-analytics'
-      fullPath: '/developer-analytics'
-      preLoaderRoute: typeof AuthenticatedDeveloperAnalyticsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/earnings': {
-      id: '/_authenticated/earnings'
-      path: '/earnings'
-      fullPath: '/earnings'
-      preLoaderRoute: typeof AuthenticatedEarningsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/economic-calendar': {
-      id: '/_authenticated/economic-calendar'
-      path: '/economic-calendar'
-      fullPath: '/economic-calendar'
-      preLoaderRoute: typeof AuthenticatedEconomicCalendarRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/flows': {
-      id: '/_authenticated/flows'
-      path: '/flows'
-      fullPath: '/flows'
-      preLoaderRoute: typeof AuthenticatedFlowsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/global': {
-      id: '/_authenticated/global'
-      path: '/global'
-      fullPath: '/global'
-      preLoaderRoute: typeof AuthenticatedGlobalRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/heatmap': {
-      id: '/_authenticated/heatmap'
-      path: '/heatmap'
-      fullPath: '/heatmap'
-      preLoaderRoute: typeof AuthenticatedHeatmapRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/ipo': {
-      id: '/_authenticated/ipo'
-      path: '/ipo'
-      fullPath: '/ipo'
-      preLoaderRoute: typeof AuthenticatedIpoRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/markets': {
-      id: '/_authenticated/markets'
-      path: '/markets'
-      fullPath: '/markets'
-      preLoaderRoute: typeof AuthenticatedMarketsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/news': {
-      id: '/_authenticated/news'
-      path: '/news'
-      fullPath: '/news'
-      preLoaderRoute: typeof AuthenticatedNewsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/options': {
-      id: '/_authenticated/options'
-      path: '/options'
-      fullPath: '/options'
-      preLoaderRoute: typeof AuthenticatedOptionsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/portfolio': {
-      id: '/_authenticated/portfolio'
-      path: '/portfolio'
-      fullPath: '/portfolio'
-      preLoaderRoute: typeof AuthenticatedPortfolioRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/scanner': {
-      id: '/_authenticated/scanner'
-      path: '/scanner'
-      fullPath: '/scanner'
-      preLoaderRoute: typeof AuthenticatedScannerRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/screeners': {
-      id: '/_authenticated/screeners'
-      path: '/screeners'
-      fullPath: '/screeners'
-      preLoaderRoute: typeof AuthenticatedScreenersRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/sebi': {
-      id: '/_authenticated/sebi'
-      path: '/sebi'
-      fullPath: '/sebi'
-      preLoaderRoute: typeof AuthenticatedSebiRouteImport
+    '/_authenticated/watchlists': {
+      id: '/_authenticated/watchlists'
+      path: '/watchlists'
+      fullPath: '/watchlists'
+      preLoaderRoute: typeof AuthenticatedWatchlistsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/settings': {
@@ -663,74 +530,158 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/watchlists': {
-      id: '/_authenticated/watchlists'
-      path: '/watchlists'
-      fullPath: '/watchlists'
-      preLoaderRoute: typeof AuthenticatedWatchlistsRouteImport
+    '/_authenticated/sebi': {
+      id: '/_authenticated/sebi'
+      path: '/sebi'
+      fullPath: '/sebi'
+      preLoaderRoute: typeof AuthenticatedSebiRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/api/chat': {
-      id: '/api/chat'
-      path: '/api/chat'
-      fullPath: '/api/chat'
-      preLoaderRoute: typeof ApiChatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/stock/$symbol': {
-      id: '/_authenticated/stock/$symbol'
-      path: '/stock/$symbol'
-      fullPath: '/stock/$symbol'
-      preLoaderRoute: typeof AuthenticatedStockSymbolRouteImport
+    '/_authenticated/screeners': {
+      id: '/_authenticated/screeners'
+      path: '/screeners'
+      fullPath: '/screeners'
+      preLoaderRoute: typeof AuthenticatedScreenersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/api/public/chart': {
-      id: '/api/public/chart'
-      path: '/api/public/chart'
-      fullPath: '/api/public/chart'
-      preLoaderRoute: typeof ApiPublicChartRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_authenticated/scanner': {
+      id: '/_authenticated/scanner'
+      path: '/scanner'
+      fullPath: '/scanner'
+      preLoaderRoute: typeof AuthenticatedScannerRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/api/public/flows': {
-      id: '/api/public/flows'
-      path: '/api/public/flows'
-      fullPath: '/api/public/flows'
-      preLoaderRoute: typeof ApiPublicFlowsRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_authenticated/portfolio': {
+      id: '/_authenticated/portfolio'
+      path: '/portfolio'
+      fullPath: '/portfolio'
+      preLoaderRoute: typeof AuthenticatedPortfolioRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/api/public/ipo': {
-      id: '/api/public/ipo'
-      path: '/api/public/ipo'
-      fullPath: '/api/public/ipo'
-      preLoaderRoute: typeof ApiPublicIpoRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_authenticated/options': {
+      id: '/_authenticated/options'
+      path: '/options'
+      fullPath: '/options'
+      preLoaderRoute: typeof AuthenticatedOptionsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/api/public/news': {
-      id: '/api/public/news'
-      path: '/api/public/news'
-      fullPath: '/api/public/news'
-      preLoaderRoute: typeof ApiPublicNewsRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_authenticated/news': {
+      id: '/_authenticated/news'
+      path: '/news'
+      fullPath: '/news'
+      preLoaderRoute: typeof AuthenticatedNewsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/api/public/options': {
-      id: '/api/public/options'
-      path: '/api/public/options'
-      fullPath: '/api/public/options'
-      preLoaderRoute: typeof ApiPublicOptionsRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_authenticated/markets': {
+      id: '/_authenticated/markets'
+      path: '/markets'
+      fullPath: '/markets'
+      preLoaderRoute: typeof AuthenticatedMarketsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/api/public/quote': {
-      id: '/api/public/quote'
-      path: '/api/public/quote'
-      fullPath: '/api/public/quote'
-      preLoaderRoute: typeof ApiPublicQuoteRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_authenticated/ipo': {
+      id: '/_authenticated/ipo'
+      path: '/ipo'
+      fullPath: '/ipo'
+      preLoaderRoute: typeof AuthenticatedIpoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/api/public/scanner': {
-      id: '/api/public/scanner'
-      path: '/api/public/scanner'
-      fullPath: '/api/public/scanner'
-      preLoaderRoute: typeof ApiPublicScannerRouteImport
+    '/_authenticated/heatmap': {
+      id: '/_authenticated/heatmap'
+      path: '/heatmap'
+      fullPath: '/heatmap'
+      preLoaderRoute: typeof AuthenticatedHeatmapRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/global': {
+      id: '/_authenticated/global'
+      path: '/global'
+      fullPath: '/global'
+      preLoaderRoute: typeof AuthenticatedGlobalRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/flows': {
+      id: '/_authenticated/flows'
+      path: '/flows'
+      fullPath: '/flows'
+      preLoaderRoute: typeof AuthenticatedFlowsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/economic-calendar': {
+      id: '/_authenticated/economic-calendar'
+      path: '/economic-calendar'
+      fullPath: '/economic-calendar'
+      preLoaderRoute: typeof AuthenticatedEconomicCalendarRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/earnings': {
+      id: '/_authenticated/earnings'
+      path: '/earnings'
+      fullPath: '/earnings'
+      preLoaderRoute: typeof AuthenticatedEarningsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/developer-analytics': {
+      id: '/_authenticated/developer-analytics'
+      path: '/developer-analytics'
+      fullPath: '/developer-analytics'
+      preLoaderRoute: typeof AuthenticatedDeveloperAnalyticsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/corporate-actions': {
+      id: '/_authenticated/corporate-actions'
+      path: '/corporate-actions'
+      fullPath: '/corporate-actions'
+      preLoaderRoute: typeof AuthenticatedCorporateActionsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/compare': {
+      id: '/_authenticated/compare'
+      path: '/compare'
+      fullPath: '/compare'
+      preLoaderRoute: typeof AuthenticatedCompareRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/backtest': {
+      id: '/_authenticated/backtest'
+      path: '/backtest'
+      fullPath: '/backtest'
+      preLoaderRoute: typeof AuthenticatedBacktestRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/alerts': {
+      id: '/_authenticated/alerts'
+      path: '/alerts'
+      fullPath: '/alerts'
+      preLoaderRoute: typeof AuthenticatedAlertsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ai-chat': {
+      id: '/_authenticated/ai-chat'
+      path: '/ai-chat'
+      fullPath: '/ai-chat'
+      preLoaderRoute: typeof AuthenticatedAiChatRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ai-analysis': {
+      id: '/_authenticated/ai-analysis'
+      path: '/ai-analysis'
+      fullPath: '/ai-analysis'
+      preLoaderRoute: typeof AuthenticatedAiAnalysisRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/public/symbols': {
+      id: '/api/public/symbols'
+      path: '/api/public/symbols'
+      fullPath: '/api/public/symbols'
+      preLoaderRoute: typeof ApiPublicSymbolsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/search': {
@@ -740,12 +691,61 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicSearchRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/symbols': {
-      id: '/api/public/symbols'
-      path: '/api/public/symbols'
-      fullPath: '/api/public/symbols'
-      preLoaderRoute: typeof ApiPublicSymbolsRouteImport
+    '/api/public/scanner': {
+      id: '/api/public/scanner'
+      path: '/api/public/scanner'
+      fullPath: '/api/public/scanner'
+      preLoaderRoute: typeof ApiPublicScannerRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/public/quote': {
+      id: '/api/public/quote'
+      path: '/api/public/quote'
+      fullPath: '/api/public/quote'
+      preLoaderRoute: typeof ApiPublicQuoteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/options': {
+      id: '/api/public/options'
+      path: '/api/public/options'
+      fullPath: '/api/public/options'
+      preLoaderRoute: typeof ApiPublicOptionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/news': {
+      id: '/api/public/news'
+      path: '/api/public/news'
+      fullPath: '/api/public/news'
+      preLoaderRoute: typeof ApiPublicNewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/ipo': {
+      id: '/api/public/ipo'
+      path: '/api/public/ipo'
+      fullPath: '/api/public/ipo'
+      preLoaderRoute: typeof ApiPublicIpoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/flows': {
+      id: '/api/public/flows'
+      path: '/api/public/flows'
+      fullPath: '/api/public/flows'
+      preLoaderRoute: typeof ApiPublicFlowsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/chart': {
+      id: '/api/public/chart'
+      path: '/api/public/chart'
+      fullPath: '/api/public/chart'
+      preLoaderRoute: typeof ApiPublicChartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/stock/$symbol': {
+      id: '/_authenticated/stock/$symbol'
+      path: '/stock/$symbol'
+      fullPath: '/stock/$symbol'
+      preLoaderRoute: typeof AuthenticatedStockSymbolRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
   }
 }
