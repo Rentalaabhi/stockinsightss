@@ -15,6 +15,13 @@
       "when": 1791868353610,
       "tag": "0001_exclude_private_analytics_visits",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1791958306708,
+      "tag": "0002_scope_role_checks_to_self",
+      "breakpoints": true
     }
   ]
 }

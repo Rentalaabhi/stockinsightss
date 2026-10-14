@@ -93,6 +93,7 @@ function RootComponent() {
   useEffect(() => {
     if (lastTrackedPath.current === pathname) return;
     lastTrackedPath.current = pathname;
+    if (window.location.hostname !== "stockinsightss.lovable.app" || pathname === "/developer-analytics") return;
 
     try {
       const storageKey = "nova-analytics-session";
