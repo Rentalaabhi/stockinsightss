@@ -10,6 +10,20 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export const Route = createFileRoute("/auth")({
+  head: () => ({
+    meta: [
+      { title: "Sign in \u2014 NOVA INSIGHTS" },
+      { name: "description", content: "Sign in to your NOVA INSIGHTS trading terminal for live Indian market intelligence." },
+      { property: "og:title", content: "Sign in \u2014 NOVA INSIGHTS" },
+      { property: "og:description", content: "Sign in to your NOVA INSIGHTS trading terminal for live Indian market intelligence." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://stockinsightss.lovable.app/auth" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Sign in \u2014 NOVA INSIGHTS" },
+      { name: "twitter:description", content: "Sign in to your NOVA INSIGHTS trading terminal for live Indian market intelligence." },
+    ],
+    links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/auth" }],
+  }),
   ssr: false,
   head: () => ({ meta: [
     { title: "Sign in — Nova Insights" },

@@ -8,6 +8,20 @@ import { Newspaper, Sparkles, Search, Loader2, ExternalLink, RefreshCw } from "l
 export const Route = createFileRoute("/_authenticated/news")({
   head: () => ({
     meta: [
+      { title: "Market News \u2014 NOVA INSIGHTS" },
+      { name: "description", content: "Live Indian market and SEBI news from trusted sources." },
+      { property: "og:title", content: "Market News \u2014 NOVA INSIGHTS" },
+      { property: "og:description", content: "Live Indian market and SEBI news from trusted sources." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://stockinsightss.lovable.app/news" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Market News \u2014 NOVA INSIGHTS" },
+      { name: "twitter:description", content: "Live Indian market and SEBI news from trusted sources." },
+    ],
+    links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/news" }],
+  }),
+  head: () => ({
+    meta: [
       { title: "News Intelligence — Nova Insights" },
       { name: "description", content: "Live Indian market news from Google News with AI impact classification." },
     ],

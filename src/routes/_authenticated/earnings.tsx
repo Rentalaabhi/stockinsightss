@@ -6,6 +6,20 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/earnings")({
+  head: () => ({
+    meta: [
+      { title: "Earnings Insights \u2014 NOVA INSIGHTS" },
+      { name: "description", content: "Upcoming results and earnings insights for Indian companies." },
+      { property: "og:title", content: "Earnings Insights \u2014 NOVA INSIGHTS" },
+      { property: "og:description", content: "Upcoming results and earnings insights for Indian companies." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://stockinsightss.lovable.app/earnings" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Earnings Insights \u2014 NOVA INSIGHTS" },
+      { name: "twitter:description", content: "Upcoming results and earnings insights for Indian companies." },
+    ],
+    links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/earnings" }],
+  }),
   head: () => ({ meta: [{ title: "Earnings Whisper — Nova Insights" }] }),
   component: EarningsPage,
 });

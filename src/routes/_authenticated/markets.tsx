@@ -7,6 +7,20 @@ import { Badge } from "@/components/ui/badge";
 import { TrendingUp, TrendingDown, Search } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/markets")({
+  head: () => ({
+    meta: [
+      { title: "Markets Overview \u2014 NOVA INSIGHTS" },
+      { name: "description", content: "Live NSE and BSE indices, gainers, losers and market breadth." },
+      { property: "og:title", content: "Markets Overview \u2014 NOVA INSIGHTS" },
+      { property: "og:description", content: "Live NSE and BSE indices, gainers, losers and market breadth." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://stockinsightss.lovable.app/markets" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Markets Overview \u2014 NOVA INSIGHTS" },
+      { name: "twitter:description", content: "Live NSE and BSE indices, gainers, losers and market breadth." },
+    ],
+    links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/markets" }],
+  }),
   component: MarketsPage,
 });
 

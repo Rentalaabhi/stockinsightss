@@ -9,6 +9,20 @@ import { Bell, Plus, Trash2 } from "lucide-react";
 import { findStock } from "@/lib/market-data";
 
 export const Route = createFileRoute("/_authenticated/alerts")({
+  head: () => ({
+    meta: [
+      { title: "Price Alerts \u2014 NOVA INSIGHTS" },
+      { name: "description", content: "Set and manage price and indicator alerts on Indian stocks." },
+      { property: "og:title", content: "Price Alerts \u2014 NOVA INSIGHTS" },
+      { property: "og:description", content: "Set and manage price and indicator alerts on Indian stocks." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://stockinsightss.lovable.app/alerts" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Price Alerts \u2014 NOVA INSIGHTS" },
+      { name: "twitter:description", content: "Set and manage price and indicator alerts on Indian stocks." },
+    ],
+    links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/alerts" }],
+  }),
   component: AlertsPage,
 });
 

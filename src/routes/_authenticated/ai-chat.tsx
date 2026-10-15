@@ -9,6 +9,20 @@ import { Input } from "@/components/ui/input";
 import { MessageSquare, Sparkles, Send, Loader2, AlertCircle } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/ai-chat")({
+  head: () => ({
+    meta: [
+      { title: "Nova AI Chat \u2014 NOVA INSIGHTS" },
+      { name: "description", content: "Ask Nova AI anything about Indian stocks, sectors and markets." },
+      { property: "og:title", content: "Nova AI Chat \u2014 NOVA INSIGHTS" },
+      { property: "og:description", content: "Ask Nova AI anything about Indian stocks, sectors and markets." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://stockinsightss.lovable.app/ai-chat" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Nova AI Chat \u2014 NOVA INSIGHTS" },
+      { name: "twitter:description", content: "Ask Nova AI anything about Indian stocks, sectors and markets." },
+    ],
+    links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/ai-chat" }],
+  }),
   head: () => ({ meta: [{ title: "AI Chat — Nova Insights" }] }),
   component: AIChatPage,
 });

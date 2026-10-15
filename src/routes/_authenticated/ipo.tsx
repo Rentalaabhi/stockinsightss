@@ -7,6 +7,20 @@ import { Badge } from "@/components/ui/badge";
 export const Route = createFileRoute("/_authenticated/ipo")({
   head: () => ({
     meta: [
+      { title: "Live IPO Center \u2014 NOVA INSIGHTS" },
+      { name: "description", content: "Current and upcoming NSE IPOs with price bands, lot sizes and subscription." },
+      { property: "og:title", content: "Live IPO Center \u2014 NOVA INSIGHTS" },
+      { property: "og:description", content: "Current and upcoming NSE IPOs with price bands, lot sizes and subscription." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://stockinsightss.lovable.app/ipo" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Live IPO Center \u2014 NOVA INSIGHTS" },
+      { name: "twitter:description", content: "Current and upcoming NSE IPOs with price bands, lot sizes and subscription." },
+    ],
+    links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/ipo" }],
+  }),
+  head: () => ({
+    meta: [
       { title: "IPO Center — Nova Insights" },
       { name: "description", content: "Live upcoming, current and recently listed IPOs on NSE and BSE." },
     ],

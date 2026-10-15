@@ -11,6 +11,20 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "
 import { Progress } from "@/components/ui/progress";
 
 export const Route = createFileRoute("/_authenticated/options")({
+  head: () => ({
+    meta: [
+      { title: "Options Chain & Max Pain \u2014 NOVA INSIGHTS" },
+      { name: "description", content: "NSE option chain with PCR, OI heatmap and max pain analysis." },
+      { property: "og:title", content: "Options Chain & Max Pain \u2014 NOVA INSIGHTS" },
+      { property: "og:description", content: "NSE option chain with PCR, OI heatmap and max pain analysis." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://stockinsightss.lovable.app/options" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Options Chain & Max Pain \u2014 NOVA INSIGHTS" },
+      { name: "twitter:description", content: "NSE option chain with PCR, OI heatmap and max pain analysis." },
+    ],
+    links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/options" }],
+  }),
   head: () => ({ meta: [{ title: "Options Pain — Nova Insights" }] }),
   component: OptionsPage,
 });

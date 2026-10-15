@@ -15,6 +15,20 @@ import {
 } from "recharts";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
+  head: () => ({
+    meta: [
+      { title: "Market Dashboard \u2014 NOVA INSIGHTS" },
+      { name: "description", content: "Your live Indian market dashboard with indices, movers and AI picks." },
+      { property: "og:title", content: "Market Dashboard \u2014 NOVA INSIGHTS" },
+      { property: "og:description", content: "Your live Indian market dashboard with indices, movers and AI picks." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://stockinsightss.lovable.app/dashboard" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Market Dashboard \u2014 NOVA INSIGHTS" },
+      { name: "twitter:description", content: "Your live Indian market dashboard with indices, movers and AI picks." },
+    ],
+    links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/dashboard" }],
+  }),
   head: () => ({ meta: [{ title: "Dashboard — Nova Insights" }] }),
   component: Dashboard,
 });

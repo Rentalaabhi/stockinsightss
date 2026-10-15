@@ -9,6 +9,20 @@ import { Button } from "@/components/ui/button";
 import { Filter } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/screeners")({
+  head: () => ({
+    meta: [
+      { title: "Stock Screener \u2014 NOVA INSIGHTS" },
+      { name: "description", content: "Screen NSE and BSE stocks by P/E, ROE and more." },
+      { property: "og:title", content: "Stock Screener \u2014 NOVA INSIGHTS" },
+      { property: "og:description", content: "Screen NSE and BSE stocks by P/E, ROE and more." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://stockinsightss.lovable.app/screeners" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Stock Screener \u2014 NOVA INSIGHTS" },
+      { name: "twitter:description", content: "Screen NSE and BSE stocks by P/E, ROE and more." },
+    ],
+    links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/screeners" }],
+  }),
   component: ScreenersPage,
 });
 

@@ -18,6 +18,21 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export const Route = createFileRoute("/_authenticated/stock/$symbol")({
+  head: ({ params }) => {
+    const t = `${params.symbol.toUpperCase()} Share Price & AI Analysis — NOVA INSIGHTS`;
+    const d = `Live chart, indicators, fundamentals and AI analysis for ${params.symbol.toUpperCase()} on NSE/BSE.`;
+    const u = `https://stockinsightss.lovable.app/stock/${params.symbol}`;
+    return {
+      meta: [
+        { title: t }, { name: "description", content: d },
+        { property: "og:title", content: t }, { property: "og:description", content: d },
+        { property: "og:type", content: "article" }, { property: "og:url", content: u },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: t }, { name: "twitter:description", content: d },
+      ],
+      links: [{ rel: "canonical", href: u }],
+    };
+  },
   loader: ({ params }) => {
     const stock = findStock(params.symbol);
     if (!stock) throw notFound();

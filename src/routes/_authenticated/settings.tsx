@@ -11,6 +11,20 @@ import { toast } from "sonner";
 import { useDensity } from "@/hooks/use-ui-prefs";
 
 export const Route = createFileRoute("/_authenticated/settings")({
+  head: () => ({
+    meta: [
+      { title: "Settings \u2014 NOVA INSIGHTS" },
+      { name: "description", content: "Manage your NOVA INSIGHTS preferences." },
+      { property: "og:title", content: "Settings \u2014 NOVA INSIGHTS" },
+      { property: "og:description", content: "Manage your NOVA INSIGHTS preferences." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://stockinsightss.lovable.app/settings" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Settings \u2014 NOVA INSIGHTS" },
+      { name: "twitter:description", content: "Manage your NOVA INSIGHTS preferences." },
+    ],
+    links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/settings" }],
+  }),
   component: SettingsPage,
 });
 

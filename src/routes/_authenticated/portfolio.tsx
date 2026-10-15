@@ -9,6 +9,20 @@ import { Plus, Trash2, Briefcase } from "lucide-react";
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 export const Route = createFileRoute("/_authenticated/portfolio")({
+  head: () => ({
+    meta: [
+      { title: "Portfolio Tracker \u2014 NOVA INSIGHTS" },
+      { name: "description", content: "Track your Indian stock portfolio with live P&L." },
+      { property: "og:title", content: "Portfolio Tracker \u2014 NOVA INSIGHTS" },
+      { property: "og:description", content: "Track your Indian stock portfolio with live P&L." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://stockinsightss.lovable.app/portfolio" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Portfolio Tracker \u2014 NOVA INSIGHTS" },
+      { name: "twitter:description", content: "Track your Indian stock portfolio with live P&L." },
+    ],
+    links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/portfolio" }],
+  }),
   component: PortfolioPage,
 });
 

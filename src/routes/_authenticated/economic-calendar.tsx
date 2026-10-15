@@ -5,6 +5,20 @@ import { Badge } from "@/components/ui/badge";
 import { CalendarClock } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/economic-calendar")({
+  head: () => ({
+    meta: [
+      { title: "Economic Calendar \u2014 NOVA INSIGHTS" },
+      { name: "description", content: "Key Indian and global economic events that move markets." },
+      { property: "og:title", content: "Economic Calendar \u2014 NOVA INSIGHTS" },
+      { property: "og:description", content: "Key Indian and global economic events that move markets." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://stockinsightss.lovable.app/economic-calendar" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Economic Calendar \u2014 NOVA INSIGHTS" },
+      { name: "twitter:description", content: "Key Indian and global economic events that move markets." },
+    ],
+    links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/economic-calendar" }],
+  }),
   component: EconPage,
 });
 
