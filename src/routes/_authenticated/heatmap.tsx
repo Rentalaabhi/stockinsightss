@@ -7,6 +7,20 @@ import { useLiveQuotes, nseify } from "@/lib/live-data";
 export const Route = createFileRoute("/_authenticated/heatmap")({
   head: () => ({
     meta: [
+      { title: "Sector Heatmap \u2014 NOVA INSIGHTS" },
+      { name: "description", content: "Visual heatmap of Indian sectors and stocks by performance." },
+      { property: "og:title", content: "Sector Heatmap \u2014 NOVA INSIGHTS" },
+      { property: "og:description", content: "Visual heatmap of Indian sectors and stocks by performance." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://stockinsightss.lovable.app/heatmap" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Sector Heatmap \u2014 NOVA INSIGHTS" },
+      { name: "twitter:description", content: "Visual heatmap of Indian sectors and stocks by performance." },
+    ],
+    links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/heatmap" }],
+  }),
+  head: () => ({
+    meta: [
       { title: "Sector Heatmap — Nova Insights" },
       { name: "description", content: "Live intraday performance heatmap across Indian sectors and stocks." },
     ],

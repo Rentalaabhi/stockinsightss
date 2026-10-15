@@ -11,6 +11,20 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 export const Route = createFileRoute("/_authenticated/scanner")({
   head: () => ({
     meta: [
+      { title: "Technical Scanner \u2014 NOVA INSIGHTS" },
+      { name: "description", content: "Find breakouts, RSI divergences, MACD crossovers and volume spikes across NSE." },
+      { property: "og:title", content: "Technical Scanner \u2014 NOVA INSIGHTS" },
+      { property: "og:description", content: "Find breakouts, RSI divergences, MACD crossovers and volume spikes across NSE." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://stockinsightss.lovable.app/scanner" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Technical Scanner \u2014 NOVA INSIGHTS" },
+      { name: "twitter:description", content: "Find breakouts, RSI divergences, MACD crossovers and volume spikes across NSE." },
+    ],
+    links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/scanner" }],
+  }),
+  head: () => ({
+    meta: [
       { title: "Technical Scanner — Nova Insights" },
       { name: "description", content: "Real-time scanner for breakouts, RSI divergences, MACD crossovers, and volume spikes across NSE stocks." },
     ],

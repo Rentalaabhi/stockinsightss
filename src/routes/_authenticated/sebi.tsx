@@ -7,6 +7,20 @@ import { Shield, Loader2, ExternalLink, RefreshCw } from "lucide-react";
 export const Route = createFileRoute("/_authenticated/sebi")({
   head: () => ({
     meta: [
+      { title: "SEBI Monitor \u2014 NOVA INSIGHTS" },
+      { name: "description", content: "Latest SEBI circulars, orders and regulatory updates." },
+      { property: "og:title", content: "SEBI Monitor \u2014 NOVA INSIGHTS" },
+      { property: "og:description", content: "Latest SEBI circulars, orders and regulatory updates." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://stockinsightss.lovable.app/sebi" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "SEBI Monitor \u2014 NOVA INSIGHTS" },
+      { name: "twitter:description", content: "Latest SEBI circulars, orders and regulatory updates." },
+    ],
+    links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/sebi" }],
+  }),
+  head: () => ({
+    meta: [
       { title: "SEBI Monitor — Nova Insights" },
       { name: "description", content: "Live SEBI circulars, orders and notices via Google News India." },
     ],

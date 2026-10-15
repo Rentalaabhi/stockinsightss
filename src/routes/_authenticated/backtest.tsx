@@ -13,6 +13,20 @@ import { Slider } from "@/components/ui/slider";
 export const Route = createFileRoute("/_authenticated/backtest")({
   head: () => ({
     meta: [
+      { title: "Strategy Backtester \u2014 NOVA INSIGHTS" },
+      { name: "description", content: "Backtest screener strategies over 1\u20135 years with CAGR, Sharpe and drawdown." },
+      { property: "og:title", content: "Strategy Backtester \u2014 NOVA INSIGHTS" },
+      { property: "og:description", content: "Backtest screener strategies over 1\u20135 years with CAGR, Sharpe and drawdown." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://stockinsightss.lovable.app/backtest" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Strategy Backtester \u2014 NOVA INSIGHTS" },
+      { name: "twitter:description", content: "Backtest screener strategies over 1\u20135 years with CAGR, Sharpe and drawdown." },
+    ],
+    links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/backtest" }],
+  }),
+  head: () => ({
+    meta: [
       { title: "Strategy Backtester — Nova Insights" },
       { name: "description", content: "Backtest screener strategies over 1–5 years with CAGR, Sharpe, and drawdown analytics." },
     ],

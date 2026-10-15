@@ -5,6 +5,20 @@ import { Badge } from "@/components/ui/badge";
 import { Brain, TrendingUp, AlertTriangle, Sparkles } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/ai-analysis")({
+  head: () => ({
+    meta: [
+      { title: "AI Stock Analysis \u2014 NOVA INSIGHTS" },
+      { name: "description", content: "AI-driven fundamental and technical analysis for NSE and BSE stocks." },
+      { property: "og:title", content: "AI Stock Analysis \u2014 NOVA INSIGHTS" },
+      { property: "og:description", content: "AI-driven fundamental and technical analysis for NSE and BSE stocks." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://stockinsightss.lovable.app/ai-analysis" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "AI Stock Analysis \u2014 NOVA INSIGHTS" },
+      { name: "twitter:description", content: "AI-driven fundamental and technical analysis for NSE and BSE stocks." },
+    ],
+    links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/ai-analysis" }],
+  }),
   component: AIAnalysisPage,
 });
 

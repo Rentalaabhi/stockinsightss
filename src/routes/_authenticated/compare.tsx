@@ -8,6 +8,20 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/_authenticated/compare")({
+  head: () => ({
+    meta: [
+      { title: "Compare Stocks \u2014 NOVA INSIGHTS" },
+      { name: "description", content: "Compare NSE and BSE stocks side by side on price and fundamentals." },
+      { property: "og:title", content: "Compare Stocks \u2014 NOVA INSIGHTS" },
+      { property: "og:description", content: "Compare NSE and BSE stocks side by side on price and fundamentals." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://stockinsightss.lovable.app/compare" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Compare Stocks \u2014 NOVA INSIGHTS" },
+      { name: "twitter:description", content: "Compare NSE and BSE stocks side by side on price and fundamentals." },
+    ],
+    links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/compare" }],
+  }),
   head: () => ({ meta: [{ title: "Compare Stocks — Nova Insights" }] }),
   component: ComparePage,
 });

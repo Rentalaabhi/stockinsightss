@@ -5,6 +5,20 @@ import { Badge } from "@/components/ui/badge";
 import { CalendarClock } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/corporate-actions")({
+  head: () => ({
+    meta: [
+      { title: "Corporate Actions \u2014 NOVA INSIGHTS" },
+      { name: "description", content: "Dividends, splits, bonuses and buybacks across Indian listed companies." },
+      { property: "og:title", content: "Corporate Actions \u2014 NOVA INSIGHTS" },
+      { property: "og:description", content: "Dividends, splits, bonuses and buybacks across Indian listed companies." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://stockinsightss.lovable.app/corporate-actions" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Corporate Actions \u2014 NOVA INSIGHTS" },
+      { name: "twitter:description", content: "Dividends, splits, bonuses and buybacks across Indian listed companies." },
+    ],
+    links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/corporate-actions" }],
+  }),
   component: CAPage,
 });
 

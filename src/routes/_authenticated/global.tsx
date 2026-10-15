@@ -6,6 +6,20 @@ import { Card } from "@/components/ui/card";
 export const Route = createFileRoute("/_authenticated/global")({
   head: () => ({
     meta: [
+      { title: "Global Markets \u2014 NOVA INSIGHTS" },
+      { name: "description", content: "World indices, commodities and currencies at a glance." },
+      { property: "og:title", content: "Global Markets \u2014 NOVA INSIGHTS" },
+      { property: "og:description", content: "World indices, commodities and currencies at a glance." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://stockinsightss.lovable.app/global" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Global Markets \u2014 NOVA INSIGHTS" },
+      { name: "twitter:description", content: "World indices, commodities and currencies at a glance." },
+    ],
+    links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/global" }],
+  }),
+  head: () => ({
+    meta: [
       { title: "Global Markets & Commodities — Nova Insights" },
       { name: "description", content: "Live global indices, currencies and commodities relevant to Indian traders." },
     ],

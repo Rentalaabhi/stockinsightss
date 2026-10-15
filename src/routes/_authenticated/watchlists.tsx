@@ -10,6 +10,20 @@ import { Badge } from "@/components/ui/badge";
 import { ListChecks, Plus, X } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/watchlists")({
+  head: () => ({
+    meta: [
+      { title: "Watchlists \u2014 NOVA INSIGHTS" },
+      { name: "description", content: "Build live watchlists of NSE and BSE stocks." },
+      { property: "og:title", content: "Watchlists \u2014 NOVA INSIGHTS" },
+      { property: "og:description", content: "Build live watchlists of NSE and BSE stocks." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://stockinsightss.lovable.app/watchlists" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Watchlists \u2014 NOVA INSIGHTS" },
+      { name: "twitter:description", content: "Build live watchlists of NSE and BSE stocks." },
+    ],
+    links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/watchlists" }],
+  }),
   component: WatchlistsPage,
 });
 

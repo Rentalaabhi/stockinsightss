@@ -10,6 +10,20 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "
 import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_authenticated/flows")({
+  head: () => ({
+    meta: [
+      { title: "FII/DII Smart Money Flows \u2014 NOVA INSIGHTS" },
+      { name: "description", content: "Track FII/DII flows and bulk and block deals in Indian markets." },
+      { property: "og:title", content: "FII/DII Smart Money Flows \u2014 NOVA INSIGHTS" },
+      { property: "og:description", content: "Track FII/DII flows and bulk and block deals in Indian markets." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://stockinsightss.lovable.app/flows" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "FII/DII Smart Money Flows \u2014 NOVA INSIGHTS" },
+      { name: "twitter:description", content: "Track FII/DII flows and bulk and block deals in Indian markets." },
+    ],
+    links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/flows" }],
+  }),
   head: () => ({ meta: [{ title: "Smart Money Flow — Nova Insights" }] }),
   component: FlowsPage,
 });
