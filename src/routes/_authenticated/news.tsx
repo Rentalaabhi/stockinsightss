@@ -20,12 +20,6 @@ export const Route = createFileRoute("/_authenticated/news")({
     ],
     links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/news" }],
   }),
-  head: () => ({
-    meta: [
-      { title: "News Intelligence — Nova Insights" },
-      { name: "description", content: "Live Indian market news from Google News with AI impact classification." },
-    ],
-  }),
   component: NewsPage,
 });
 

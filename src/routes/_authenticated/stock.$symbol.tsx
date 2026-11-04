@@ -18,6 +18,11 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export const Route = createFileRoute("/_authenticated/stock/$symbol")({
+  loader: ({ params }) => {
+    const stock = findStock(params.symbol);
+    if (!stock) throw notFound();
+    return { stock };
+  },
   head: ({ params }) => {
     const t = `${params.symbol.toUpperCase()} Share Price & AI Analysis — NOVA INSIGHTS`;
     const d = `Live chart, indicators, fundamentals and AI analysis for ${params.symbol.toUpperCase()} on NSE/BSE.`;
@@ -33,14 +38,6 @@ export const Route = createFileRoute("/_authenticated/stock/$symbol")({
       links: [{ rel: "canonical", href: u }],
     };
   },
-  loader: ({ params }) => {
-    const stock = findStock(params.symbol);
-    if (!stock) throw notFound();
-    return { stock };
-  },
-  head: ({ loaderData }) => ({
-    meta: [{ title: `${loaderData?.stock?.symbol ?? "Stock"} — Nova Insights` }],
-  }),
   component: StockPage,
 });
 

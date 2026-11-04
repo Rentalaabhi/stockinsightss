@@ -23,7 +23,6 @@ export const Route = createFileRoute("/_authenticated/ai-chat")({
     ],
     links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/ai-chat" }],
   }),
-  head: () => ({ meta: [{ title: "AI Chat — Nova Insights" }] }),
   component: AIChatPage,
 });
 

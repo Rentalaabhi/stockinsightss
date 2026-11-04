@@ -25,10 +25,6 @@ export const Route = createFileRoute("/auth")({
     links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/auth" }],
   }),
   ssr: false,
-  head: () => ({ meta: [
-    { title: "Sign in — Nova Insights" },
-    { name: "description", content: "Access your AI-powered Indian stock market intelligence terminal." },
-  ] }),
   component: AuthPage,
 });
 

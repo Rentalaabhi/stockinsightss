@@ -19,12 +19,6 @@ export const Route = createFileRoute("/_authenticated/sebi")({
     ],
     links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/sebi" }],
   }),
-  head: () => ({
-    meta: [
-      { title: "SEBI Monitor — Nova Insights" },
-      { name: "description", content: "Live SEBI circulars, orders and notices via Google News India." },
-    ],
-  }),
   component: SebiPage,
 });
 

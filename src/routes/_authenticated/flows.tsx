@@ -24,7 +24,6 @@ export const Route = createFileRoute("/_authenticated/flows")({
     ],
     links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/flows" }],
   }),
-  head: () => ({ meta: [{ title: "Smart Money Flow — Nova Insights" }] }),
   component: FlowsPage,
 });
 
