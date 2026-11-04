@@ -22,7 +22,6 @@ export const Route = createFileRoute("/_authenticated/compare")({
     ],
     links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/compare" }],
   }),
-  head: () => ({ meta: [{ title: "Compare Stocks — Nova Insights" }] }),
   component: ComparePage,
 });
 

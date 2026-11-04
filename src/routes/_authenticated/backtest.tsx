@@ -25,12 +25,6 @@ export const Route = createFileRoute("/_authenticated/backtest")({
     ],
     links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/backtest" }],
   }),
-  head: () => ({
-    meta: [
-      { title: "Strategy Backtester — Nova Insights" },
-      { name: "description", content: "Backtest screener strategies over 1–5 years with CAGR, Sharpe, and drawdown analytics." },
-    ],
-  }),
   component: BacktestPage,
 });
 

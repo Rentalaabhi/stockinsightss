@@ -19,12 +19,6 @@ export const Route = createFileRoute("/_authenticated/heatmap")({
     ],
     links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/heatmap" }],
   }),
-  head: () => ({
-    meta: [
-      { title: "Sector Heatmap — Nova Insights" },
-      { name: "description", content: "Live intraday performance heatmap across Indian sectors and stocks." },
-    ],
-  }),
   component: HeatmapPage,
 });
 

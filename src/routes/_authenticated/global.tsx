@@ -18,12 +18,6 @@ export const Route = createFileRoute("/_authenticated/global")({
     ],
     links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/global" }],
   }),
-  head: () => ({
-    meta: [
-      { title: "Global Markets & Commodities — Nova Insights" },
-      { name: "description", content: "Live global indices, currencies and commodities relevant to Indian traders." },
-    ],
-  }),
   component: GlobalPage,
 });
 

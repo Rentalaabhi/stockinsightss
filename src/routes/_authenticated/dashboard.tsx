@@ -29,7 +29,6 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
     ],
     links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/dashboard" }],
   }),
-  head: () => ({ meta: [{ title: "Dashboard — Nova Insights" }] }),
   component: Dashboard,
 });
 

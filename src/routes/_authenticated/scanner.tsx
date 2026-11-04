@@ -23,12 +23,6 @@ export const Route = createFileRoute("/_authenticated/scanner")({
     ],
     links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/scanner" }],
   }),
-  head: () => ({
-    meta: [
-      { title: "Technical Scanner — Nova Insights" },
-      { name: "description", content: "Real-time scanner for breakouts, RSI divergences, MACD crossovers, and volume spikes across NSE stocks." },
-    ],
-  }),
   component: ScannerPage,
 });
 

@@ -38,9 +38,6 @@ export const Route = createFileRoute("/_authenticated/stock/$symbol")({
     if (!stock) throw notFound();
     return { stock };
   },
-  head: ({ loaderData }) => ({
-    meta: [{ title: `${loaderData?.stock?.symbol ?? "Stock"} — Nova Insights` }],
-  }),
   component: StockPage,
 });
 

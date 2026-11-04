@@ -19,12 +19,6 @@ export const Route = createFileRoute("/_authenticated/ipo")({
     ],
     links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/ipo" }],
   }),
-  head: () => ({
-    meta: [
-      { title: "IPO Center — Nova Insights" },
-      { name: "description", content: "Live upcoming, current and recently listed IPOs on NSE and BSE." },
-    ],
-  }),
   component: IPOPage,
 });
 

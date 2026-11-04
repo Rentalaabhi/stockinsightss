@@ -25,7 +25,6 @@ export const Route = createFileRoute("/_authenticated/options")({
     ],
     links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/options" }],
   }),
-  head: () => ({ meta: [{ title: "Options Pain — Nova Insights" }] }),
   component: OptionsPage,
 });
 

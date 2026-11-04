@@ -20,7 +20,6 @@ export const Route = createFileRoute("/_authenticated/earnings")({
     ],
     links: [{ rel: "canonical", href: "https://stockinsightss.lovable.app/earnings" }],
   }),
-  head: () => ({ meta: [{ title: "Earnings Whisper — Nova Insights" }] }),
   component: EarningsPage,
 });
 
