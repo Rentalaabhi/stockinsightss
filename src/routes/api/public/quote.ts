@@ -5,7 +5,7 @@ const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
-  "Cache-Control": "public, max-age=15",
+  "Cache-Control": "public, max-age=4",
 };
 
 export const Route = createFileRoute("/api/public/quote")({

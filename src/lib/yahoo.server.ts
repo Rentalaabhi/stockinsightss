@@ -3,7 +3,7 @@
 // All Indian stocks use suffix .NS (NSE) or .BO (BSE).
 
 const UA =
-  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0 Safari/537.36";
+  "Mozilla/5.0";
 
 type ChartResp = {
   chart: {
@@ -67,13 +67,44 @@ export async function yfChart(
   range: string = "1d",
   interval: string = "1m",
 ): Promise<ChartResp["chart"]["result"] extends (infer T)[] | null ? T | null : never> {
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(
-    symbol,
-  )}?range=${range}&interval=${interval}&includePrePost=false`;
-  const r = await yfetch(url);
-  if (!r.ok) throw new Error(`Yahoo chart ${symbol} ${r.status}`);
-  const j = (await r.json()) as ChartResp;
-  return j.chart.result?.[0] ?? null;
+  const real = resolveAlias(symbol);
+  const key = `${real}|${range}|${interval}`;
+  const hit = chartCache.get(key);
+  if (hit && Date.now() - hit.at < 4000) return hit.val;
+  let lastStatus = 0;
+  for (const host of ["query1", "query2"]) {
+    const url = `https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(
+      real,
+    )}?range=${range}&interval=${interval}&includePrePost=false`;
+    const r = await yfetch(url);
+    if (!r.ok) { lastStatus = r.status; if (r.status === 404) break; continue; }
+    const j = (await r.json()) as ChartResp;
+    const val = j.chart.result?.[0] ?? null;
+    if (val) val.meta.symbol = symbol; // keep caller's key
+    chartCache.set(key, { at: Date.now(), val });
+    if (chartCache.size > 500) chartCache.clear();
+    return val;
+  }
+  if (hit) return hit.val; // stale fallback on rate-limit
+  throw new Error(`Yahoo chart ${symbol} ${lastStatus}`);
+}
+
+// Short-lived cache so 5s polling from many users doesn't hammer Yahoo.
+const chartCache = new Map<string, { at: number; val: any }>();
+
+// Renamed / demerged / index tickers → current Yahoo symbols.
+const ALIASES: Record<string, string> = {
+  TATAMOTORS: "TMPV", ZOMATO: "ETERNAL",
+  NIFTY: "^NSEI", NIFTY50: "^NSEI", BANKNIFTY: "^NSEBANK", SENSEX: "^BSESN",
+  FINNIFTY: "NIFTY_FIN_SERVICE", MIDCPNIFTY: "NIFTY_MID_SELECT", INDIAVIX: "^INDIAVIX",
+};
+export function resolveAlias(sym: string): string {
+  const m = sym.toUpperCase().match(/^(.+?)(\.(NS|BO))?$/);
+  if (!m) return sym;
+  const a = ALIASES[m[1]];
+  if (!a) return sym;
+  if (a.startsWith("^") || a.startsWith("NIFTY_")) return a.startsWith("^") ? a : `${a}.NS`;
+  return `${a}${m[2] ?? ".NS"}`;
 }
 
 export async function yfQuote(symbol: string): Promise<Quote | null> {
