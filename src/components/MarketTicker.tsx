@@ -1,3 +1,4 @@
+import { TickPrice } from "@/components/TickPrice";
 import { useMemo } from "react";
 import { TrendingDown, TrendingUp } from "lucide-react";
 import { useLiveQuotes } from "@/lib/live-data";
@@ -19,7 +20,7 @@ const ALL = [...INDEX_SYMS, ...STOCK_SYMS];
 
 export function MarketTicker() {
   const symbols = useMemo(() => ALL.map((s) => s.ysym), []);
-  const { data, loading } = useLiveQuotes(symbols, 5000);
+  const { data, loading } = useLiveQuotes(symbols, 3000);
 
   const items = ALL.map(({ ysym, label }) => {
     const q = data[ysym];
@@ -46,7 +47,7 @@ export function MarketTicker() {
               <span className="font-mono tracking-wide text-foreground/80">{it.label}</span>
               <span className="font-mono text-foreground tabular-nums">
                 {it.loaded
-                  ? it.value.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                  ? <TickPrice value={it.value}>{it.value.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</TickPrice>
                   : "—"}
               </span>
               {it.loaded && (

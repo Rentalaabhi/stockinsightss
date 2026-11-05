@@ -1,3 +1,4 @@
+import { TickPrice } from "@/components/TickPrice";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { markOnboardingStep } from "@/hooks/use-ui-prefs";
@@ -372,7 +373,7 @@ function StockPage() {
             <div className="font-mono text-[11px] text-muted-foreground">{stock.symbol} • NSE</div>
           </div>
           <div className="ml-3 flex items-baseline gap-2">
-            <span className="font-mono text-base font-bold">{fmtINR(stock.price)}</span>
+            <span className="font-mono text-base font-bold"><TickPrice value={stock.price}>{fmtINR(stock.price)}</TickPrice></span>
             <span className={`font-mono text-xs ${up ? "text-bull" : "text-bear"}`}>
               {up ? "+" : ""}{stock.changePct.toFixed(2)}%
             </span>
@@ -439,7 +440,7 @@ function StockPage() {
             </div>
             <div className="mt-5 flex items-end gap-4 flex-wrap">
               <div>
-                <div className="font-mono text-4xl md:text-5xl font-bold tracking-tight">{fmtINR(stock.price)}</div>
+                <div className="font-mono text-4xl md:text-5xl font-bold tracking-tight flex items-center gap-3"><TickPrice value={stock.price}>{fmtINR(stock.price)}</TickPrice><span className="size-2 rounded-full bg-bull animate-pulse-dot" title="Live" /></div>
                 <div className={`mt-1 inline-flex items-center gap-1.5 font-mono text-sm ${up ? "text-bull" : "text-bear"}`}>
                   {up ? <TrendingUp className="size-4" /> : <TrendingDown className="size-4" />}
                   {up ? "+" : ""}{stock.change.toFixed(2)} ({stock.changePct.toFixed(2)}%)

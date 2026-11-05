@@ -39,7 +39,7 @@ async function jsonGet<T>(url: string, signal?: AbortSignal): Promise<T> {
 }
 
 /** Poll batch quotes for a fixed universe. */
-export function useLiveQuotes(symbols: string[], intervalMs = 5000) {
+export function useLiveQuotes(symbols: string[], intervalMs = 3000) {
   const [data, setData] = useState<Record<string, LiveQuote>>({});
   const [loading, setLoading] = useState(true);
 
@@ -88,7 +88,7 @@ export function useChart(symbol: string, range: string, interval: string) {
       .catch((e) => { if (!cancelled) setError((e as Error).message); })
       .finally(() => { if (!cancelled) setLoading(false); });
     load();
-    const id = setInterval(load, 5000); // live refresh every 5s
+    const id = setInterval(load, 3000); // live refresh every 3s
     return () => { cancelled = true; clearInterval(id); };
   }, [symbol, range, interval]);
 

@@ -70,7 +70,7 @@ export async function yfChart(
   const real = resolveAlias(symbol);
   const key = `${real}|${range}|${interval}`;
   const hit = chartCache.get(key);
-  if (hit && Date.now() - hit.at < 4000) return hit.val;
+  if (hit && Date.now() - hit.at < 2000) return hit.val;
   let lastStatus = 0;
   for (const host of ["query1", "query2"]) {
     const url = `https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(
