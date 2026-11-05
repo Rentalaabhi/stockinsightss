@@ -63,7 +63,7 @@ const GROUPS = {
 
 function GlobalPage() {
   const allSyms = Object.values(GROUPS).flat().map((r) => r.s);
-  const { data, loading } = useLiveQuotes(allSyms, 5000);
+  const { data, loading } = useLiveQuotes(allSyms, 3000);
 
   return (
     <div className="p-6 space-y-6 max-w-[1400px] mx-auto">

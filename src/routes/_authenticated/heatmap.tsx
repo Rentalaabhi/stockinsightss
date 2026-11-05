@@ -39,7 +39,7 @@ function HeatmapPage() {
   const [mode, setMode] = useState<Mode>("day");
 
   const symbols = useMemo(() => STOCKS.map((s) => nseify(s.symbol)), []);
-  const { data } = useLiveQuotes(symbols, 5000);
+  const { data } = useLiveQuotes(symbols, 3000);
 
   const enriched = STOCKS.map((s) => {
     const live = data[nseify(s.symbol)];

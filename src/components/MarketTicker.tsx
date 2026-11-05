@@ -19,7 +19,7 @@ const ALL = [...INDEX_SYMS, ...STOCK_SYMS];
 
 export function MarketTicker() {
   const symbols = useMemo(() => ALL.map((s) => s.ysym), []);
-  const { data, loading } = useLiveQuotes(symbols, 5000);
+  const { data, loading } = useLiveQuotes(symbols, 3000);
 
   const items = ALL.map(({ ysym, label }) => {
     const q = data[ysym];
