@@ -11,6 +11,8 @@ export type LiveQuote = {
   high?: number;
   low?: number;
   volume?: number;
+  source?: "NSE" | "Yahoo Finance";
+  asOf?: string;
 };
 
 export type Candle = { t: number; o: number; h: number; l: number; c: number; v: number };
@@ -21,6 +23,8 @@ export type ChartResp = {
   } | null;
   candles: Candle[];
   ts: number;
+  source?: string;
+  asOf?: string;
 };
 
 // Add .NS suffix if the user gave a bare NSE symbol.

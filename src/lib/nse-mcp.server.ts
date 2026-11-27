@@ -5,6 +5,8 @@ const LIVE_MCP_URL = "https://mcp.nseindia.in/cmmkt/mcp";
 const HISTORY_MCP_URL = "https://mcp.nseindia.in/bhavcopy/cm/mcp";
 const MCP_PROTOCOL_VERSION = "2024-11-05";
 const REQUEST_TIMEOUT_MS = 12_000;
+const NSE_QUOTE_CACHE_MS = 15_000;
+const FAILED_QUOTE_CACHE_MS = 10_000;
 
 type RpcEnvelope = {
   id?: unknown;
@@ -256,7 +258,7 @@ export async function fetchNseQuote(symbol: string): Promise<NseQuote | null> {
   if (!isNseEquitySymbol(requested)) return null;
   const cacheKey = requested.toUpperCase();
   const cached = quoteCache.get(cacheKey);
-  const ttl = cached?.quote ? 50_000 : 15_000;
+  const ttl = cached?.quote ? NSE_QUOTE_CACHE_MS : FAILED_QUOTE_CACHE_MS;
   if (cached && Date.now() - cached.at < ttl) return cached.quote;
 
   const resolved = resolveAlias(requested).replace(/\.(NS|BO)$/i, "").toUpperCase();
@@ -265,7 +267,7 @@ export async function fetchNseQuote(symbol: string): Promise<NseQuote | null> {
       LIVE_MCP_URL,
       "cm_get_stock_quote",
       { symbol: resolved },
-      50_000,
+      NSE_QUOTE_CACHE_MS,
     );
     if (!isRecord(raw) || !isRecord(raw["stock"])) {
       quoteCache.set(cacheKey, { quote: null, at: Date.now() });

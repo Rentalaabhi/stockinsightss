@@ -16,6 +16,7 @@ type ChartResp = {
         regularMarketDayHigh?: number;
         regularMarketDayLow?: number;
         regularMarketVolume?: number;
+        regularMarketTime?: number;
         fiftyTwoWeekHigh?: number;
         fiftyTwoWeekLow?: number;
         currency?: string;
@@ -49,6 +50,8 @@ export type Quote = {
   low?: number;
   volume?: number;
   currency?: string;
+  source?: "NSE" | "Yahoo Finance";
+  asOf?: string;
 };
 
 async function yfetch(url: string): Promise<Response> {
@@ -112,7 +115,7 @@ export async function yfQuote(symbol: string): Promise<Quote | null> {
   if (!res) return null;
   const m = res.meta;
   const prev = m.chartPreviousClose ?? m.previousClose ?? m.regularMarketPrice;
-  return {
+  const quote: Quote = {
     symbol: m.symbol,
     name: m.longName ?? m.shortName,
     price: m.regularMarketPrice,
@@ -123,7 +126,10 @@ export async function yfQuote(symbol: string): Promise<Quote | null> {
     low: m.regularMarketDayLow,
     volume: m.regularMarketVolume,
     currency: m.currency,
+    source: "Yahoo Finance",
   };
+  if (m.regularMarketTime) quote.asOf = new Date(m.regularMarketTime * 1000).toISOString();
+  return quote;
 }
 
 export async function yfQuotes(symbols: string[]): Promise<Quote[]> {

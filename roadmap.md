@@ -3,3 +3,4 @@
 - [x] Add discreet Workspace navigation and first-party visitor tracking.
 - [x] Build date-filtered visits, source, and popular-pages report.
 - [x] Verify admin-only visibility, page tracking, and app build.
+- [x] Add NSE live-quote and Bhavcopy history feeds to market data with existing-source fallback.

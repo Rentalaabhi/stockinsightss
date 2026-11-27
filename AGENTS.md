@@ -11,3 +11,4 @@
 
 ## Application analytics
 - Keep visitor tracking minimal and append-only; return aggregate reports only through a database function that verifies the caller's protected role, so raw events and reports cannot be read by visitors.
+- Query the public NSE MCP feeds only from server-side handlers, with fixed endpoint URLs and validated symbol inputs, because public API routes bypass authentication.
