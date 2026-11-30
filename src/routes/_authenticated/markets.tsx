@@ -4,7 +4,15 @@ import { INDICES, STOCKS, SECTORS, fmtCr, fmtINR } from "@/lib/market-data";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { TrendingUp, TrendingDown, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { ArrowUpRight, TrendingUp, TrendingDown, Search } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/markets")({
   head: () => ({
@@ -27,9 +35,14 @@ export const Route = createFileRoute("/_authenticated/markets")({
 function MarketsPage() {
   const [q, setQ] = useState("");
   const [sector, setSector] = useState<string>("All");
+  const [selectedSector, setSelectedSector] = useState<string | null>(null);
   const [sortKey, setSortKey] = useState<"changePct" | "marketCap" | "volume" | "price">("changePct");
 
   const sectors = useMemo(() => ["All", ...Array.from(new Set(STOCKS.map((s) => s.sector)))], []);
+  const selectedStocks = useMemo(
+    () => selectedSector ? getSectorStocks(selectedSector) : [],
+    [selectedSector],
+  );
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
     let out = STOCKS.filter(
@@ -40,7 +53,16 @@ function MarketsPage() {
     return out;
   }, [q, sector, sortKey]);
 
+  const selectedSectorData = SECTORS.find((item) => item.name === selectedSector);
+  const advancingCount = selectedStocks.filter((stock) => stock.changePct >= 0).length;
+
   return (
+    <Sheet
+      open={selectedSector !== null}
+      onOpenChange={(open) => {
+        if (!open) setSelectedSector(null);
+      }}
+    >
     <div className="space-y-6 p-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -69,19 +91,32 @@ function MarketsPage() {
             const pos = s.change >= 0;
             const intensity = Math.min(Math.abs(s.change) / 2.5, 1);
             return (
-              <div
+              <Button
+                type="button"
+                variant="ghost"
                 key={s.name}
-                className="rounded-lg border p-3"
+                aria-label={`View ${s.name} sector stocks`}
+                onClick={() => {
+                  setSelectedSector(s.name);
+                  setSector(getSectorFilter(s.name));
+                  setQ("");
+                }}
+                className="h-auto w-full cursor-pointer rounded-lg border p-3 text-left transition hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring"
                 style={{
                   borderColor: pos ? `rgba(16,185,129,${0.3 + intensity * 0.5})` : `rgba(244,63,94,${0.3 + intensity * 0.5})`,
                   background: pos ? `rgba(16,185,129,${0.08 + intensity * 0.2})` : `rgba(244,63,94,${0.08 + intensity * 0.2})`,
                 }}
               >
-                <div className="text-xs font-medium">{s.name}</div>
-                <div className={`mt-1 font-mono text-sm font-bold ${pos ? "text-emerald-400" : "text-rose-400"}`}>
-                  {pos ? "+" : ""}{s.change.toFixed(2)}%
-                </div>
-              </div>
+                <span className="flex w-full items-center justify-between gap-2">
+                  <span>
+                    <span className="block text-xs font-medium">{s.name}</span>
+                    <span className={`mt-1 block font-mono text-sm font-bold ${pos ? "text-emerald-400" : "text-rose-400"}`}>
+                      {pos ? "+" : ""}{s.change.toFixed(2)}%
+                    </span>
+                  </span>
+                  <ArrowUpRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                </span>
+              </Button>
             );
           })}
         </div>
@@ -152,5 +187,98 @@ function MarketsPage() {
         </div>
       </Card>
     </div>
+    <SheetContent side="right" className="flex w-full flex-col overflow-y-auto sm:max-w-2xl">
+      <SheetHeader className="pr-10">
+        <SheetTitle>{selectedSector} stocks</SheetTitle>
+        <SheetDescription>
+          Stocks in this sector from the market list. Select a company to open its stock page.
+        </SheetDescription>
+      </SheetHeader>
+
+      {selectedSector && selectedSectorData && (
+        <div className="grid grid-cols-3 gap-2 border-y py-4">
+          <div>
+            <div className="text-xs text-muted-foreground">Sector move</div>
+            <div className={`mt-1 font-mono font-semibold ${selectedSectorData.change >= 0 ? "text-emerald-400" : "text-rose-400"}`}>
+              {selectedSectorData.change >= 0 ? "+" : ""}{selectedSectorData.change.toFixed(2)}%
+            </div>
+          </div>
+          <div>
+            <div className="text-xs text-muted-foreground">Stocks listed</div>
+            <div className="mt-1 font-mono font-semibold">{selectedStocks.length}</div>
+          </div>
+          <div>
+            <div className="text-xs text-muted-foreground">Advancing</div>
+            <div className="mt-1 font-mono font-semibold text-emerald-400">
+              {advancingCount} <span className="text-muted-foreground">/ {selectedStocks.length}</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        {selectedStocks.length > 0 ? (
+          <div className="divide-y divide-border/60">
+            {selectedStocks.map((stock) => (
+              <div key={stock.symbol} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-4">
+                <div className="min-w-0">
+                  <Link
+                    to="/stock/$symbol"
+                    params={{ symbol: stock.symbol }}
+                    className="inline-flex max-w-full items-center gap-1 font-mono font-semibold text-primary hover:underline"
+                  >
+                    <span className="truncate">{stock.symbol}</span>
+                    <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />
+                  </Link>
+                  <div className="truncate text-sm text-muted-foreground">{stock.name}</div>
+                  <Badge variant="outline" className="mt-2 text-[10px]">{stock.industry}</Badge>
+                </div>
+                <div className="text-right">
+                  <div className="font-mono font-medium">{fmtINR(stock.price)}</div>
+                  <div className={`font-mono text-sm ${stock.changePct >= 0 ? "text-emerald-400" : "text-rose-400"}`}>
+                    {stock.changePct >= 0 ? "+" : ""}{stock.changePct.toFixed(2)}%
+                  </div>
+                  <Link
+                    to="/stock/$symbol"
+                    params={{ symbol: stock.symbol }}
+                    className="mt-2 inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                  >
+                    Open stock <ArrowUpRight className="size-3" aria-hidden="true" />
+                  </Link>
+                </div>
+                <div className="col-span-2 flex gap-4 text-xs text-muted-foreground">
+                  <span>Market cap {fmtCr(stock.marketCap)}</span>
+                  <span>P/E {stock.pe.toFixed(1)}</span>
+                  <span>AI {stock.aiRating}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="py-10 text-center">
+            <p className="font-medium">No stocks from this sector are in the current market list.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Try another sector or use the stock search.</p>
+          </div>
+        )}
+      </div>
+    </SheetContent>
+    </Sheet>
   );
+}
+
+function getSectorStocks(sectorName: string) {
+  return STOCKS.filter((stock) => {
+    if (sectorName === "Banks") {
+      return stock.sector === "Financials" && stock.industry.toLowerCase().includes("bank");
+    }
+    if (sectorName === "PSU Bank") return stock.industry === "PSU Bank";
+    if (sectorName === "Consumer Disc.") return stock.sector === "Consumer Discretionary";
+    return stock.sector === sectorName;
+  }).sort((a, b) => b.marketCap - a.marketCap);
+}
+
+function getSectorFilter(sectorName: string) {
+  if (sectorName === "Banks" || sectorName === "PSU Bank") return "Financials";
+  if (sectorName === "Consumer Disc.") return "Consumer Discretionary";
+  return sectorName;
 }
