@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { INDICES, STOCKS, SECTORS, fmtCr, fmtINR } from "@/lib/market-data";
+import { NSE_DIRECTORY_UNIQUE, type DirectoryEntry } from "@/lib/nse-directory";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -54,7 +55,6 @@ function MarketsPage() {
   }, [q, sector, sortKey]);
 
   const selectedSectorData = SECTORS.find((item) => item.name === selectedSector);
-  const advancingCount = selectedStocks.filter((stock) => stock.changePct >= 0).length;
 
   return (
     <Sheet
@@ -191,12 +191,12 @@ function MarketsPage() {
       <SheetHeader className="pr-10">
         <SheetTitle>{selectedSector} stocks</SheetTitle>
         <SheetDescription>
-          Stocks in this sector from the market list. Select a company to open its stock page.
+          Available NSE/BSE companies grouped under this sector. Select a company to open its stock page.
         </SheetDescription>
       </SheetHeader>
 
       {selectedSector && selectedSectorData && (
-        <div className="grid grid-cols-3 gap-2 border-y py-4">
+        <div className="grid grid-cols-2 gap-2 border-y py-4">
           <div>
             <div className="text-xs text-muted-foreground">Sector move</div>
             <div className={`mt-1 font-mono font-semibold ${selectedSectorData.change >= 0 ? "text-emerald-400" : "text-rose-400"}`}>
@@ -204,14 +204,8 @@ function MarketsPage() {
             </div>
           </div>
           <div>
-            <div className="text-xs text-muted-foreground">Stocks listed</div>
+            <div className="text-xs text-muted-foreground">Available stocks</div>
             <div className="mt-1 font-mono font-semibold">{selectedStocks.length}</div>
-          </div>
-          <div>
-            <div className="text-xs text-muted-foreground">Advancing</div>
-            <div className="mt-1 font-mono font-semibold text-emerald-400">
-              {advancingCount} <span className="text-muted-foreground">/ {selectedStocks.length}</span>
-            </div>
           </div>
         </div>
       )}
@@ -220,7 +214,7 @@ function MarketsPage() {
         {selectedStocks.length > 0 ? (
           <div className="divide-y divide-border/60">
             {selectedStocks.map((stock) => (
-              <div key={stock.symbol} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-4">
+              <div key={stock.symbol} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-4">
                 <div className="min-w-0">
                   <Link
                     to="/stock/$symbol"
@@ -231,13 +225,9 @@ function MarketsPage() {
                     <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />
                   </Link>
                   <div className="truncate text-sm text-muted-foreground">{stock.name}</div>
-                  <Badge variant="outline" className="mt-2 text-[10px]">{stock.industry}</Badge>
+                  <Badge variant="outline" className="mt-2 text-[10px]">{stock.sector}</Badge>
                 </div>
                 <div className="text-right">
-                  <div className="font-mono font-medium">{fmtINR(stock.price)}</div>
-                  <div className={`font-mono text-sm ${stock.changePct >= 0 ? "text-emerald-400" : "text-rose-400"}`}>
-                    {stock.changePct >= 0 ? "+" : ""}{stock.changePct.toFixed(2)}%
-                  </div>
                   <Link
                     to="/stock/$symbol"
                     params={{ symbol: stock.symbol }}
@@ -245,11 +235,6 @@ function MarketsPage() {
                   >
                     Open stock <ArrowUpRight className="size-3" aria-hidden="true" />
                   </Link>
-                </div>
-                <div className="col-span-2 flex gap-4 text-xs text-muted-foreground">
-                  <span>Market cap {fmtCr(stock.marketCap)}</span>
-                  <span>P/E {stock.pe.toFixed(1)}</span>
-                  <span>AI {stock.aiRating}</span>
                 </div>
               </div>
             ))}
@@ -267,15 +252,42 @@ function MarketsPage() {
 }
 
 function getSectorStocks(sectorName: string) {
-  return STOCKS.filter((stock) => {
-    if (sectorName === "Banks") {
-      return stock.sector === "Financials" && stock.industry.toLowerCase().includes("bank");
-    }
-    if (sectorName === "PSU Bank") return stock.industry === "PSU Bank";
-    if (sectorName === "Consumer Disc.") return stock.sector === "Consumer Discretionary";
-    return stock.sector === sectorName;
-  }).sort((a, b) => b.marketCap - a.marketCap);
+  const entries = new Map<string, DirectoryEntry>(
+    NSE_DIRECTORY_UNIQUE.map((entry) => [entry.symbol.toUpperCase(), entry]),
+  );
+  STOCKS.forEach((stock) => {
+    entries.set(stock.symbol.toUpperCase(), {
+      symbol: stock.symbol,
+      name: stock.name,
+      sector: stock.sector,
+    });
+  });
+
+  return Array.from(entries.values())
+    .filter((stock) => {
+      if (sectorName === "Banks") return BANK_SYMBOLS.has(stock.symbol.toUpperCase());
+      if (sectorName === "PSU Bank") return PSU_BANK_SYMBOLS.has(stock.symbol.toUpperCase());
+      if (sectorName === "Auto") return ["Auto", "Auto Ancillary"].includes(stock.sector);
+      if (sectorName === "Metals") return ["Metals", "Mining"].includes(stock.sector);
+      if (sectorName === "Consumer Disc.") {
+        return ["Consumer Discretionary", "Consumer", "Retail", "Apparel", "Footwear", "Consumer Durables"].includes(stock.sector);
+      }
+      return stock.sector === sectorName;
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
+
+const BANK_SYMBOLS = new Set([
+  "HDFCBANK", "ICICIBANK", "SBIN", "AXISBANK", "KOTAKBANK", "INDUSINDBK",
+  "BANKBARODA", "PNB", "CANBK", "UNIONBANK", "IDFCFIRSTB", "FEDERALBNK",
+  "BANDHANBNK", "AUBANK", "RBLBANK", "YESBANK", "IDBI", "MAHABANK",
+  "CENTRALBK", "UCOBANK", "INDIANB", "IOB",
+]);
+
+const PSU_BANK_SYMBOLS = new Set([
+  "SBIN", "BANKBARODA", "PNB", "CANBK", "UNIONBANK", "IDBI", "MAHABANK",
+  "CENTRALBK", "UCOBANK", "INDIANB", "IOB",
+]);
 
 function getSectorFilter(sectorName: string) {
   if (sectorName === "Banks" || sectorName === "PSU Bank") return "Financials";
