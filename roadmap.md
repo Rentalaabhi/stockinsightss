@@ -4,3 +4,6 @@
 - [x] Build date-filtered visits, source, and popular-pages report.
 - [x] Verify admin-only visibility, page tracking, and app build.
 - [x] Add NSE live-quote and Bhavcopy history feeds to market data with existing-source fallback.
+- [ ] Replace curated sector lists with current official NSE index constituents.
+- [ ] Add official BSE Sensex constituents where publicly accessible.
+- [ ] Link each official constituent to its stock analysis page and verify the flow.
