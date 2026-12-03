@@ -38,6 +38,7 @@ import { Route as AuthenticatedWatchlistsRouteImport } from './routes/_authentic
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as AuthenticatedStockSymbolRouteImport } from './routes/_authenticated/stock.$symbol'
 import { Route as ApiPublicChartRouteImport } from './routes/api/public/chart'
+import { Route as ApiPublicConstituentsRouteImport } from './routes/api/public/constituents'
 import { Route as ApiPublicFlowsRouteImport } from './routes/api/public/flows'
 import { Route as ApiPublicIpoRouteImport } from './routes/api/public/ipo'
 import { Route as ApiPublicNewsRouteImport } from './routes/api/public/news'
@@ -195,6 +196,11 @@ const ApiPublicChartRoute = ApiPublicChartRouteImport.update({
   path: '/api/public/chart',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicConstituentsRoute = ApiPublicConstituentsRouteImport.update({
+  id: '/api/public/constituents',
+  path: '/api/public/constituents',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicFlowsRoute = ApiPublicFlowsRouteImport.update({
   id: '/api/public/flows',
   path: '/api/public/flows',
@@ -265,6 +271,7 @@ export interface FileRoutesByFullPath {
   '/api/chat': typeof ApiChatRoute
   '/stock/$symbol': typeof AuthenticatedStockSymbolRoute
   '/api/public/chart': typeof ApiPublicChartRoute
+  '/api/public/constituents': typeof ApiPublicConstituentsRoute
   '/api/public/flows': typeof ApiPublicFlowsRoute
   '/api/public/ipo': typeof ApiPublicIpoRoute
   '/api/public/news': typeof ApiPublicNewsRoute
@@ -303,6 +310,7 @@ export interface FileRoutesByTo {
   '/api/chat': typeof ApiChatRoute
   '/stock/$symbol': typeof AuthenticatedStockSymbolRoute
   '/api/public/chart': typeof ApiPublicChartRoute
+  '/api/public/constituents': typeof ApiPublicConstituentsRoute
   '/api/public/flows': typeof ApiPublicFlowsRoute
   '/api/public/ipo': typeof ApiPublicIpoRoute
   '/api/public/news': typeof ApiPublicNewsRoute
@@ -343,6 +351,7 @@ export interface FileRoutesById {
   '/api/chat': typeof ApiChatRoute
   '/_authenticated/stock/$symbol': typeof AuthenticatedStockSymbolRoute
   '/api/public/chart': typeof ApiPublicChartRoute
+  '/api/public/constituents': typeof ApiPublicConstituentsRoute
   '/api/public/flows': typeof ApiPublicFlowsRoute
   '/api/public/ipo': typeof ApiPublicIpoRoute
   '/api/public/news': typeof ApiPublicNewsRoute
@@ -383,6 +392,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/stock/$symbol'
     | '/api/public/chart'
+    | '/api/public/constituents'
     | '/api/public/flows'
     | '/api/public/ipo'
     | '/api/public/news'
@@ -421,6 +431,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/stock/$symbol'
     | '/api/public/chart'
+    | '/api/public/constituents'
     | '/api/public/flows'
     | '/api/public/ipo'
     | '/api/public/news'
@@ -460,6 +471,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/_authenticated/stock/$symbol'
     | '/api/public/chart'
+    | '/api/public/constituents'
     | '/api/public/flows'
     | '/api/public/ipo'
     | '/api/public/news'
@@ -476,6 +488,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiPublicChartRoute: typeof ApiPublicChartRoute
+  ApiPublicConstituentsRoute: typeof ApiPublicConstituentsRoute
   ApiPublicFlowsRoute: typeof ApiPublicFlowsRoute
   ApiPublicIpoRoute: typeof ApiPublicIpoRoute
   ApiPublicNewsRoute: typeof ApiPublicNewsRoute
@@ -691,6 +704,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicChartRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/constituents': {
+      id: '/api/public/constituents'
+      path: '/api/public/constituents'
+      fullPath: '/api/public/constituents'
+      preLoaderRoute: typeof ApiPublicConstituentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/flows': {
       id: '/api/public/flows'
       path: '/api/public/flows'
@@ -813,6 +833,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ApiChatRoute: ApiChatRoute,
   ApiPublicChartRoute: ApiPublicChartRoute,
+  ApiPublicConstituentsRoute: ApiPublicConstituentsRoute,
   ApiPublicFlowsRoute: ApiPublicFlowsRoute,
   ApiPublicIpoRoute: ApiPublicIpoRoute,
   ApiPublicNewsRoute: ApiPublicNewsRoute,

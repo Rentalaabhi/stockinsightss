@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { INDICES, STOCKS, SECTORS, fmtCr, fmtINR } from "@/lib/market-data";
-import { NSE_DIRECTORY_UNIQUE, type DirectoryEntry } from "@/lib/nse-directory";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -13,7 +12,52 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { ArrowUpRight, TrendingUp, TrendingDown, Search } from "lucide-react";
+import { ArrowUpRight, Loader2, TrendingUp, TrendingDown, Search } from "lucide-react";
+
+type Constituent = {
+  symbol: string;
+  name: string;
+  exchange: "NSE" | "BSE";
+  industry?: string;
+  isin?: string;
+  securityCode?: string;
+};
+
+type ConstituentList = {
+  key: string;
+  indexName: string;
+  provider: "NSE Indices" | "BSE";
+  sourceUrl: string;
+  sourceNote: string;
+  sourceAsOf: string | null;
+  fetchedAt: string;
+  constituents: Constituent[];
+  hasConstituents: boolean;
+};
+
+const INDEX_KEYS_BY_SYMBOL: Record<string, string> = {
+  NIFTY: "NIFTY50",
+  SENSEX: "SENSEX",
+  BANKNIFTY: "BANKNIFTY",
+  FINNIFTY: "FINNIFTY",
+  MIDCPNIFTY: "MIDCPNIFTY",
+  INDIAVIX: "INDIAVIX",
+};
+
+const SECTOR_INDEX_KEYS: Record<string, string> = {
+  IT: "NIFTY_IT",
+  Banks: "BANKNIFTY",
+  Auto: "NIFTY_AUTO",
+  Pharma: "NIFTY_PHARMA",
+  FMCG: "NIFTY_FMCG",
+  Energy: "NIFTY_ENERGY",
+  Metals: "NIFTY_METAL",
+  Realty: "NIFTY_REALTY",
+  Telecom: "NIFTY500_TELECOM",
+  "Capital Goods": "NIFTY500_CAPITAL_GOODS",
+  "Consumer Disc.": "NIFTY500_CONSUMER",
+  "PSU Bank": "NIFTY_PSU_BANK",
+};
 
 export const Route = createFileRoute("/_authenticated/markets")({
   head: () => ({
@@ -36,14 +80,12 @@ export const Route = createFileRoute("/_authenticated/markets")({
 function MarketsPage() {
   const [q, setQ] = useState("");
   const [sector, setSector] = useState<string>("All");
-  const [selectedSector, setSelectedSector] = useState<string | null>(null);
+  const [selectedIndex, setSelectedIndex] = useState<{ key: string; label: string } | null>(null);
+  const [constituentData, setConstituentData] = useState<ConstituentList | null>(null);
+  const [constituentStatus, setConstituentStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [sortKey, setSortKey] = useState<"changePct" | "marketCap" | "volume" | "price">("changePct");
 
   const sectors = useMemo(() => ["All", ...Array.from(new Set(STOCKS.map((s) => s.sector)))], []);
-  const selectedStocks = useMemo(
-    () => selectedSector ? getSectorStocks(selectedSector) : [],
-    [selectedSector],
-  );
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
     let out = STOCKS.filter(
@@ -54,14 +96,32 @@ function MarketsPage() {
     return out;
   }, [q, sector, sortKey]);
 
-  const selectedSectorData = SECTORS.find((item) => item.name === selectedSector);
+  async function openConstituents(key: string, label: string) {
+    setSelectedIndex({ key, label });
+    setConstituentData(null);
+    setConstituentStatus("loading");
+    try {
+      const response = await fetch(`/api/public/constituents?index=${encodeURIComponent(key)}`);
+      if (!response.ok) throw new Error("Official constituent source unavailable");
+      const result = await response.json() as ConstituentList;
+      setConstituentData(result);
+      setConstituentStatus("ready");
+    } catch {
+      setConstituentStatus("error");
+    }
+  }
+
+  function closeConstituents(open: boolean) {
+    if (!open) {
+      setSelectedIndex(null);
+      setConstituentStatus("idle");
+    }
+  }
 
   return (
     <Sheet
-      open={selectedSector !== null}
-      onOpenChange={(open) => {
-        if (!open) setSelectedSector(null);
-      }}
+      open={selectedIndex !== null}
+      onOpenChange={closeConstituents}
     >
     <div className="space-y-6 p-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
@@ -72,16 +132,28 @@ function MarketsPage() {
       </header>
 
       <div className="grid gap-3 md:grid-cols-3 lg:grid-cols-6">
-        {INDICES.map((i) => (
-          <Card key={i.symbol} className="glass-panel p-4">
-            <div className="text-xs uppercase tracking-wider text-muted-foreground">{i.name}</div>
-            <div className="mt-1 font-display text-xl font-bold">{i.value.toLocaleString("en-IN")}</div>
-            <div className={`mt-1 flex items-center gap-1 text-xs font-medium ${i.change >= 0 ? "text-emerald-400" : "text-rose-400"}`}>
-              {i.change >= 0 ? <TrendingUp className="size-3" /> : <TrendingDown className="size-3" />}
-              {i.change >= 0 ? "+" : ""}{i.change.toFixed(2)} ({i.changePct.toFixed(2)}%)
-            </div>
-          </Card>
-        ))}
+        {INDICES.map((i) => {
+          const indexKey = INDEX_KEYS_BY_SYMBOL[i.symbol];
+          return (
+            <Button
+              key={i.symbol}
+              type="button"
+              variant="ghost"
+              aria-label={`View ${i.name} constituents`}
+              onClick={() => {
+                if (indexKey) void openConstituents(indexKey, i.name);
+              }}
+              className="glass-panel h-auto min-w-0 w-full flex-col items-start justify-start gap-0 whitespace-normal p-4 text-left transition hover:-translate-y-0.5 hover:shadow-md"
+            >
+              <span className="text-xs uppercase tracking-wider text-muted-foreground">{i.name}</span>
+              <span className="mt-1 font-display text-xl font-bold">{i.value.toLocaleString("en-IN")}</span>
+              <span className={`mt-1 flex items-center gap-1 text-xs font-medium ${i.change >= 0 ? "text-emerald-400" : "text-rose-400"}`}>
+                {i.change >= 0 ? <TrendingUp className="size-3" /> : <TrendingDown className="size-3" />}
+                {i.change >= 0 ? "+" : ""}{i.change.toFixed(2)} ({i.changePct.toFixed(2)}%)
+              </span>
+            </Button>
+          );
+        })}
       </div>
 
       <Card className="glass-panel p-4">
@@ -95,9 +167,10 @@ function MarketsPage() {
                 type="button"
                 variant="ghost"
                 key={s.name}
-                aria-label={`View ${s.name} sector stocks`}
+                aria-label={`View official ${s.name} constituents`}
                 onClick={() => {
-                  setSelectedSector(s.name);
+                  const indexKey = SECTOR_INDEX_KEYS[s.name];
+                  if (indexKey) void openConstituents(indexKey, s.name);
                   setSector(getSectorFilter(s.name));
                   setQ("");
                 }}
@@ -189,105 +262,89 @@ function MarketsPage() {
     </div>
     <SheetContent side="right" className="flex w-full flex-col overflow-y-auto sm:max-w-2xl">
       <SheetHeader className="pr-10">
-        <SheetTitle>{selectedSector} stocks</SheetTitle>
+        <SheetTitle>{constituentData?.indexName ?? selectedIndex?.label ?? "Index constituents"}</SheetTitle>
         <SheetDescription>
-          Available NSE/BSE companies grouped under this sector. Select a company to open its stock page.
+          Official current constituents. Select a stock to open its analysis page.
         </SheetDescription>
       </SheetHeader>
 
-      {selectedSector && selectedSectorData && (
-        <div className="grid grid-cols-2 gap-2 border-y py-4">
-          <div>
-            <div className="text-xs text-muted-foreground">Sector move</div>
-            <div className={`mt-1 font-mono font-semibold ${selectedSectorData.change >= 0 ? "text-emerald-400" : "text-rose-400"}`}>
-              {selectedSectorData.change >= 0 ? "+" : ""}{selectedSectorData.change.toFixed(2)}%
-            </div>
-          </div>
-          <div>
-            <div className="text-xs text-muted-foreground">Available stocks</div>
-            <div className="mt-1 font-mono font-semibold">{selectedStocks.length}</div>
-          </div>
-        </div>
-      )}
-
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {selectedStocks.length > 0 ? (
-          <div className="divide-y divide-border/60">
-            {selectedStocks.map((stock) => (
-              <div key={stock.symbol} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-4">
-                <div className="min-w-0">
-                  <Link
-                    to="/stock/$symbol"
-                    params={{ symbol: stock.symbol }}
-                    className="inline-flex max-w-full items-center gap-1 font-mono font-semibold text-primary hover:underline"
-                  >
-                    <span className="truncate">{stock.symbol}</span>
-                    <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />
-                  </Link>
-                  <div className="truncate text-sm text-muted-foreground">{stock.name}</div>
-                  <Badge variant="outline" className="mt-2 text-[10px]">{stock.sector}</Badge>
-                </div>
-                <div className="text-right">
-                  <Link
-                    to="/stock/$symbol"
-                    params={{ symbol: stock.symbol }}
-                    className="mt-2 inline-flex items-center gap-1 text-xs text-primary hover:underline"
-                  >
-                    Open stock <ArrowUpRight className="size-3" aria-hidden="true" />
-                  </Link>
-                </div>
-              </div>
-            ))}
+        {constituentStatus === "loading" && (
+          <div className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
+            <Loader2 className="size-4 animate-spin" /> Loading official constituents…
           </div>
-        ) : (
+        )}
+        {constituentStatus === "error" && (
           <div className="py-10 text-center">
-            <p className="font-medium">No stocks from this sector are in the current market list.</p>
-            <p className="mt-1 text-sm text-muted-foreground">Try another sector or use the stock search.</p>
+            <p className="font-medium">Official constituent data is temporarily unavailable.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Please try again in a moment.</p>
+            {selectedIndex && (
+              <Button
+                type="button"
+                variant="outline"
+                className="mt-4"
+                onClick={() => void openConstituents(selectedIndex.key, selectedIndex.label)}
+              >
+                Retry
+              </Button>
+            )}
           </div>
+        )}
+        {constituentStatus === "ready" && constituentData && (
+          constituentData.hasConstituents ? (
+            <>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-3 border-y py-3 text-xs text-muted-foreground">
+                <span>{constituentData.constituents.length} constituents · {constituentData.provider}</span>
+                <span>{constituentData.sourceAsOf ? `Source as of ${constituentData.sourceAsOf}` : `Checked ${constituentData.fetchedAt}`}</span>
+                <a href={constituentData.sourceUrl} target="_blank" rel="noreferrer" className="text-primary hover:underline">
+                  Official source
+                </a>
+              </div>
+              {constituentData.sourceNote.includes("NIFTY 500 constituents filtered") && (
+                <p className="mb-3 text-xs text-muted-foreground">{constituentData.sourceNote}</p>
+              )}
+              <div className="divide-y divide-border/60">
+                {constituentData.constituents.map((stock) => (
+                  <div key={`${stock.exchange}-${stock.symbol}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-4">
+                    <div className="min-w-0">
+                      <Link
+                        to="/stock/$symbol"
+                        params={{ symbol: stock.symbol }}
+                        className="inline-flex max-w-full items-center gap-1 font-mono font-semibold text-primary hover:underline"
+                      >
+                        <span className="truncate">{stock.symbol}</span>
+                        <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />
+                      </Link>
+                      <div className="truncate text-sm text-muted-foreground">{stock.name}</div>
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <Badge variant="outline" className="text-[10px]">{stock.exchange}</Badge>
+                        {stock.industry && <Badge variant="outline" className="text-[10px]">{stock.industry}</Badge>}
+                        {stock.securityCode && <span className="text-xs text-muted-foreground">BSE code {stock.securityCode}</span>}
+                      </div>
+                    </div>
+                    <Link
+                      to="/stock/$symbol"
+                      params={{ symbol: stock.symbol }}
+                      className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                    >
+                      Open analysis <ArrowUpRight className="size-3" aria-hidden="true" />
+                    </Link>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <div className="py-10 text-center">
+              <p className="font-medium">No stock constituents</p>
+              <p className="mt-1 text-sm text-muted-foreground">{constituentData.sourceNote}</p>
+            </div>
+          )
         )}
       </div>
     </SheetContent>
     </Sheet>
   );
 }
-
-function getSectorStocks(sectorName: string) {
-  const entries = new Map<string, DirectoryEntry>(
-    NSE_DIRECTORY_UNIQUE.map((entry) => [entry.symbol.toUpperCase(), entry]),
-  );
-  STOCKS.forEach((stock) => {
-    entries.set(stock.symbol.toUpperCase(), {
-      symbol: stock.symbol,
-      name: stock.name,
-      sector: stock.sector,
-    });
-  });
-
-  return Array.from(entries.values())
-    .filter((stock) => {
-      if (sectorName === "Banks") return BANK_SYMBOLS.has(stock.symbol.toUpperCase());
-      if (sectorName === "PSU Bank") return PSU_BANK_SYMBOLS.has(stock.symbol.toUpperCase());
-      if (sectorName === "Auto") return ["Auto", "Auto Ancillary"].includes(stock.sector);
-      if (sectorName === "Metals") return ["Metals", "Mining"].includes(stock.sector);
-      if (sectorName === "Consumer Disc.") {
-        return ["Consumer Discretionary", "Consumer", "Retail", "Apparel", "Footwear", "Consumer Durables"].includes(stock.sector);
-      }
-      return stock.sector === sectorName;
-    })
-    .sort((a, b) => a.name.localeCompare(b.name));
-}
-
-const BANK_SYMBOLS = new Set([
-  "HDFCBANK", "ICICIBANK", "SBIN", "AXISBANK", "KOTAKBANK", "INDUSINDBK",
-  "BANKBARODA", "PNB", "CANBK", "UNIONBANK", "IDFCFIRSTB", "FEDERALBNK",
-  "BANDHANBNK", "AUBANK", "RBLBANK", "YESBANK", "IDBI", "MAHABANK",
-  "CENTRALBK", "UCOBANK", "INDIANB", "IOB",
-]);
-
-const PSU_BANK_SYMBOLS = new Set([
-  "SBIN", "BANKBARODA", "PNB", "CANBK", "UNIONBANK", "IDBI", "MAHABANK",
-  "CENTRALBK", "UCOBANK", "INDIANB", "IOB",
-]);
 
 function getSectorFilter(sectorName: string) {
   if (sectorName === "Banks" || sectorName === "PSU Bank") return "Financials";
